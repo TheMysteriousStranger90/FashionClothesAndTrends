@@ -5,12 +5,10 @@ import { ConfirmDialogComponent } from './modals/confirm-dialog/confirm-dialog.c
 import { RolesModalComponent } from './modals/roles-modal/roles-modal.component';
 import { SharedModule } from '../shared/shared.module';
 import { RouterModule } from '@angular/router';
-import { ToastrModule } from 'ngx-toastr';
 import { MatDialogModule } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { NavBarComponent } from './nav-bar/nav-bar.component';
-import { BreadcrumbComponent } from 'xng-breadcrumb';
 
 @NgModule({
   declarations: [
@@ -20,7 +18,6 @@ import { BreadcrumbComponent } from 'xng-breadcrumb';
     NavBarComponent,
   ],
   imports: [
-    BreadcrumbComponent,
     MatDialogModule,
     FormsModule,
     NgxSpinnerModule,
@@ -28,9 +25,6 @@ import { BreadcrumbComponent } from 'xng-breadcrumb';
     SharedModule,
     CommonModule,
     RouterModule,
-    ToastrModule.forRoot(
-      { positionClass: 'toast-bottom-right',
-        preventDuplicates: true})
   ],
   exports: [
     NavBarComponent,

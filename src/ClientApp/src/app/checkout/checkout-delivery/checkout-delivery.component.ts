@@ -1,8 +1,8 @@
 import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormGroup} from '@angular/forms';
-import {DeliveryMethod} from 'src/app/shared/models/delivery-method';
+import {DeliveryMethod} from '../../shared/models/delivery-method';
 import {CheckoutService} from '../checkout.service';
-import {BasketService} from 'src/app/basket/basket.service';
+import {BasketService} from '../../basket/basket.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

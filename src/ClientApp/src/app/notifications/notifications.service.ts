@@ -1,8 +1,8 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { HttpTransportType, HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
-import { ToastrService } from 'ngx-toastr';
-import { environment } from 'src/environments/environment';
+import {ToastService} from '../core/services/toast.service';
+import { environment } from '../../environments/environment';
 import { Notification } from '../shared/models/notification';
 import { Observable } from 'rxjs';
 
@@ -16,7 +16,7 @@ export class NotificationsService {
 
   constructor(
     private http: HttpClient,
-    private toastr: ToastrService
+    private toast: ToastService
   ) { }
 
   /**
@@ -37,7 +37,7 @@ export class NotificationsService {
       .build();
 
     this.hubConnection.on('SendMessage', (notification: Notification) => {
-      this.toastr.info(notification.text, 'New notification');
+      this.toast.info(notification.text, 'New notification');
     });
 
     this.hubConnection.start()

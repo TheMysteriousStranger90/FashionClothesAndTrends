@@ -1,4 +1,3 @@
-import { Guid } from "guid-typescript";
 import { Address } from "./address";
 
 export interface OrderToCreate {

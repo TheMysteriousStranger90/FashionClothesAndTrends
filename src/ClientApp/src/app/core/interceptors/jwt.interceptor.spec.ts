@@ -1,10 +1,11 @@
+import { testProviders } from '../../../testing/test-providers';
 import { TestBed } from '@angular/core/testing';
 
 import { JwtInterceptor } from './jwt.interceptor';
 
 describe('JwtInterceptor', () => {
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [
+    providers: [...testProviders, 
       JwtInterceptor
       ]
   }));

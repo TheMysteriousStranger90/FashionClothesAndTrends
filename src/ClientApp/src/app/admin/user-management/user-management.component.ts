@@ -1,7 +1,7 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
-import {RolesModalComponent} from 'src/app/core/modals/roles-modal/roles-modal.component';
-import {User} from 'src/app/shared/models/user';
+import {RolesModalComponent} from '../../core/modals/roles-modal/roles-modal.component';
+import {User} from '../../shared/models/user';
 import {AdminService} from '../admin.service';
 
 @Component({

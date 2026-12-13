@@ -1,12 +1,12 @@
 import { inject } from '@angular/core';
 import { CanActivateFn } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import {ToastService} from '../services/toast.service';
 import { map } from 'rxjs';
-import { AccountService } from 'src/app/account/account.service';
+import { AccountService } from '../../account/account.service';
 
 export const adminGuard: CanActivateFn = (route, state) => {
   const accountService = inject(AccountService);
-  const toastr = inject(ToastrService);
+  const toast = inject(ToastService);
 
   return accountService.currentUser$.pipe(
     map(user => {
@@ -14,7 +14,7 @@ export const adminGuard: CanActivateFn = (route, state) => {
       if (user.roles.includes('Administrator')) {
         return true;
       } else {
-        toastr.error('You cannot enter');
+        toast.error('You cannot enter');
         return false;
       }
     })

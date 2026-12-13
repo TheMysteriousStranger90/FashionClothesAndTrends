@@ -1,8 +1,8 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {AccountService} from 'src/app/account/account.service';
-import {BasketService} from 'src/app/basket/basket.service';
-import {UsersService} from 'src/app/users/users.service';
+import {AccountService} from '../../account/account.service';
+import {BasketService} from '../../basket/basket.service';
+import {UsersService} from '../../users/users.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

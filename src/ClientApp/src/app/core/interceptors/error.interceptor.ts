@@ -7,7 +7,7 @@ import {
   HttpErrorResponse
 } from '@angular/common/http';
 import {catchError, Observable, throwError} from 'rxjs';
-import {ToastrService} from 'ngx-toastr';
+import {ToastService} from '../services/toast.service';
 import {ApiError} from '../../shared/models/problem-details';
 
 const FALLBACK_MESSAGES: Record<number, string> = {
@@ -22,7 +22,7 @@ const FALLBACK_MESSAGES: Record<number, string> = {
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
 
-  constructor(private toastr: ToastrService) {
+  constructor(private toast: ToastService) {
   }
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
@@ -34,7 +34,7 @@ export class ErrorInterceptor implements HttpInterceptor {
 
         // Validation errors belong next to the form fields, so the component shows them.
         if (!error.isValidation) {
-          this.toastr.error(error.message, error.status === 0 ? 'Network error' : `Error ${error.status}`);
+          this.toast.error(error.message, error.status === 0 ? 'Network error' : `Error ${error.status}`);
         }
 
         return throwError(() => error);

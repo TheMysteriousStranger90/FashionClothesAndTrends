@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormGroupDirective } from '@angular/forms';
-import { ClothingItem } from 'src/app/shared/models/clothing-item';
-import { CreateClothingItem } from 'src/app/shared/models/create-clothing-item';
-import { Brand } from 'src/app/shared/models/brand';
-import { ShopService } from 'src/app/shop/shop.service';
+import { ClothingItem } from '../../shared/models/clothing-item';
+import { CreateClothingItem } from '../../shared/models/create-clothing-item';
+import { Brand } from '../../shared/models/brand';
+import { ShopService } from '../../shop/shop.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

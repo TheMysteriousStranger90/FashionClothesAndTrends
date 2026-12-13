@@ -1,3 +1,5 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ApplyCouponComponent } from './apply-coupon.component';
@@ -8,6 +10,8 @@ describe('ApplyCouponComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      providers: [...testProviders],
+      schemas: [NO_ERRORS_SCHEMA],
       declarations: [ApplyCouponComponent]
     });
     fixture = TestBed.createComponent(ApplyCouponComponent);

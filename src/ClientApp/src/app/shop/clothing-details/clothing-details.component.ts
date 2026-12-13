@@ -1,19 +1,18 @@
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {BasketService} from 'src/app/basket/basket.service';
-import {BreadcrumbService} from 'xng-breadcrumb';
+import {BasketService} from '../../basket/basket.service';
 import {ShopService} from '../shop.service';
-import {ClothingItem} from 'src/app/shared/models/clothing-item';
+import {ClothingItem} from '../../shared/models/clothing-item';
 import {take} from 'rxjs';
-import {AccountService} from 'src/app/account/account.service';
-import {User} from 'src/app/shared/models/user';
-import {Rating} from 'src/app/shared/models/rating';
-import {RatingService} from 'src/app/shared/rating/rating.service';
-import {CommentService} from 'src/app/core/services/comment.service';
+import {AccountService} from '../../account/account.service';
+import {User} from '../../shared/models/user';
+import {Rating} from '../../shared/models/rating';
+import {RatingService} from '../../shared/rating/rating.service';
+import {CommentService} from '../../core/services/comment.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {Comment} from '../../shared/models/comment';
-import {LikeService} from 'src/app/core/services/like.service';
-import {LikeDislike} from 'src/app/shared/models/like-dislike';
+import {LikeService} from '../../core/services/like.service';
+import {LikeDislike} from '../../shared/models/like-dislike';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,14 +38,12 @@ export class ClothingDetailsComponent implements OnInit {
     private ratingService: RatingService,
     private shopService: ShopService,
     private activatedRoute: ActivatedRoute,
-    private bcService: BreadcrumbService,
     private basketService: BasketService,
     private commentService: CommentService,
     private likeService: LikeService,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef
   ) {
-    this.bcService.set('@productDetails', ' ')
 
     this.accountService.currentUser$.pipe(take(1)).subscribe({
       next: user => {
@@ -71,7 +68,6 @@ export class ClothingDetailsComponent implements OnInit {
       this.shopService.getClothing(id).subscribe({
         next: product => {
           this.product = product;
-          this.bcService.set('@productDetails', product.name);
           this.basketService.basketSource$.pipe(take(1)).subscribe({
             next: basket => {
               const item = basket?.items.find(x => x.id === id);

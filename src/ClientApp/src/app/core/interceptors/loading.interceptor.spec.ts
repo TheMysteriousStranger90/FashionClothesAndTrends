@@ -1,10 +1,11 @@
+import { testProviders } from '../../../testing/test-providers';
 import { TestBed } from '@angular/core/testing';
 
 import { LoadingInterceptor } from './loading.interceptor';
 
 describe('LoadingInterceptor', () => {
   beforeEach(() => TestBed.configureTestingModule({
-    providers: [
+    providers: [...testProviders, 
       LoadingInterceptor
       ]
   }));

@@ -1,10 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { OrdersService } from '../orders.service';
 import { ActivatedRoute } from '@angular/router';
-import { BreadcrumbService } from 'xng-breadcrumb';
-import { OrderToReturn } from 'src/app/shared/models/order-to-return';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import { OrderToReturn } from '../../shared/models/order-to-return';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,10 +17,8 @@ export class OrderDetailedComponent implements OnInit {
   constructor(
     private ordersService: OrdersService,
     private route: ActivatedRoute,
-    private bcService: BreadcrumbService,
     private cdr: ChangeDetectorRef
   ) {
-    this.bcService.set('@OrderDetailed', ' ');
   }
 
   ngOnInit(): void {
@@ -32,35 +27,31 @@ export class OrderDetailedComponent implements OnInit {
       this.ordersService.getOrderDetailed(id).subscribe({
         next: order => {
           this.order = order;
-          this.bcService.set('@OrderDetailed', `Order# ${order.id} - ${order.status}`);
           this.cdr.markForCheck();
         }
       });
     }
   }
 
-  saveAsPDF(): void {
+  /** Exports the order as a PDF. The PDF libraries are loaded on demand, so they cost nothing until used. */
+  async saveAsPDF(): Promise<void> {
     const data = document.getElementById('order-details');
-    const button = document.querySelector('.search-button') as HTMLElement;
-    if (data && button) {
-      button.style.display = 'none';
-      this.cdr.detectChanges();
-      html2canvas(data, { useCORS: true, scale: 2 }).then(canvas => {
-        const imgWidth = 208;
-        const imgHeight = canvas.height * imgWidth / canvas.width;
-        const contentDataURL = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        pdf.addImage(contentDataURL, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save('order-details.pdf');
-        button.style.display = 'block';
-        this.cdr.markForCheck();
-      }).catch(error => {
-        console.error('Error creating canvas:', error);
-        button.style.display = 'block';
-        this.cdr.markForCheck();
-      });
-    } else {
-      console.error('Element not found');
+    if (!data) return;
+
+    data.classList.add('is-exporting');
+    try {
+      const [{default: html2canvas}, {default: jsPDF}] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf')
+      ]);
+      const canvas = await html2canvas(data, {useCORS: true, scale: 2});
+      const imgWidth = 208;
+      const imgHeight = canvas.height * imgWidth / canvas.width;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, imgWidth, imgHeight);
+      pdf.save(`order-${this.order?.id ?? 'details'}.pdf`);
+    } finally {
+      data.classList.remove('is-exporting');
+      this.cdr.markForCheck();
     }
-  }
-}
+  }}

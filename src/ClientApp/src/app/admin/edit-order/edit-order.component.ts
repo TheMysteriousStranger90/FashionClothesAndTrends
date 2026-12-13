@@ -1,10 +1,10 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {ToastrService} from 'ngx-toastr';
-import {CheckoutService} from 'src/app/checkout/checkout.service';
-import {OrdersService} from 'src/app/orders/orders.service';
-import {DeliveryMethod} from 'src/app/shared/models/delivery-method';
-import {Order, OrderItem, OrderUpdate} from 'src/app/shared/models/order';
+import {ToastService} from '../../core/services/toast.service';
+import {CheckoutService} from '../../checkout/checkout.service';
+import {OrdersService} from '../../orders/orders.service';
+import {DeliveryMethod} from '../../shared/models/delivery-method';
+import {Order, OrderItem, OrderUpdate} from '../../shared/models/order';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,7 +25,7 @@ export class EditOrderComponent implements OnInit {
     private ordersService: OrdersService,
     private fb: FormBuilder,
     private checkoutService: CheckoutService,
-    private toastr: ToastrService
+    private toast: ToastService
   ) {
     this.editOrderForm = this.fb.group({
       deliveryMethodId: ['', Validators.required],
@@ -139,12 +139,12 @@ export class EditOrderComponent implements OnInit {
 
       this.ordersService.updateUserOrder(this.selectedOrder.id, updatedOrder).subscribe({
         next: (order) => {
-          this.toastr.success('Order updated successfully');
+          this.toast.success('Order updated successfully');
           this.loadAllOrders();
           this.selectedOrder = null;
         },
         error: (err) => {
-          this.toastr.error('Error updating order');
+          this.toast.error('Error updating order');
           console.error('Error updating order', err);
         }
       });

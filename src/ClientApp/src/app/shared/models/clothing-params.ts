@@ -1,4 +1,3 @@
-import {Guid} from "guid-typescript";
 
 export interface ClothingParams {
   pageIndex: number;

@@ -1,29 +1,32 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { testProviders } from '../testing/test-providers';
+import { AccountService } from './account/account.service';
+import { BasketService } from './basket/basket.service';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(() => TestBed.configureTestingModule({
-    imports: [RouterTestingModule],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA],
     declarations: [AppComponent]
   }));
 
-  it('should create the app', () => {
+  it('creates the app shell', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it(`should have as title 'ClientApp'`, () => {
+  it('restores the signed-in user and the basket on start', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('ClientApp');
-  });
+    const account = TestBed.inject(AccountService);
+    const basket = TestBed.inject(BasketService);
+    const loadUser = vi.spyOn(account, 'loadCurrentUser');
+    const loadBasket = vi.spyOn(basket, 'loadFromStorage');
 
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain('ClientApp app is running!');
+
+    expect(loadUser).toHaveBeenCalledOnce();
+    expect(loadBasket).toHaveBeenCalledOnce();
   });
 });

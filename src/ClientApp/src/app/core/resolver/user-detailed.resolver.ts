@@ -1,7 +1,7 @@
 import {ResolveFn} from '@angular/router';
-import {User} from 'src/app/shared/models/user';
+import {User} from '../../shared/models/user';
 import {inject} from '@angular/core';
-import {UsersService} from 'src/app/users/users.service';
+import {UsersService} from '../../users/users.service';
 
 export const userDetailedResolver: ResolveFn<User> = (route, state) => {
   const userService = inject(UsersService);

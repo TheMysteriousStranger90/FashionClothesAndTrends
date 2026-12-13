@@ -1,3 +1,5 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RegisterComponent } from './register.component';
@@ -8,6 +10,8 @@ describe('RegisterComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      providers: [...testProviders],
+      schemas: [NO_ERRORS_SCHEMA],
       declarations: [RegisterComponent]
     });
     fixture = TestBed.createComponent(RegisterComponent);

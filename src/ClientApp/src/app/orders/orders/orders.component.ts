@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { OrderToReturn } from 'src/app/shared/models/order-to-return';
+import { OrderToReturn } from '../../shared/models/order-to-return';
 import { OrdersService } from '../orders.service';
 
 @Component({

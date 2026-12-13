@@ -1,16 +1,66 @@
 import { TestBed } from '@angular/core/testing';
-
+import { HttpTestingController } from '@angular/common/http/testing';
+import { testProviders } from '../../testing/test-providers';
+import { Basket, BasketItem, BasketTotals } from '../shared/models/basket';
+import { DeliveryMethod } from '../shared/models/delivery-method';
 import { BasketService } from './basket.service';
 
 describe('BasketService', () => {
   let service: BasketService;
+  let backend: HttpTestingController;
+
+  const coat: BasketItem = {
+    id: 'coat', clothingName: 'Coat', price: 100, quantity: 2, pictureUrl: '', brand: 'B', discount: 25
+  };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [...testProviders] });
     service = TestBed.inject(BasketService);
+    backend = TestBed.inject(HttpTestingController);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  afterEach(() => backend.verify());
+
+  /** Answers the basket POST the way the API does: it echoes the saved basket. */
+  function flushSave(): Basket {
+    const request = backend.expectOne(r => r.method === 'POST' && r.url.endsWith('basket'));
+    const sent = request.request.body as Basket;
+    request.flush(sent);
+    return sent;
+  }
+
+  function latestTotals(): BasketTotals | null {
+    let totals: BasketTotals | null = null;
+    service.basketTotalSource$.subscribe(t => totals = t).unsubscribe();
+    return totals;
+  }
+
+  it('totals discounted lines', () => {
+    service.addItemToBasket(coat, 2);
+    flushSave();
+
+    expect(latestTotals()).toEqual({ subtotal: 150, shipping: 0, total: 150 });
+  });
+
+  it('stores the delivery method on the basket and adds its price to the total', () => {
+    service.addItemToBasket(coat, 2);
+    flushSave();
+    const delivery = { id: 'ups', price: 5.99, shortName: 'UPS' } as DeliveryMethod;
+
+    service.setShippingPrice(delivery);
+    const saved = flushSave();
+
+    expect(saved.deliveryMethodId).toBe('ups');
+    expect(saved.shippingPrice).toBe(5.99);
+    expect(latestTotals()?.total).toBeCloseTo(155.99, 2);
+  });
+
+  it('creates the basket with a random id remembered in local storage', () => {
+    service.addItemToBasket(coat);
+    const saved = flushSave();
+
+    expect(saved.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(localStorage.getItem('basket_id')).toBe(saved.id);
   });
 });

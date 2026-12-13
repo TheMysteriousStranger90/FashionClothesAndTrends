@@ -6,7 +6,6 @@ import {RouterModule} from '@angular/router';
 import { BasketSummaryComponent } from './basket-summary/basket-summary.component';
 import { OrderTotalsComponent } from './order-totals/order-totals.component';
 import { RatingComponent } from './rating/rating.component';
-import {GalleryModule} from 'ng-gallery';
 import {FileUploadModule} from 'ng2-file-upload';
 
 @NgModule({
@@ -21,7 +20,6 @@ import {FileUploadModule} from 'ng2-file-upload';
     ReactiveFormsModule,
     FormsModule,
     RouterModule,
-    GalleryModule,
     FileUploadModule,
   ],
   exports: [
@@ -29,7 +27,6 @@ import {FileUploadModule} from 'ng2-file-upload';
     BasketSummaryComponent,
     OrderTotalsComponent,
     RatingComponent,
-    GalleryModule,
     FileUploadModule,
   ]
 })

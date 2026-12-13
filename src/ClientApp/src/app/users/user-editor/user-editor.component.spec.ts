@@ -1,3 +1,5 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UserEditorComponent } from './user-editor.component';
@@ -8,6 +10,8 @@ describe('UserEditorComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      providers: [...testProviders],
+      schemas: [NO_ERRORS_SCHEMA],
       declarations: [UserEditorComponent]
     });
     fixture = TestBed.createComponent(UserEditorComponent);

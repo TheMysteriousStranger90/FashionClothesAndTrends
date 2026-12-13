@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { CouponService } from 'src/app/core/services/coupon.service';
-import { ApplyCoupon } from 'src/app/shared/models/apply-coupon';
-import { ClothingItem } from 'src/app/shared/models/clothing-item';
-import { Coupon } from 'src/app/shared/models/coupon';
-import { ShopService } from 'src/app/shop/shop.service';
+import { CouponService } from '../../core/services/coupon.service';
+import { ApplyCoupon } from '../../shared/models/apply-coupon';
+import { ClothingItem } from '../../shared/models/clothing-item';
+import { Coupon } from '../../shared/models/coupon';
+import { ShopService } from '../../shop/shop.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

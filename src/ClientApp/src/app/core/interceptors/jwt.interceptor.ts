@@ -6,7 +6,7 @@ import {
   HttpInterceptor
 } from '@angular/common/http';
 import {Observable, switchMap, take} from 'rxjs';
-import {AccountService} from 'src/app/account/account.service';
+import {AccountService} from '../../account/account.service';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {

@@ -2,7 +2,7 @@ import { ApiError } from '../../shared/models/problem-details';
 import { Component, EventEmitter, OnInit, Output , ChangeDetectionStrategy} from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl, ValidatorFn, AsyncValidatorFn } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import {ToastService} from '../../core/services/toast.service';
 import { AccountService } from '../account.service';
 import { debounceTime, finalize, map, switchMap, take } from 'rxjs/operators';
 
@@ -22,7 +22,7 @@ export class RegisterComponent implements OnInit {
   validationErrors: string[] | undefined;
   complexPassword = "(?=^.{6,10}$)(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+}{\":;'?/<>.,])(?!.*\\s).*$";
 
-  constructor(private accountService: AccountService, private toastr: ToastrService,
+  constructor(private accountService: AccountService, private toast: ToastService,
               private fb: FormBuilder, private router: Router) {
   }
 

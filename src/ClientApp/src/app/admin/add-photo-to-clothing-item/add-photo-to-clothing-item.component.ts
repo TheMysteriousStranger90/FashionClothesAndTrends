@@ -1,13 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FileUploader } from 'ng2-file-upload';
 import { take } from 'rxjs';
-import { AccountService } from 'src/app/account/account.service';
-import { PhotosService } from 'src/app/core/services/photos.service';
-import { ClothingItem } from 'src/app/shared/models/clothing-item';
-import { ClothingPhoto } from 'src/app/shared/models/clothing-photo';
-import { User } from 'src/app/shared/models/user';
-import { ShopService } from 'src/app/shop/shop.service';
-import { environment } from 'src/environments/environment';
+import { AccountService } from '../../account/account.service';
+import { PhotosService } from '../../core/services/photos.service';
+import { ClothingItem } from '../../shared/models/clothing-item';
+import { ClothingPhoto } from '../../shared/models/clothing-photo';
+import { User } from '../../shared/models/user';
+import { ShopService } from '../../shop/shop.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

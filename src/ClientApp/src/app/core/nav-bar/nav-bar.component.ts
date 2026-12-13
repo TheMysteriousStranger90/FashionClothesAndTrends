@@ -1,8 +1,8 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit } from '@angular/core';
-import { AccountService } from 'src/app/account/account.service';
-import { BasketService } from 'src/app/basket/basket.service';
-import { NotificationsService } from 'src/app/notifications/notifications.service';
-import { BasketItem } from 'src/app/shared/models/basket';
+import { AccountService } from '../../account/account.service';
+import { BasketService } from '../../basket/basket.service';
+import { NotificationsService } from '../../notifications/notifications.service';
+import { BasketItem } from '../../shared/models/basket';
 import { Notification } from '../../shared/models/notification';
 
 @Component({

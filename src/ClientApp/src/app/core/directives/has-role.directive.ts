@@ -1,7 +1,7 @@
 import {Directive, Input, OnInit, TemplateRef, ViewContainerRef} from '@angular/core';
 import {take} from 'rxjs';
-import {AccountService} from 'src/app/account/account.service';
-import {User} from 'src/app/shared/models/user';
+import {AccountService} from '../../account/account.service';
+import {User} from '../../shared/models/user';
 
 @Directive({
   standalone: false,
@@ -21,7 +21,8 @@ export class HasRoleDirective implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.user.roles.some(r => this.appHasRole.includes(r))) {
+    // Anonymous visitors have no roles; treat that as "not allowed" instead of crashing.
+    if (this.user.roles?.some(r => this.appHasRole.includes(r))) {
       this.viewContainerRef.createEmbeddedView(this.templateRef);
     } else {
       this.viewContainerRef.clear()

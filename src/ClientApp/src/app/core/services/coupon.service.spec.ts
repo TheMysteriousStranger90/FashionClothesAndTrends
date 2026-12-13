@@ -1,3 +1,4 @@
+import { testProviders } from '../../../testing/test-providers';
 import { TestBed } from '@angular/core/testing';
 
 import { CouponService } from './coupon.service';
@@ -6,7 +7,9 @@ describe('CouponService', () => {
   let service: CouponService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [...testProviders]
+    });
     service = TestBed.inject(CouponService);
   });
 

@@ -1,8 +1,8 @@
 import {Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {Category, ClothingParams, Gender, Size} from 'src/app/shared/models/clothing-params';
+import {Category, ClothingParams, Gender, Size} from '../../shared/models/clothing-params';
 import {ShopService} from '../shop.service';
-import {Brand} from 'src/app/shared/models/brand';
-import {ClothingItem} from 'src/app/shared/models/clothing-item';
+import {Brand} from '../../shared/models/brand';
+import {ClothingItem} from '../../shared/models/clothing-item';
 import { MatSelectChange } from '@angular/material/select';
 import { PageEvent } from '@angular/material/paginator';
 

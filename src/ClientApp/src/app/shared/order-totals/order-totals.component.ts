@@ -1,5 +1,5 @@
 import {Component, ChangeDetectionStrategy} from '@angular/core';
-import {BasketService} from 'src/app/basket/basket.service';
+import {BasketService} from '../../basket/basket.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

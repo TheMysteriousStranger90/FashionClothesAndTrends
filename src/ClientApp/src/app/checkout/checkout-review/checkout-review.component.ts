@@ -1,7 +1,7 @@
 import {CdkStepper} from '@angular/cdk/stepper';
 import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {ToastrService} from 'ngx-toastr';
-import {BasketService} from 'src/app/basket/basket.service';
+import {ToastService} from '../../core/services/toast.service';
+import {BasketService} from '../../basket/basket.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,7 +13,7 @@ import {BasketService} from 'src/app/basket/basket.service';
 export class CheckoutReviewComponent {
   @Input() appStepper?: CdkStepper;
 
-  constructor(private basketService: BasketService, private toastr: ToastrService) {
+  constructor(private basketService: BasketService, private toast: ToastService) {
   }
 
   createPaymentIntent() {
@@ -21,7 +21,7 @@ export class CheckoutReviewComponent {
       next: () => {
         this.appStepper?.next();
       },
-      error: error => this.toastr.error(error.message)
+      error: error => this.toast.error(error.message)
     })
   }
 }

@@ -1,16 +1,17 @@
 # Stage 1: Build Angular application
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --prefer-offline --legacy-peer-deps
+RUN npm ci --prefer-offline
 
 COPY . .
 RUN npm run build -- --configuration production
 
 # Stage 2: Serve with nginx
 FROM nginx:alpine AS final
-COPY --from=build /app/dist/client-app /usr/share/nginx/html
+# The application builder writes the browser bundle to a "browser" subfolder.
+COPY --from=build /app/dist/client-app/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80

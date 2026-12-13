@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {BehaviorSubject, map} from 'rxjs';
 import {Basket, BasketItem, BasketTotals} from '../shared/models/basket';
-import {environment} from 'src/environments/environment';
+import {environment} from '../../environments/environment';
 import {DeliveryMethod} from '../shared/models/delivery-method';
 import {ClothingItem} from '../shared/models/clothing-item';
 

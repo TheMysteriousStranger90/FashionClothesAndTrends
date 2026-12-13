@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { OrdersHistoryService } from '../orders-history.service';
 import { ActivatedRoute } from '@angular/router';
-import { OrderHistoryToReturn } from 'src/app/shared/models/order-history-to-return';
+import { OrderHistoryToReturn } from '../../shared/models/order-history-to-return';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

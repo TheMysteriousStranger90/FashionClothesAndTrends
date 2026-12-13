@@ -1,9 +1,9 @@
 import {Component, ElementRef, Input, OnInit, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
 import {FormGroup} from '@angular/forms';
 import {NavigationExtras, Router} from '@angular/router';
-import {Address} from 'src/app/shared/models/address';
-import {Basket} from 'src/app/shared/models/basket';
-import {OrderToCreate} from 'src/app/shared/models/order';
+import {Address} from '../../shared/models/address';
+import {Basket} from '../../shared/models/basket';
+import {OrderToCreate} from '../../shared/models/order';
 import {
   loadStripe,
   Stripe,
@@ -12,8 +12,8 @@ import {
   StripeCardNumberElement
 } from '@stripe/stripe-js';
 import {firstValueFrom} from 'rxjs';
-import {BasketService} from 'src/app/basket/basket.service';
-import {ToastrService} from 'ngx-toastr';
+import {BasketService} from '../../basket/basket.service';
+import {ToastService} from '../../core/services/toast.service';
 import {CheckoutService} from '../checkout.service';
 
 @Component({
@@ -41,7 +41,7 @@ export class CheckoutPaymentComponent implements OnInit {
   constructor(
     private basketService: BasketService,
     private checkoutService: CheckoutService,
-    private toastr: ToastrService,
+    private toast: ToastService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -96,11 +96,11 @@ export class CheckoutPaymentComponent implements OnInit {
         const navigationExtras: NavigationExtras = { state: createdOrder };
         this.router.navigate(['checkout/success'], navigationExtras);
       } else {
-        this.toastr.error(paymentResult.error.message);
+        this.toast.error(paymentResult.error.message ?? 'The payment could not be completed.');
       }
     } catch (error: any) {
       console.log(error);
-      this.toastr.error(error.message);
+      this.toast.error(error.message);
     } finally {
       this.loading = false;
     }

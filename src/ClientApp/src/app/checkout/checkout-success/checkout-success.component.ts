@@ -1,6 +1,6 @@
 import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {Router} from '@angular/router';
-import {Order} from 'src/app/shared/models/order';
+import {Order} from '../../shared/models/order';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

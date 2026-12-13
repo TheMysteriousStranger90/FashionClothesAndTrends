@@ -47,7 +47,7 @@
                   
                   <ng-container matColumnDef="size">
                     <mat-header-cell *matHeaderCellDef> Size </mat-header-cell>
-                    <mat-cell *matCellDef="let item"> {{ item?.file?.size / 1024 / 1024 | number: '.2' }} MB </mat-cell>
+                    <mat-cell *matCellDef="let item"> {{ $safeNavigationMigration(item?.file?.size) / 1024 / 1024 | number: '.2' }} MB </mat-cell>
                   </ng-container>
 
                   <mat-header-row *matHeaderRowDef="['name', 'size']"></mat-header-row>
@@ -55,7 +55,7 @@
                 </mat-table>
                 
                 <div class="mt-2">
-                  <mat-progress-bar mode="determinate" [value]="uploader?.progress"></mat-progress-bar>
+                  <mat-progress-bar mode="determinate" [value]="$safeNavigationMigration(uploader?.progress)"></mat-progress-bar>
                   <button mat-raised-button color="primary" (click)="uploader?.uploadAll()"
                           [disabled]="!uploader?.getNotUploadedItems()?.length">
                     Upload all

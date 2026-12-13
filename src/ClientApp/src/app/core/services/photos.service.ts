@@ -1,9 +1,9 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {ClothingPhoto} from 'src/app/shared/models/clothing-photo';
-import {UserPhoto} from 'src/app/shared/models/user-photo';
-import {environment} from 'src/environments/environment';
+import {ClothingPhoto} from '../../shared/models/clothing-photo';
+import {UserPhoto} from '../../shared/models/user-photo';
+import {environment} from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'

@@ -3,7 +3,7 @@ import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {AccountService} from '../account.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {environment} from 'src/environments/environment';
+import {environment} from '../../../environments/environment';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,9 +1,9 @@
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {Wishlist} from 'src/app/shared/models/wishlist';
+import {Wishlist} from '../../shared/models/wishlist';
 import {WishlistService} from '../wishlist.service';
-import {AccountService} from 'src/app/account/account.service';
-import {User} from 'src/app/shared/models/user';
+import {AccountService} from '../../account/account.service';
+import {User} from '../../shared/models/user';
 import {take} from 'rxjs';
 import {SharedService} from '../shared.service';
 

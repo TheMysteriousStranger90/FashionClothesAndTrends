@@ -1,10 +1,12 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
-import { BasketService } from 'src/app/basket/basket.service';
-import { FavoritesService } from 'src/app/favorites/favorites.service';
-import { ClothingItem } from 'src/app/shared/models/clothing-item';
-import { SharedService } from 'src/app/wishlist/shared.service';
-import { WishlistService } from 'src/app/wishlist/wishlist.service';
+import {ToastService} from '../../core/services/toast.service';
+import { take } from 'rxjs';
+import { AccountService } from '../../account/account.service';
+import { BasketService } from '../../basket/basket.service';
+import { FavoritesService } from '../../favorites/favorites.service';
+import { ClothingItem } from '../../shared/models/clothing-item';
+import { SharedService } from '../../wishlist/shared.service';
+import { WishlistService } from '../../wishlist/wishlist.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,24 +22,20 @@ export class ClothingItemComponent implements OnInit {
   defaultWishlistId: string | null = null;
 
   constructor(
+    private accountService: AccountService,
     private basketService: BasketService,
     private favoritesService: FavoritesService,
     private wishlistService: WishlistService,
     private sharedService: SharedService,
-    private toastr: ToastrService,
+    private toast: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    if (this.product) {
-      this.favoritesService.isFavorite(this.product.id).subscribe({
-        next: (isFav) => {
-          this.isFavorite = isFav;
-          this.cdr.markForCheck();
-        },
-        error: (error) => console.error(error)
-      });
-    }
+    // Favourites belong to a signed-in user; asking for them anonymously only produces 401s.
+    this.accountService.currentUser$.pipe(take(1)).subscribe(user => {
+      if (user && this.product) this.loadFavoriteState(this.product.id);
+    });
 
     this.sharedService.defaultWishlistId$.subscribe({
       next: (id) => {
@@ -47,13 +45,20 @@ export class ClothingItemComponent implements OnInit {
     });
   }
 
+  private loadFavoriteState(productId: string): void {
+    this.favoritesService.isFavorite(productId).subscribe(isFav => {
+      this.isFavorite = isFav;
+      this.cdr.markForCheck();
+    });
+  }
+
   addItemToBasket() {
     this.product && this.basketService.addItemToBasket(this.product);
   }
 
   toggleFavorite() {
     if (!this.product) {
-      this.toastr.warning('Product is not available.');
+      this.toast.warning('Product is not available.');
       return;
     }
 
@@ -61,24 +66,24 @@ export class ClothingItemComponent implements OnInit {
       this.favoritesService.removeFavorite(this.product.id).subscribe({
         next: () => {
           this.isFavorite = false;
-          this.toastr.success('Removed from favorites');
+          this.toast.success('Removed from favorites');
           this.cdr.markForCheck();
         },
         error: (error) => {
           console.error(error);
-          this.toastr.error('Failed to remove from favorites');
+          this.toast.error('Failed to remove from favorites');
         }
       });
     } else {
       this.favoritesService.addFavorite(this.product.id).subscribe({
         next: () => {
           this.isFavorite = true;
-          this.toastr.success('Added to favorites');
+          this.toast.success('Added to favorites');
           this.cdr.markForCheck();
         },
         error: (error) => {
           console.error(error);
-          this.toastr.error('Failed to add to favorites');
+          this.toast.error('Failed to add to favorites');
         }
       });
     }
@@ -86,19 +91,19 @@ export class ClothingItemComponent implements OnInit {
 
   addToWishlist() {
     if (!this.product) {
-      this.toastr.warning('Product is not available.');
+      this.toast.warning('Product is not available.');
       return;
     }
 
     this.wishlistService.getWishlistsByUserId().subscribe({
       next: (wishlists) => {
         if (wishlists.length === 0) {
-          this.toastr.warning('Please create a wishlist first.');
+          this.toast.warning('Please create a wishlist first.');
         } else if (!this.defaultWishlistId) {
-          this.toastr.warning('Please set a default wishlist.');
+          this.toast.warning('Please set a default wishlist.');
         } else {
           this.wishlistService.addItemToWishlist(this.product!.id, this.defaultWishlistId!).subscribe({
-            next: () => this.toastr.success('Item added to wishlist'),
+            next: () => this.toast.success('Item added to wishlist'),
             error: (error) => console.error(error)
           });
         }
