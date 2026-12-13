@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
 using FashionClothesAndTrends.WebAPI.Errors;
@@ -56,7 +56,7 @@ public class RatingControllerTests
         // Arrange
         var ratingDto = new RatingDto { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user" };
         _ratingServiceMock.Setup(service => service.AddRatingAsync(ratingDto))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.AddRating(ratingDto);
@@ -93,7 +93,7 @@ public class RatingControllerTests
         // Arrange
         var clothingItemId = Guid.NewGuid();
         _ratingServiceMock.Setup(service => service.GetAverageRatingAsync(clothingItemId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetAverageRating(clothingItemId);

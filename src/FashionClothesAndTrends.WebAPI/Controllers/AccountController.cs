@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Errors;
+using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -36,8 +37,6 @@ public class AccountController : BaseApiController
     {
         try
         {
-            _logger.LogInformation("Attempting to register user: {Email}", registerDto.Email);
-
             if (!ModelState.IsValid)
                 return BadRequest(new ErrorResponse
                 {
@@ -49,20 +48,20 @@ public class AccountController : BaseApiController
 
             var user = await _authService.RegisterAsync(registerDto);
 
-            _logger.LogInformation("User registered successfully: {Email}", registerDto.Email);
+            _logger.UserRegistered(user.Id);
 
             return Ok(user);
         }
         catch (ValidationException ex)
         {
-            _logger.LogWarning(ex, "Validation failed for registration: {Email}", registerDto.Email);
-            return BadRequest(new ErrorResponse { Errors = new[] { ex.Message } });
+            _logger.RegistrationValidationFailed(ex);
+            return BadRequest(new ErrorResponse { Errors = [ex.Message] });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error registering user: {Email}", registerDto.Email);
+            _logger.RegistrationFailed(ex);
             return StatusCode(StatusCodes.Status500InternalServerError,
-                new ErrorResponse { Errors = new[] { "An error occurred while registering the user." } });
+                new ErrorResponse { Errors = ["An error occurred while registering the user."] });
         }
     }
 
@@ -78,25 +77,23 @@ public class AccountController : BaseApiController
     {
         try
         {
-            _logger.LogInformation("Login attempt for user: {Email}", loginDto.Email);
-
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
             var user = await _authService.LoginAsync(loginDto);
 
-            _logger.LogInformation("User logged in successfully: {Email}", loginDto.Email);
+            _logger.UserLoggedIn(user.Id);
 
             return Ok(user);
         }
         catch (UnauthorizedAccessException ex)
         {
-            _logger.LogWarning(ex, "Failed login attempt for user: {Email}", loginDto.Email);
-            return Unauthorized(new ErrorResponse { Errors = new[] { ex.Message } });
+            _logger.LoginRejected(ex);
+            return Unauthorized(new ErrorResponse { Errors = [ex.Message] });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error during login for user: {Email}", loginDto.Email);
+            _logger.LoginFailed(ex);
             return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
@@ -185,7 +182,7 @@ public class AccountController : BaseApiController
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving current user");
+            _logger.CurrentUserRetrievalFailed(ex);
             return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }

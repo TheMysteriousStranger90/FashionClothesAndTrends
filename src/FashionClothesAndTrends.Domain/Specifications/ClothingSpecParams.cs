@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities.Enums;
+using FashionClothesAndTrends.Domain.Entities.Enums;
 
 namespace FashionClothesAndTrends.Domain.Specifications;
 
@@ -27,6 +27,6 @@ public class ClothingSpecParams
     public string Search
     {
         get => _search;
-        set => _search = value.ToLower();
+        set => _search = value?.Trim().ToLowerInvariant() ?? string.Empty;
     }
 }

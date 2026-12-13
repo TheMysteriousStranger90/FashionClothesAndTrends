@@ -46,7 +46,7 @@ public class ClothingControllerTests
         // Arrange
         var clothingItemId = Guid.NewGuid();
         _mockClothingItemService.Setup(service => service.GetClothingItemById(clothingItemId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetClothingItem(clothingItemId);
@@ -81,7 +81,7 @@ public class ClothingControllerTests
         // Arrange
         var clothingSpecParams = new ClothingSpecParams();
         _mockClothingItemService.Setup(service => service.GetClothingItems(clothingSpecParams))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetClothingItems(clothingSpecParams);
@@ -118,7 +118,7 @@ public class ClothingControllerTests
     {
         // Arrange
         _mockClothingItemService.Setup(service => service.GetClothingBrands())
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetClothingBrandS();

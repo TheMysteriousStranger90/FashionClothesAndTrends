@@ -137,7 +137,12 @@ public static class ApiInfrastructureExtensions
             options.DefaultApiVersion = new ApiVersion(1, 0);
             options.AssumeDefaultVersionWhenUnspecified = true;
             options.ReportApiVersions = true;
-        });
+            options.ApiVersionReader = new QueryStringApiVersionReader();
+        })
+            // Without AddMvc() the [ApiVersion] attributes on controllers are ignored.
+            .AddMvc()
+            // Group name "v1" matches the Swagger document registered in SwaggerServiceExtensions.
+            .AddApiExplorer(options => options.GroupNameFormat = "'v'VVV");
 
         return services;
     }

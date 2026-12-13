@@ -206,5 +206,6 @@ public class UnitOfWorkTests : IDisposable
     {
         _sut.Dispose();
         _context.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

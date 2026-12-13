@@ -38,7 +38,7 @@ public class UserService : IUserService
         var result = await _unitOfWork.UserManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
-            throw new Exception("Failed to update user address");
+            throw new InternalServerException("Failed to update user address.");
         }
 
         return _mapper.Map<AddressDto>(user.Address);

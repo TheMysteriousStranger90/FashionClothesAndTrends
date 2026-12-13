@@ -1,5 +1,6 @@
-using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
+
+namespace FashionClothesAndTrends.Application.DTOs;
 
 public class OrderToReturnDto
 {

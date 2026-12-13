@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
@@ -63,7 +63,7 @@ public class BasketControllerTests
         // Arrange
         var basketId = "test_basket";
         _basketServiceMock.Setup(service => service.GetBasketAsync(basketId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetBasketById(basketId);
@@ -109,7 +109,7 @@ public class BasketControllerTests
 
         _mapperMock.Setup(mapper => mapper.Map<CustomerBasket>(basketDto)).Returns(basket);
         _basketServiceMock.Setup(service => service.UpdateBasketAsync(basket))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.UpdateBasket(basketDto);
@@ -143,7 +143,7 @@ public class BasketControllerTests
         // Arrange
         var basketId = "test_basket";
         _basketServiceMock.Setup(service => service.DeleteBasketAsync(basketId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.DeleteBasketAsync(basketId);

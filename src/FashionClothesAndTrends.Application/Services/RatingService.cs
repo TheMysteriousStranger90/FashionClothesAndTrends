@@ -19,10 +19,7 @@ public class RatingService : IRatingService
 
     public async Task AddRatingAsync(RatingDto ratingDto)
     {
-        if (ratingDto == null)
-        {
-            throw new ArgumentNullException(nameof(ratingDto));
-        }
+        ArgumentNullException.ThrowIfNull(ratingDto);
 
         var rating = _mapper.Map<Rating>(ratingDto);
         await _unitOfWork.RatingRepository.AddRatingToClothingItemAsync(rating);

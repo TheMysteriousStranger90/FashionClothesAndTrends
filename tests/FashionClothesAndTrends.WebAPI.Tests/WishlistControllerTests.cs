@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
@@ -78,7 +78,7 @@ public class WishlistControllerTests
         // Arrange
         var userId = "test_user_id";
         _wishlistServiceMock.Setup(service => service.GetWishlistsByUserIdAsync(userId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetWishlistsByUserId();
@@ -133,7 +133,7 @@ public class WishlistControllerTests
         // Arrange
         var userId = "test_user_id";
         _wishlistServiceMock.Setup(service => service.GetWishlistByNameAsync(userId, "Wishlist 1"))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetWishlistByName("Wishlist 1");
@@ -188,7 +188,7 @@ public class WishlistControllerTests
         // Arrange
         var userId = "test_user_id";
         _wishlistServiceMock.Setup(service => service.CreateWishlistAsync(userId, "Wishlist 1"))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.CreateWishlist("Wishlist 1");
@@ -240,7 +240,7 @@ public class WishlistControllerTests
         // Arrange
         var wishlistId = Guid.NewGuid();
         _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.DeleteWishlist(wishlistId);

@@ -21,10 +21,7 @@ public class CommentService : ICommentService
 
     public async Task<CommentDto> AddCommentAsync(CommentDto commentDto)
     {
-        if (commentDto == null)
-        {
-            throw new ArgumentNullException(nameof(commentDto));
-        }
+        ArgumentNullException.ThrowIfNull(commentDto);
 
         var user = await _unitOfWork.UserManager.FindByIdAsync(commentDto.UserId);
         if (user == null)

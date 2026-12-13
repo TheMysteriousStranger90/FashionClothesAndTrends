@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
@@ -56,7 +56,7 @@ public class LikesControllerTests
         // Arrange
         var likeDislikeDto = new LikeDislikeDto { IsLike = true, CommentId = Guid.NewGuid(), UserId = "test_user" };
         _likeDislikeServiceMock.Setup(service => service.AddLikeDislikeAsync(likeDislikeDto))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.AddLikeDislike(likeDislikeDto);
@@ -106,7 +106,7 @@ public class LikesControllerTests
         // Arrange
         var likeDislikeId = Guid.NewGuid();
         _likeDislikeServiceMock.Setup(service => service.RemoveLikeDislikeAsync(likeDislikeId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.RemoveLikeDislike(likeDislikeId);
@@ -165,7 +165,7 @@ public class LikesControllerTests
         // Arrange
         var userId = "test_user";
         _likeDislikeServiceMock.Setup(service => service.GetLikesDislikesByUserIdAsync(userId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetLikesDislikesByUserId(userId);
@@ -224,7 +224,7 @@ public class LikesControllerTests
         // Arrange
         var commentId = Guid.NewGuid();
         _likeDislikeServiceMock.Setup(service => service.GetLikesDislikesByCommentIdAsync(commentId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetLikesDislikesByCommentId(commentId);

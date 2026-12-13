@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities.Enums;
@@ -26,7 +26,7 @@ public class OrdersHistoryControllerTests
         // Arrange
         var userId = "test_user";
         _orderHistoryServiceMock.Setup(service => service.GetOrderHistoriesByUserIdAsync(userId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetOrderHistoriesByUserId();
@@ -82,7 +82,7 @@ public class OrdersHistoryControllerTests
         // Arrange
         var orderId = Guid.NewGuid();
         _orderHistoryServiceMock.Setup(service => service.GetOrderHistoryByIdAsync(orderId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetOrderHistoryById(orderId);
@@ -123,7 +123,7 @@ public class OrdersHistoryControllerTests
     {
         // Arrange
         _orderHistoryServiceMock.Setup(service => service.GatAllOrderHistoriesAsync())
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetAllOrderHistories();

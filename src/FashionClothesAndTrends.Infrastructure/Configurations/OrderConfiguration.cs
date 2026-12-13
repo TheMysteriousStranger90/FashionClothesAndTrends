@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities.Enums;
+using FashionClothesAndTrends.Domain.Entities.Enums;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -14,7 +14,7 @@ namespace FashionClothesAndTrends.Infrastructure.Configurations
             builder.Property(s => s.Status)
                 .HasConversion(
                     o => o.ToString(),
-                    o => (OrderStatus)Enum.Parse(typeof(OrderStatus), o)
+                    o => Enum.Parse<OrderStatus>(o)
                 );
 
             builder.HasMany(o => o.OrderItems).WithOne().OnDelete(DeleteBehavior.Cascade);

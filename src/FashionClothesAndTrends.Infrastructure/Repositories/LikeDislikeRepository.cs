@@ -14,13 +14,13 @@ public class LikeDislikeRepository : GenericRepository<LikeDislike>, ILikeDislik
     public Task AddLikeToCommentAsync(LikeDislike likeDislike)
     {
         likeDislike.CreatedAt = DateTime.UtcNow;
-        _context.LikesDislikes.Add(likeDislike);
+        Context.LikesDislikes.Add(likeDislike);
         return Task.CompletedTask;
     }
 
     public async Task<IEnumerable<LikeDislike>> GetLikesDislikesByUserIdAsync(string userId)
     {
-        return await _context.LikesDislikes
+        return await Context.LikesDislikes
             .Include(ld => ld.Comment)
             .Where(ld => ld.UserId == userId)
             .ToListAsync();
@@ -28,20 +28,20 @@ public class LikeDislikeRepository : GenericRepository<LikeDislike>, ILikeDislik
 
     public async Task<IEnumerable<LikeDislike>> GetLikesDislikesByCommentIdAsync(Guid commentId)
     {
-        return await _context.LikesDislikes
+        return await Context.LikesDislikes
             .Where(ld => ld.CommentId == commentId)
             .ToListAsync();
     }
 
     public async Task<int> CountLikesAsync(Guid commentId)
     {
-        return await _context.LikesDislikes
+        return await Context.LikesDislikes
             .CountAsync(ld => ld.CommentId == commentId && ld.IsLike);
     }
 
     public async Task<int> CountDislikesAsync(Guid commentId)
     {
-        return await _context.LikesDislikes
+        return await Context.LikesDislikes
             .CountAsync(ld => ld.CommentId == commentId && !ld.IsLike);
     }
 }

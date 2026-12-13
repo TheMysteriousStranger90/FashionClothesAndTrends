@@ -1,0 +1,3 @@
+[*.cs]
+# Test names follow MethodName_Scenario_ExpectedResult, which needs underscores
+dotnet_diagnostic.CA1707.severity = none

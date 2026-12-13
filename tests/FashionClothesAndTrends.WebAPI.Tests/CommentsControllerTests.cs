@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
@@ -58,7 +58,7 @@ public class CommentsControllerTests
         // Arrange
         var commentDto = new CommentDto { Id = Guid.NewGuid(), Text = "Test comment", UserId = "test_user" };
         _commentServiceMock.Setup(service => service.AddCommentAsync(commentDto))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.AddComment(commentDto);
@@ -108,7 +108,7 @@ public class CommentsControllerTests
         var commentId = Guid.NewGuid();
         var userId = "test-user-id";
         _commentServiceMock.Setup(service => service.RemoveCommentAsync(commentId, userId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         _controller.ControllerContext = new ControllerContext
         {
@@ -178,7 +178,7 @@ public class CommentsControllerTests
         // Arrange
         var clothingItemId = Guid.NewGuid();
         _commentServiceMock.Setup(service => service.GetCommentsForClothingItemAsync(clothingItemId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetCommentsForClothingItem(clothingItemId);
@@ -237,7 +237,7 @@ public class CommentsControllerTests
         // Arrange
         var userId = "test_user";
         _commentServiceMock.Setup(service => service.GetCommentsByUserIdAsync(userId))
-            .ThrowsAsync(new Exception("Test exception"));
+            .ThrowsAsync(new InvalidOperationException("Test exception"));
 
         // Act
         var result = await _controller.GetCommentsByUserId(userId);

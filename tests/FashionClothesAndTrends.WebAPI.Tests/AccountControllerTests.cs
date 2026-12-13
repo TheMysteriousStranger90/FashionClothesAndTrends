@@ -130,7 +130,7 @@ public class AccountControllerTests
         };
 
         _authServiceMock.Setup(service => service.RegisterAsync(registerDto))
-            .ThrowsAsync(new Exception("Something went wrong"));
+            .ThrowsAsync(new InvalidOperationException("Something went wrong"));
 
         // Act
         var result = await _accountController.Register(registerDto);
@@ -225,7 +225,7 @@ public class AccountControllerTests
         };
 
         _authServiceMock.Setup(service => service.LoginAsync(loginDto))
-            .ThrowsAsync(new Exception("Something went wrong"));
+            .ThrowsAsync(new InvalidOperationException("Something went wrong"));
 
         // Act
         var result = await _accountController.Login(loginDto);
@@ -265,7 +265,7 @@ public class AccountControllerTests
         var token = "some-token";
 
         _authServiceMock.Setup(service => service.ConfirmEmailAsync(userName, token))
-            .ThrowsAsync(new Exception("Confirmation failed"));
+            .ThrowsAsync(new InvalidOperationException("Confirmation failed"));
 
         // Act
         var result = await _accountController.ConfirmEmail(userName, token);
@@ -307,7 +307,7 @@ public class AccountControllerTests
         var newPassword = "NewPa$$w0rd";
 
         _authServiceMock.Setup(service => service.ResetPasswordAsync(userName, token, newPassword))
-            .ThrowsAsync(new Exception("Reset failed"));
+            .ThrowsAsync(new InvalidOperationException("Reset failed"));
 
         // Act
         var result = await _accountController.ResetPassword(userName, token, newPassword);
@@ -349,7 +349,7 @@ public class AccountControllerTests
         var newPassword = "NewPa$$w0rd";
 
         _authServiceMock.Setup(service => service.ChangePasswordAsync(userName, currentPassword, newPassword))
-            .ThrowsAsync(new Exception("Change failed"));
+            .ThrowsAsync(new InvalidOperationException("Change failed"));
 
         // Act
         var result = await _accountController.ChangePassword(userName, currentPassword, newPassword);
@@ -387,7 +387,7 @@ public class AccountControllerTests
         var email = "user93@example.com";
 
         _authServiceMock.Setup(service => service.CheckEmailExistsAsync(email))
-            .ThrowsAsync(new Exception("Check failed"));
+            .ThrowsAsync(new InvalidOperationException("Check failed"));
 
         // Act
         var result = await _accountController.CheckEmailExistsAsync(email);
@@ -425,7 +425,7 @@ public class AccountControllerTests
         var userName = "dima93";
 
         _authServiceMock.Setup(service => service.CheckUserNameExistsAsync(userName))
-            .ThrowsAsync(new Exception("Check failed"));
+            .ThrowsAsync(new InvalidOperationException("Check failed"));
 
         // Act
         var result = await _accountController.CheckUserNameExistsAsync(userName);
@@ -468,7 +468,7 @@ public class AccountControllerTests
         // Arrange
         _authServiceMock.Setup(service =>
                 service.FindByEmailFromClaims(It.IsAny<System.Security.Claims.ClaimsPrincipal>()))
-            .ThrowsAsync(new Exception("Something went wrong"));
+            .ThrowsAsync(new InvalidOperationException("Something went wrong"));
 
         // Act
         var result = await _accountController.GetCurrentUser();

@@ -21,19 +21,19 @@ public class WishlistRepository : GenericRepository<Wishlist>, IWishlistReposito
             CreatedAt = DateTime.UtcNow,
         };
 
-        _context.Wishlists.Add(wishlist);
+        Context.Wishlists.Add(wishlist);
         return Task.FromResult(wishlist);
     }
 
     public Task RemoveWishlistAsync(Wishlist wishlist)
     {
-        _context.Wishlists.Remove(wishlist);
+        Context.Wishlists.Remove(wishlist);
         return Task.CompletedTask;
     }
 
     public async Task<IReadOnlyList<Wishlist>> GetWishlistsByUserIdAsync(string userId)
     {
-        return await _context.Wishlists
+        return await Context.Wishlists
             .Where(w => w.UserId == userId)
             .Include(u => u.User)
             .Include(w => w.Items)
@@ -44,7 +44,7 @@ public class WishlistRepository : GenericRepository<Wishlist>, IWishlistReposito
 
     public async Task<Wishlist?> GetWishlistByNameAsync(string userId, string wishlistName)
     {
-        return await _context.Wishlists
+        return await Context.Wishlists
             .Include(w => w.Items)
             .Include(u => u.User)
             .FirstOrDefaultAsync(w => w.UserId == userId && w.Name == wishlistName);
@@ -52,7 +52,7 @@ public class WishlistRepository : GenericRepository<Wishlist>, IWishlistReposito
 
     public async Task<IReadOnlyList<Wishlist>> GetWishlistsByClothingItemIdAsync(Guid clothingItemId)
     {
-        return await _context.Wishlists
+        return await Context.Wishlists
             .Where(w => w.Items.Any(i => i.ClothingItemId == clothingItemId))
             .Include(w => w.Items)
             .Include(u => u.User)
@@ -69,7 +69,7 @@ public class WishlistRepository : GenericRepository<Wishlist>, IWishlistReposito
 
         wishlist.Items.Add(wishlistItem);
 
-        await _context.Entry(wishlistItem)
+        await Context.Entry(wishlistItem)
             .Reference(wi => wi.ClothingItem)
             .Query()
             .Include(ci => ci.ClothingItemPhotos)
@@ -92,7 +92,7 @@ public class WishlistRepository : GenericRepository<Wishlist>, IWishlistReposito
 
     public override async Task<Wishlist?> GetByIdAsync(Guid id)
     {
-        return await _context.Wishlists
+        return await Context.Wishlists
             .Include(w => w.Items)
             .ThenInclude(i => i.ClothingItem)
             .ThenInclude(ci => ci.ClothingItemPhotos)

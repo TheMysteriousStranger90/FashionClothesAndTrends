@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Reflection;
 using FashionClothesAndTrends.WebAPI.Hubs;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Infrastructure.Context;
 using FashionClothesAndTrends.Infrastructure.SeedData;
 using FashionClothesAndTrends.WebAPI.Extensions;
+using FashionClothesAndTrends.WebAPI.Logging;
 using FashionClothesAndTrends.WebAPI.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +13,7 @@ using Serilog;
 using Serilog.Events;
 
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()
+    .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture)
     .CreateBootstrapLogger();
 
 try
@@ -44,6 +46,28 @@ try
     builder.Services.AddApiInfrastructure(builder.Configuration, builder.Environment);
 
     var app = builder.Build();
+
+    // Migrate before the pipeline is configured: the Hangfire dashboard resolves its SQL storage,
+    // which needs the database to exist on a fresh install.
+    await using (var scope = app.Services.CreateAsyncScope())
+    {
+        var services = scope.ServiceProvider;
+
+        try
+        {
+            var context = services.GetRequiredService<ApplicationDbContext>();
+            var userManager = services.GetRequiredService<UserManager<User>>();
+            var roleManager = services.GetRequiredService<RoleManager<AppRole>>();
+            await context.Database.MigrateAsync();
+
+            await SeedDataInitializer.SeedUsersAsync(userManager, roleManager);
+        }
+        catch (Exception exception)
+        {
+            var logger = services.GetRequiredService<ILogger<Program>>();
+            logger.DatabaseInitializationFailed(exception);
+        }
+    }
 
     if (app.Environment.IsDevelopment())
     {
@@ -95,24 +119,6 @@ try
     app.MapObservabilityEndpoints();
     app.MapControllers();
     app.MapHub<DiscountNotificationHub>("/notify");
-
-    using var scope = app.Services.CreateScope();
-    var services = scope.ServiceProvider;
-
-    try
-    {
-        var context = services.GetRequiredService<ApplicationDbContext>();
-        var userManager = services.GetRequiredService<UserManager<User>>();
-        var roleManager = services.GetRequiredService<RoleManager<AppRole>>();
-        await context.Database.MigrateAsync();
-
-        await SeedDataInitializer.SeedUsersAsync(userManager, roleManager);
-    }
-    catch (Exception exception)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(exception, "An error occured during database migration or seed execution");
-    }
 
     await app.RunAsync();
 }

@@ -57,7 +57,7 @@ public class AdminControllerTests
         // Arrange
         var roleName = "NewRole";
         _adminServiceMock.Setup(service => service.AddRole(roleName))
-            .ThrowsAsync(new Exception("Error adding role"));
+            .ThrowsAsync(new InvalidOperationException("Error adding role"));
 
         // Act
         var result = await _controller.AddRole(roleName);
@@ -74,7 +74,7 @@ public class AdminControllerTests
         var username = "user1";
         var roles = "Admin,Buyer";
         _adminServiceMock.Setup(service => service.EditRoles(username, roles))
-            .ThrowsAsync(new Exception("Error editing roles"));
+            .ThrowsAsync(new InvalidOperationException("Error editing roles"));
 
         // Act
         var result = await _controller.EditRoles(username, roles);
@@ -107,7 +107,7 @@ public class AdminControllerTests
         // Arrange
         var roleName = "RoleToDelete";
         _adminServiceMock.Setup(service => service.DeleteRole(roleName))
-            .ThrowsAsync(new Exception("Error deleting role"));
+            .ThrowsAsync(new InvalidOperationException("Error deleting role"));
 
         // Act
         var result = await _controller.DeleteRole(roleName);

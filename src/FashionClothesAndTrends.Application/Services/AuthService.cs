@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
@@ -58,11 +58,11 @@ public class AuthService : IAuthService
         string uniqueUsername;
         do
         {
-            uniqueUsername = $"{baseUsername}{new Random().Next(100, 999)}";
+            uniqueUsername = $"{baseUsername}{Random.Shared.Next(100, 999)}";
         } while (await CheckUserNameExistsAsync(uniqueUsername));
 
-        user.UserName = uniqueUsername.ToLower();
-        user.Email = registerDto.Email.ToLower();
+        user.UserName = uniqueUsername.ToLowerInvariant();
+        user.Email = registerDto.Email.ToLowerInvariant();
         user.Created = DateTime.UtcNow;
         user.LastActive = DateTime.UtcNow;
 
@@ -105,7 +105,8 @@ public class AuthService : IAuthService
     public async Task<bool> CheckUserNameExistsAsync(string userName)
     {
         if (userName == null) throw new NotFoundException("UserName doesn't exist");
-        return await _unitOfWork.UserManager.Users.AnyAsync(x => x.UserName == userName.ToLower());
+        // FindByNameAsync compares the normalized name, so the check is case-insensitive.
+        return await _unitOfWork.UserManager.FindByNameAsync(userName) != null;
     }
 
     public async Task<bool> CheckEmailExistsAsync(string email)

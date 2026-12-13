@@ -2,6 +2,7 @@ using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using FashionClothesAndTrends.WebAPI.Errors;
+using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
@@ -40,8 +41,7 @@ public class PaymentsController : BaseApiController
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error occurred while creating or updating payment intent for basket {BasketId}",
-                basketId);
+            _logger.PaymentIntentFailed(ex, basketId);
             return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
         }
     }
@@ -63,15 +63,15 @@ public class PaymentsController : BaseApiController
             {
                 case "payment_intent.succeeded":
                     intent = (PaymentIntent)stripeEvent.Data.Object;
-                    _logger.LogInformation("Payment succeeded: {PaymentId}", intent.Id);
+                    _logger.PaymentSucceeded(intent.Id);
                     order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id);
-                    _logger.LogInformation("Order updated to payment received: {OrderId}", order.Id);
+                    _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
                     break;
                 case "payment_intent.payment_failed":
                     intent = (PaymentIntent)stripeEvent.Data.Object;
-                    _logger.LogInformation("Payment failed: {PaymentId}", intent.Id);
+                    _logger.PaymentFailed(intent.Id);
                     order = await _paymentService.UpdateOrderPaymentFailed(intent.Id);
-                    _logger.LogInformation("Order updated to payment failed: {OrderId}", order.Id);
+                    _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
                     break;
             }
 
@@ -79,12 +79,12 @@ public class PaymentsController : BaseApiController
         }
         catch (StripeException ex)
         {
-            _logger.LogError(ex, "Stripe webhook error: {Message}", ex.Message);
+            _logger.StripeWebhookRejected(ex);
             return BadRequest(new ApiResponse(400, "Stripe webhook error"));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error occurred while processing Stripe webhook");
+            _logger.StripeWebhookFailed(ex);
             return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
         }
     }

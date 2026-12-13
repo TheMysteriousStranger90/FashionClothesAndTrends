@@ -33,9 +33,8 @@ public class ResponseCacheServiceTests
             .Setup(d => d.StringSetAsync(
                 It.IsAny<RedisKey>(),
                 It.IsAny<RedisValue>(),
-                It.IsAny<TimeSpan?>(),
-                It.IsAny<bool>(),
-                It.IsAny<When>(),
+                It.IsAny<Expiration>(),
+                It.IsAny<ValueCondition>(),
                 It.IsAny<CommandFlags>()))
             .ReturnsAsync(true);
 
@@ -46,9 +45,8 @@ public class ResponseCacheServiceTests
         _mockDatabase.Verify(d => d.StringSetAsync(
             It.Is<RedisKey>(k => k == cacheKey),
             It.Is<RedisValue>(v => v.ToString().Contains("TestItem")),
-            ttl,
-            It.IsAny<bool>(),
-            It.IsAny<When>(),
+            new Expiration(ttl),
+            It.IsAny<ValueCondition>(),
             It.IsAny<CommandFlags>()), Times.Once);
     }
 
@@ -62,10 +60,9 @@ public class ResponseCacheServiceTests
         _mockDatabase.Verify(d => d.StringSetAsync(
             It.IsAny<RedisKey>(),
             It.IsAny<RedisValue>(),
-            It.IsAny<TimeSpan?>(),
-            It.IsAny<bool>(),
-            It.IsAny<When>(),
-            It.IsAny<CommandFlags>()), Times.Never);
+            It.IsAny<Expiration>(),
+                It.IsAny<ValueCondition>(),
+                It.IsAny<CommandFlags>()), Times.Never);
     }
 
     [Fact]
@@ -77,11 +74,10 @@ public class ResponseCacheServiceTests
             .Setup(d => d.StringSetAsync(
                 It.IsAny<RedisKey>(),
                 It.IsAny<RedisValue>(),
-                It.IsAny<TimeSpan?>(),
-                It.IsAny<bool>(),
-                It.IsAny<When>(),
+                It.IsAny<Expiration>(),
+                It.IsAny<ValueCondition>(),
                 It.IsAny<CommandFlags>()))
-            .Callback<RedisKey, RedisValue, TimeSpan?, bool, When, CommandFlags>((_, val, _, _, _, _) =>
+            .Callback<RedisKey, RedisValue, Expiration, ValueCondition, CommandFlags>((_, val, _, _, _) =>
                 capturedValue = val)
             .ReturnsAsync(true);
 

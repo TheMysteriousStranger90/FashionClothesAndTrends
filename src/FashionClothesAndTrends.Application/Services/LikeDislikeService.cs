@@ -20,8 +20,7 @@ public class LikeDislikeService : ILikeDislikeService
 
     public async Task AddLikeDislikeAsync(LikeDislikeDto likeDislikeDto)
     {
-        if (likeDislikeDto == null)
-            throw new ArgumentNullException(nameof(likeDislikeDto));
+        ArgumentNullException.ThrowIfNull(likeDislikeDto);
 
         var likeDislike = new LikeDislike
         {

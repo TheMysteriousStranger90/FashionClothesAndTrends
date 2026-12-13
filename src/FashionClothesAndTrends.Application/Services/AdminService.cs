@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
@@ -37,13 +37,13 @@ public class AdminService : IAdminService
         return users;
     }
 
-    public async Task<IEnumerable<string>> EditRoles(string username, string roles)
+    public async Task<IEnumerable<string>> EditRoles(string userName, string roles)
     {
         if (string.IsNullOrEmpty(roles)) throw new ConflictException("You must select at least one role");
 
         var selectedRoles = roles.Split(",").ToArray();
 
-        var user = await _unitOfWork.UserManager.FindByNameAsync(username);
+        var user = await _unitOfWork.UserManager.FindByNameAsync(userName);
 
         if (user == null) throw new NotFoundException("Not Found!");
 

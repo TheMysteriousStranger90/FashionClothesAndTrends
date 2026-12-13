@@ -21,10 +21,7 @@ public class OrderHistoryService : IOrderHistoryService
 
     public async Task CreateOrderHistoryAsync(OrderHistoryDto orderHistoryDto, string userId)
     {
-        if (orderHistoryDto == null)
-        {
-            throw new ArgumentNullException(nameof(orderHistoryDto));
-        }
+        ArgumentNullException.ThrowIfNull(orderHistoryDto);
 
         var orderHistory = new OrderHistory
         {

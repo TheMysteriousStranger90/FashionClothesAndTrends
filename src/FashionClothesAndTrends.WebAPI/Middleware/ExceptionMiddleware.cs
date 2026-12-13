@@ -1,11 +1,14 @@
 using System.Net;
 using System.Text.Json;
 using FashionClothesAndTrends.WebAPI.Errors;
+using FashionClothesAndTrends.WebAPI.Logging;
 
 namespace FashionClothesAndTrends.WebAPI.Middleware;
 
 public class ExceptionMiddleware
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
+
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionMiddleware> _logger;
     private readonly IHostEnvironment _env;
@@ -26,17 +29,15 @@ public class ExceptionMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, ex.Message);
+            _logger.UnhandledException(ex);
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
             var response = _env.IsDevelopment()
-                ? new ApiException((int)HttpStatusCode.InternalServerError, ex.Message, ex.StackTrace ?? string.Empty)
-                : new ApiException((int)HttpStatusCode.InternalServerError);
+                ? new ApiErrorResponse((int)HttpStatusCode.InternalServerError, ex.Message, ex.StackTrace ?? string.Empty)
+                : new ApiErrorResponse((int)HttpStatusCode.InternalServerError);
 
-            var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-
-            var json = JsonSerializer.Serialize(response, options);
+            var json = JsonSerializer.Serialize(response, SerializerOptions);
 
             await context.Response.WriteAsync(json);
         }

@@ -10,13 +10,13 @@ namespace FashionClothesAndTrends.Infrastructure.Repositories;
 
 public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
 {
-    protected readonly ApplicationDbContext _context;
+    protected ApplicationDbContext Context { get; }
     private readonly DbSet<T> _dbSet;
 
     public GenericRepository(ApplicationDbContext context)
     {
-        _context = context;
-        _dbSet = _context.Set<T>();
+        Context = context;
+        _dbSet = Context.Set<T>();
     }
 
     public virtual async Task<T?> GetByIdAsync(Guid id)
@@ -66,6 +66,6 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
 
     private IQueryable<T> ApplySpecification(ISpecification<T> spec)
     {
-        return SpecificationEvaluator<T>.GetQuery(_dbSet.AsQueryable(), spec);
+        return SpecificationEvaluator.GetQuery(_dbSet.AsQueryable(), spec);
     }
 }
