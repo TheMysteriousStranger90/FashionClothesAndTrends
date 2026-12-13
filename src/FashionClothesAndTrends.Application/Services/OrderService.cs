@@ -4,6 +4,7 @@ using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Application.UoW;
 using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.Domain.Entities.Enums;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using FashionClothesAndTrends.Domain.Specifications;
 
@@ -35,30 +36,30 @@ public class OrderService : IOrderService
         var basket = await _basketService.GetBasketAsync(userId, basketId)
                      ?? throw new NotFoundException("Basket not found.");
 
-        var items = new List<OrderItem>();
-        foreach (var item in basket.Items)
+        if (string.IsNullOrWhiteSpace(basket.PaymentIntentId))
         {
-            var productItem = await _unitOfWork.GenericRepository<ClothingItem>().GetByIdAsync(item.Id);
-            if (productItem == null)
-            {
-                throw new NotFoundException($"Product item with ID '{item.Id}' not found.");
-            }
-
-            decimal discountPrice;
-
-            if (productItem.Discount == null || productItem.Discount == 0)
-            {
-                discountPrice = productItem.Price;
-            }
-            else
-            {
-                discountPrice = productItem.Price - (productItem.Price * (productItem.Discount.Value / 100));
-            }
-
-            var itemOrdered = new ClothingItemOrdered(productItem.Id, productItem.Name, productItem.ClothingItemPhotos);
-            var orderItem = new OrderItem(itemOrdered, discountPrice, item.Quantity);
-            items.Add(orderItem);
+            throw new BadRequestException("Payment intent ID is required to create an order.",
+                "orders.payment-intent-missing");
         }
+
+        // The payment intent was priced with the basket's delivery method; ordering with another one
+        // would charge one amount and record a different total.
+        if (basket.DeliveryMethodId != deliveryMethodId)
+        {
+            throw new ConflictException(
+                "The delivery method changed after the payment was prepared. Review your order and try again.",
+                "orders.delivery-mismatch");
+        }
+
+        var products = await BasketProducts.LoadAsync(_unitOfWork, basket.Items);
+        var items = basket.Items
+            .Select(item =>
+            {
+                var product = products[item.Id];
+                var itemOrdered = new ClothingItemOrdered(product.Id, product.Name, product.ClothingItemPhotos);
+                return new OrderItem(itemOrdered, product.GetFinalPrice(), item.Quantity);
+            })
+            .ToList();
 
         var deliveryMethod = await _unitOfWork.GenericRepository<DeliveryMethod>().GetByIdAsync(deliveryMethodId);
         if (deliveryMethod == null)
@@ -68,11 +69,17 @@ public class OrderService : IOrderService
 
         var subtotal = items.Sum(item => item.Price * item.Quantity);
 
-        var spec = new OrderByPaymentIntentIdSpecification(basket.PaymentIntentId!);
+        var spec = new OrderByPaymentIntentIdSpecification(basket.PaymentIntentId);
         var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec);
+        var isNewOrder = order == null;
 
         if (order != null)
         {
+            if (order.Status != OrderStatus.Pending)
+            {
+                throw new ConflictException("This order has already been paid.", "orders.already-paid");
+            }
+
             order.ShipToAddress = shippingAddress;
             order.DeliveryMethod = deliveryMethod;
             order.Subtotal = subtotal;
@@ -81,12 +88,6 @@ public class OrderService : IOrderService
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(basket.PaymentIntentId))
-            {
-                throw new BadRequestException("Payment intent ID is required to create an order.",
-                    "orders.payment-intent-missing");
-            }
-
             order = new Order(items, buyerEmail, shippingAddress, deliveryMethod,
                 subtotal, basket.PaymentIntentId);
             _unitOfWork.GenericRepository<Order>().Add(order);
@@ -97,6 +98,12 @@ public class OrderService : IOrderService
         if (result <= 0)
         {
             throw new InternalServerException("Failed to save the order.");
+        }
+
+        // Re-submitting the same checkout updates the order; it must not add a second history entry.
+        if (!isNewOrder)
+        {
+            return order;
         }
 
         var orderHistoryDto = new OrderHistoryDto

@@ -10,6 +10,7 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(x => x.ClothingItemPhotos);
             AddInclude(x => x.ClothingBrand);
+            AsReadOnly();
         }
 
         [SuppressMessage("Globalization", "CA1304", Justification = "Expression is translated to SQL LOWER(); .NET culture rules do not apply.")]
@@ -28,6 +29,7 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(x => x.ClothingItemPhotos);
             AddInclude(x => x.ClothingBrand);
+            AsReadOnly();
             ApplyPaging(clothingSpecParams.PageSize * (clothingSpecParams.PageIndex - 1), clothingSpecParams.PageSize);
 
             if (!string.IsNullOrEmpty(clothingSpecParams.Sort))

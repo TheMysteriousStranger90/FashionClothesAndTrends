@@ -1,11 +1,11 @@
-﻿using FashionClothesAndTrends.Domain.Common;
+using FashionClothesAndTrends.Domain.Common;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 namespace FashionClothesAndTrends.Application.UoW;
 
-public interface IUnitOfWork : IDisposable
+public interface IUnitOfWork
 {
     IGenericRepository<T> GenericRepository<T>() where T : BaseEntity;
     IClothingItemRepository ClothingItemRepository { get; }

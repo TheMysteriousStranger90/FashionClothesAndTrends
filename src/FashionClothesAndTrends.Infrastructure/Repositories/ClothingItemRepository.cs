@@ -96,4 +96,13 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
             .Include(ci => ci.ClothingItemPhotos)
             .ToListAsync();
     }
+
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingItemsByIdsAsync(IReadOnlyCollection<Guid> ids)
+    {
+        return await Context.ClothingItems
+            .AsNoTracking()
+            .Include(ci => ci.ClothingItemPhotos)
+            .Where(ci => ids.Contains(ci.Id))
+            .ToListAsync();
+    }
 }

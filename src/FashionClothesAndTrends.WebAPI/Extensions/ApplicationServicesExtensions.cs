@@ -53,6 +53,10 @@ public static class ApplicationServicesExtensions
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IFavoriteItemService, FavoriteItemService>();
         services.AddScoped<ICommentService, CommentService>();
+        // One client for the app: thread-safe, reuses its HTTP connections and keeps the key out of globals.
+        services.AddSingleton<Stripe.IStripeClient>(_ => new Stripe.StripeClient(
+            config["StripeSettings:SecretKey"]
+            ?? throw new InvalidOperationException("Configuration key 'StripeSettings:SecretKey' is missing.")));
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<IUserService, UserService>();

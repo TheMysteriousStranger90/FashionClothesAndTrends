@@ -11,19 +11,11 @@ public class WishlistService : IWishlistService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly IDiscountNotificationSender _discountNotificationSender;
-    private readonly INotificationService _notificationService;
 
-    public WishlistService(
-        IUnitOfWork unitOfWork,
-        IMapper mapper,
-        IDiscountNotificationSender discountNotificationSender,
-        INotificationService notificationService)
+    public WishlistService(IUnitOfWork unitOfWork, IMapper mapper)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
-        _discountNotificationSender = discountNotificationSender;
-        _notificationService = notificationService;
     }
 
     public async Task<WishlistDto> CreateWishlistAsync(string userId, string name)
@@ -52,30 +44,8 @@ public class WishlistService : IWishlistService
     public async Task<IReadOnlyList<WishlistDto>> GetWishlistsByUserIdAsync(string userId)
     {
         var wishlists = await _unitOfWork.WishlistRepository.GetWishlistsByUserIdAsync(userId);
-        var wishlistDtos = _mapper.Map<IReadOnlyList<WishlistDto>>(wishlists);
-
-        foreach (var wishlist in wishlists)
-        {
-            foreach (var item in wishlist.Items)
-            {
-                if (item.ClothingItem.Discount.HasValue && item.ClothingItem.Discount.Value > 0)
-                {
-                    var notification = new Notification
-                    {
-                        Text =
-                            $"A discount of {item.ClothingItem.Discount.Value}% has been applied to an {item.ClothingItem.Name} item in your wishlist.",
-                        UserId = userId,
-                        IsRead = false,
-                        CreatedAt = DateTime.UtcNow
-                    };
-
-                    await _discountNotificationSender.SendDiscountNotificationAsync(userId, notification);
-                    await _notificationService.AddNotificationAsync(notification);
-                }
-            }
-        }
-
-        return wishlistDtos;
+        // Reading is side-effect free; discount notifications are raised when the coupon is applied.
+        return _mapper.Map<IReadOnlyList<WishlistDto>>(wishlists);
     }
 
     public async Task<WishlistDto?> GetWishlistByNameAsync(string userId, string name)

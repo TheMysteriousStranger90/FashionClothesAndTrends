@@ -35,8 +35,13 @@ export class BasketService {
       )
   }
 
+  /** Stores the chosen delivery method on the basket, so the server charges the same shipping it orders. */
   setShippingPrice(deliveryMethod: DeliveryMethod) {
-    this.calculateTotals(deliveryMethod.price);
+    const basket = this.getCurrentBasketValue();
+    if (!basket) return;
+    basket.deliveryMethodId = deliveryMethod.id;
+    basket.shippingPrice = deliveryMethod.price;
+    this.setBasket(basket);
   }
 
   getBasket(id: string) {
@@ -124,7 +129,7 @@ export class BasketService {
     };
   }
 
-  private calculateTotals(shipping = 0) {
+  private calculateTotals() {
     const basket = this.getCurrentBasketValue();
     if (!basket) return;
 
@@ -133,8 +138,8 @@ export class BasketService {
       return a + (finalPrice * b.quantity);
     }, 0);
 
+    const shipping = basket.shippingPrice ?? 0;
     const total = subtotal + shipping;
-    console.log(`Subtotal: ${subtotal}, Shipping: ${shipping}, Total: ${total}`);
     this.basketTotalSource.next({ shipping, total, subtotal });
   }
 

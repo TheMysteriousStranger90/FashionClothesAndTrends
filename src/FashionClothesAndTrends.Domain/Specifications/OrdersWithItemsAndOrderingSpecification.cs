@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
+using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 
 namespace FashionClothesAndTrends.Domain.Specifications
 {
@@ -8,6 +8,7 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(o => o.OrderItems);
             AddInclude(o => o.DeliveryMethod);
+            AsReadOnly();
             AddInclude(o => o.ShipToAddress);
             AddOrderByDescending(o => o.OrderDate);
         }
@@ -16,6 +17,7 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(o => o.OrderItems);
             AddInclude(o => o.DeliveryMethod);
+            AsReadOnly();
             AddOrderByDescending(o => o.OrderDate);
         }
 
@@ -24,6 +26,7 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(o => o.OrderItems);
             AddInclude(o => o.DeliveryMethod);
+            AsReadOnly();
         }
     }
 }

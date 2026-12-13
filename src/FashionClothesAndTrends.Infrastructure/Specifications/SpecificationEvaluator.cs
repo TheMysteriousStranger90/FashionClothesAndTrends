@@ -9,7 +9,7 @@ public static class SpecificationEvaluator
     public static IQueryable<T> GetQuery<T>(IQueryable<T> inputQuery, ISpecification<T> spec)
         where T : BaseEntity
     {
-        var query = inputQuery;
+        var query = spec.IsReadOnly ? inputQuery.AsNoTracking() : inputQuery;
 
         if (spec.Criteria != null)
         {

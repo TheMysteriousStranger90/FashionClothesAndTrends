@@ -235,6 +235,21 @@ public class SpecificationEvaluatorTests : IDisposable
         result.Should().OnlyContain(i => i.ClothingBrandId == _brandId);
     }
 
+    [Fact]
+    public void GetQuery_WithReadOnlySpecification_DoesNotTrackResults()
+    {
+        // Arrange
+        _context.ChangeTracker.Clear();
+        var spec = new ClothingItemsWithTypesAndBrandsSpecification(new ClothingSpecParams());
+
+        // Act
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems.AsQueryable(), spec).ToList();
+
+        // Assert
+        result.Should().NotBeEmpty();
+        _context.ChangeTracker.Entries().Should().BeEmpty();
+    }
+
     public void Dispose()
     {
         _context.Dispose();
