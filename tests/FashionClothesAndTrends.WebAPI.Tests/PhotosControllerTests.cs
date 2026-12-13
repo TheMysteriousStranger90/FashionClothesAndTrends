@@ -64,7 +64,7 @@ public class PhotosControllerTests
         var fileMock = new Mock<IFormFile>();
         var userName = "testuser";
         var uploadResult = new PhotoUploadResultDto
-            { SecureUrl = "http://example.com/photo.jpg", PublicId = "publicId" };
+        { SecureUrl = "http://example.com/photo.jpg", PublicId = "publicId" };
         var photoDto = new UserPhotoDto { Id = Guid.NewGuid(), Url = "http://example.com/photo.jpg", IsMain = true };
 
         _photoServiceMock.Setup(service => service.AddPhotoAsync(fileMock.Object))
@@ -144,9 +144,9 @@ public class PhotosControllerTests
         var fileMock = new Mock<IFormFile>();
         var clothingItemId = Guid.NewGuid();
         var uploadResult = new PhotoUploadResultDto
-            { SecureUrl = "http://example.com/photo.jpg", PublicId = "publicId" };
+        { SecureUrl = "http://example.com/photo.jpg", PublicId = "publicId" };
         var photoDto = new ClothingItemPhotoDto
-            { Id = Guid.NewGuid(), Url = "http://example.com/photo.jpg", IsMain = true };
+        { Id = Guid.NewGuid(), Url = "http://example.com/photo.jpg", IsMain = true };
 
         _photoServiceMock.Setup(service => service.AddPhotoAsync(fileMock.Object))
             .ReturnsAsync(uploadResult);

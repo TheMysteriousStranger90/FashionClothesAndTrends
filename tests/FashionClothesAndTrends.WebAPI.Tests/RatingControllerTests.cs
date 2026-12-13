@@ -22,7 +22,7 @@ public class RatingControllerTests
     {
         // Arrange
         var ratingDto = new RatingDto
-            { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user", Username = "test_user123" };
+        { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user", Username = "test_user123" };
 
         // Act
         var result = await _controller.AddRating(ratingDto);

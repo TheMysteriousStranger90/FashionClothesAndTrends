@@ -23,11 +23,19 @@ public class OrderServiceTests
     private readonly Mock<IOrderHistoryService> _orderHistory = new();
     private readonly DeliveryMethod _delivery = new()
     {
-        Id = Guid.NewGuid(), ShortName = "UPS", DeliveryTime = "2d", Description = "Fast", Price = 5.99m
+        Id = Guid.NewGuid(),
+        ShortName = "UPS",
+        DeliveryTime = "2d",
+        Description = "Fast",
+        Price = 5.99m
     };
     private readonly ClothingItem _coat = new()
     {
-        Id = Guid.NewGuid(), Name = "Coat", Description = "Warm", Price = 100m, Discount = 25m,
+        Id = Guid.NewGuid(),
+        Name = "Coat",
+        Description = "Warm",
+        Price = 100m,
+        Discount = 25m,
         ClothingItemPhotos = [new ClothingItemPhoto { Url = "https://img/coat.jpg", PublicId = "coat", IsMain = true }]
     };
     private readonly OrderService _sut;
@@ -38,7 +46,11 @@ public class OrderServiceTests
             null!, null!, null!, null!, null!, null!, null!, null!);
         userManager.Setup(m => m.FindByEmailAsync(Email)).ReturnsAsync(new User
         {
-            Id = "user-1", Email = Email, FirstName = "B", LastName = "Uyer", Gender = "f",
+            Id = "user-1",
+            Email = Email,
+            FirstName = "B",
+            LastName = "Uyer",
+            Gender = "f",
             DateOfBirth = new DateOnly(1990, 1, 1)
         });
         _unitOfWork.Setup(u => u.UserManager).Returns(userManager.Object);

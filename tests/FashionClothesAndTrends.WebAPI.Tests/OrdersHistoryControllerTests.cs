@@ -25,7 +25,7 @@ public class OrdersHistoryControllerTests
         // Arrange
         var orderId = Guid.NewGuid();
         var orderHistory = new OrderHistoryToReturnDto
-            { Id = orderId, TotalAmount = 100, Status = OrderStatus.Pending.ToString() };
+        { Id = orderId, TotalAmount = 100, Status = OrderStatus.Pending.ToString() };
         _orderHistoryServiceMock.Setup(service => service.GetOrderHistoryByIdAsync(orderId, "user-1"))
             .ReturnsAsync(orderHistory);
 

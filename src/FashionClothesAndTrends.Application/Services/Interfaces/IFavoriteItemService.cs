@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 
 namespace FashionClothesAndTrends.Application.Services.Interfaces;
 

@@ -53,7 +53,11 @@ public class PaymentServiceTests
         var coat = Product(100m, 25m);
         var delivery = new DeliveryMethod
         {
-            Id = Guid.NewGuid(), ShortName = "UPS", DeliveryTime = "2d", Description = "Fast", Price = 5.99m
+            Id = Guid.NewGuid(),
+            ShortName = "UPS",
+            DeliveryTime = "2d",
+            Description = "Fast",
+            Price = 5.99m
         };
         GivenCatalogue(coat);
         GivenBasket(new CustomerBasket("b1")

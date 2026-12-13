@@ -53,21 +53,21 @@ public class PaymentsController : BaseApiController
         switch (stripeEvent.Type)
         {
             case EventTypes.PaymentIntentSucceeded:
-            {
-                var intent = (PaymentIntent)stripeEvent.Data.Object;
-                _logger.PaymentSucceeded(intent.Id);
-                var order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id);
-                _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
-                break;
-            }
+                {
+                    var intent = (PaymentIntent)stripeEvent.Data.Object;
+                    _logger.PaymentSucceeded(intent.Id);
+                    var order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id);
+                    _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
+                    break;
+                }
             case EventTypes.PaymentIntentPaymentFailed:
-            {
-                var intent = (PaymentIntent)stripeEvent.Data.Object;
-                _logger.PaymentFailed(intent.Id);
-                var order = await _paymentService.UpdateOrderPaymentFailed(intent.Id);
-                _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
-                break;
-            }
+                {
+                    var intent = (PaymentIntent)stripeEvent.Data.Object;
+                    _logger.PaymentFailed(intent.Id);
+                    var order = await _paymentService.UpdateOrderPaymentFailed(intent.Id);
+                    _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
+                    break;
+                }
         }
 
         return new EmptyResult();

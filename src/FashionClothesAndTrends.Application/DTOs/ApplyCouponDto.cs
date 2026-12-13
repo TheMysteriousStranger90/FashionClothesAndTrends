@@ -1,4 +1,4 @@
-﻿namespace FashionClothesAndTrends.Application.DTOs;
+namespace FashionClothesAndTrends.Application.DTOs;
 
 public class ApplyCouponDto
 {

@@ -12,7 +12,7 @@ namespace FashionClothesAndTrends.Application.DTOs
 
         [Required] public DateOnly DateOfBirth { get; set; }
 
-        [Required] [EmailAddress] public string Email { get; set; } = string.Empty;
+        [Required][EmailAddress] public string Email { get; set; } = string.Empty;
 
         [Required]
         [RegularExpression("(?=^.{6,10}$)(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+}{\":;'?/<>.,])(?!.*\\s).*$",
