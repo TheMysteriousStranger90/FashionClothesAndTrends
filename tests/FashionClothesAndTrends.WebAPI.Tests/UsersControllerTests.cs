@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;

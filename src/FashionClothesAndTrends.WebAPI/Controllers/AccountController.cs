@@ -1,7 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
-using FashionClothesAndTrends.WebAPI.Errors;
 using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,42 +25,20 @@ public class AccountController : BaseApiController
     /// </summary>
     /// <response code="200">Returns the newly created user</response>
     /// <response code="400">If the registration data is invalid</response>
+    /// <response code="409">If the email is already registered</response>
     /// <response code="429">Too many requests</response>
     [HttpPost("register")]
     [EnableRateLimiting("registration")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<UserDto>> Register([FromBody] RegisterDto registerDto)
     {
-        try
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(new ErrorResponse
-                {
-                    Errors = ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage)
-                        .ToList()
-                });
+        var user = await _authService.RegisterAsync(registerDto);
+        _logger.UserRegistered(user.Id);
 
-            var user = await _authService.RegisterAsync(registerDto);
-
-            _logger.UserRegistered(user.Id);
-
-            return Ok(user);
-        }
-        catch (ValidationException ex)
-        {
-            _logger.RegistrationValidationFailed(ex);
-            return BadRequest(new ErrorResponse { Errors = [ex.Message] });
-        }
-        catch (Exception ex)
-        {
-            _logger.RegistrationFailed(ex);
-            return StatusCode(StatusCodes.Status500InternalServerError,
-                new ErrorResponse { Errors = ["An error occurred while registering the user."] });
-        }
+        return Ok(user);
     }
 
     /// <summary>
@@ -71,101 +47,44 @@ public class AccountController : BaseApiController
     [HttpPost("login")]
     [EnableRateLimiting("authentication")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<ActionResult<UserDto>> Login(LoginDto loginDto)
     {
-        try
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+        var user = await _authService.LoginAsync(loginDto);
+        _logger.UserLoggedIn(user.Id);
 
-            var user = await _authService.LoginAsync(loginDto);
-
-            _logger.UserLoggedIn(user.Id);
-
-            return Ok(user);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            _logger.LoginRejected(ex);
-            return Unauthorized(new ErrorResponse { Errors = [ex.Message] });
-        }
-        catch (Exception ex)
-        {
-            _logger.LoginFailed(ex);
-            return StatusCode(StatusCodes.Status500InternalServerError);
-        }
+        return Ok(user);
     }
 
     [HttpPost("confirm-email")]
     public async Task<ActionResult<bool>> ConfirmEmail(string userName, string token)
     {
-        try
-        {
-            var result = await _authService.ConfirmEmailAsync(userName, token);
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _authService.ConfirmEmailAsync(userName, token));
     }
 
     [HttpPost("reset-password")]
     public async Task<ActionResult<bool>> ResetPassword(string userName, string token, string newPassword)
     {
-        try
-        {
-            var result = await _authService.ResetPasswordAsync(userName, token, newPassword);
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _authService.ResetPasswordAsync(userName, token, newPassword));
     }
 
     [HttpPost("change-password")]
     public async Task<ActionResult<bool>> ChangePassword(string userName, string currentPassword, string newPassword)
     {
-        try
-        {
-            var result = await _authService.ChangePasswordAsync(userName, currentPassword, newPassword);
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _authService.ChangePasswordAsync(userName, currentPassword, newPassword));
     }
 
     [HttpGet("check-email-exists")]
     public async Task<ActionResult<bool>> CheckEmailExistsAsync([FromQuery] string email)
     {
-        try
-        {
-            var exists = await _authService.CheckEmailExistsAsync(email);
-            return Ok(exists);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _authService.CheckEmailExistsAsync(email));
     }
 
     [HttpGet("check-username-exists")]
     public async Task<ActionResult<bool>> CheckUserNameExistsAsync([FromQuery] string userName)
     {
-        try
-        {
-            var exists = await _authService.CheckUserNameExistsAsync(userName);
-            return Ok(exists);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _authService.CheckUserNameExistsAsync(userName));
     }
 
     [Authorize]
@@ -175,15 +94,6 @@ public class AccountController : BaseApiController
     [ResponseCache(Duration = 60, Location = ResponseCacheLocation.Client)]
     public async Task<ActionResult<UserDto>> GetCurrentUser()
     {
-        try
-        {
-            var user = await _authService.FindByEmailFromClaims(User);
-            return Ok(user);
-        }
-        catch (Exception ex)
-        {
-            _logger.CurrentUserRetrievalFailed(ex);
-            return StatusCode(StatusCodes.Status500InternalServerError);
-        }
+        return Ok(await _authService.FindByEmailFromClaims(User));
     }
 }

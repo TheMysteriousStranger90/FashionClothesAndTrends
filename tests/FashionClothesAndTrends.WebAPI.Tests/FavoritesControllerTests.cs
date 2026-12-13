@@ -1,9 +1,8 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -46,24 +45,6 @@ public class FavoritesControllerTests
     }
 
     [Fact]
-    public async Task AddFavorite_ReturnsConflict_WhenConflictExceptionThrown()
-    {
-        // Arrange
-        var clothingItemId = Guid.NewGuid();
-        _favoriteItemServiceMock.Setup(service => service.AddFavoriteAsync(clothingItemId, "test_user_id"))
-            .ThrowsAsync(new ConflictException("This item is already in the favorites."));
-
-        // Act
-        var result = await _controller.AddFavorite(clothingItemId);
-
-        // Assert
-        var conflictResult = Assert.IsType<ConflictObjectResult>(result);
-        var apiResponse = Assert.IsType<ApiResponse>(conflictResult.Value);
-        Assert.Equal(409, apiResponse.StatusCode);
-        Assert.Equal("This item is already in the favorites.", apiResponse.Message);
-    }
-
-    [Fact]
     public async Task RemoveFavorite_ReturnsNoContentResult_WhenSuccessful()
     {
         // Arrange
@@ -74,24 +55,6 @@ public class FavoritesControllerTests
 
         // Assert
         Assert.IsType<NoContentResult>(result);
-    }
-
-    [Fact]
-    public async Task RemoveFavorite_ReturnsNotFound_WhenNotFoundExceptionThrown()
-    {
-        // Arrange
-        var clothingItemId = Guid.NewGuid();
-        _favoriteItemServiceMock.Setup(service => service.RemoveFavoriteAsync(clothingItemId, "test_user_id"))
-            .ThrowsAsync(new NotFoundException("Favorite item not found."));
-
-        // Act
-        var result = await _controller.RemoveFavorite(clothingItemId);
-
-        // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-        var apiResponse = Assert.IsType<ApiResponse>(notFoundResult.Value);
-        Assert.Equal(404, apiResponse.StatusCode);
-        Assert.Equal("Favorite item not found.", apiResponse.Message);
     }
 
     [Fact]
@@ -113,23 +76,6 @@ public class FavoritesControllerTests
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var returnedFavoriteItems = Assert.IsType<List<FavoriteItemDto>>(okResult.Value);
         Assert.Equal(favoriteItems.Count, returnedFavoriteItems.Count);
-    }
-
-    [Fact]
-    public async Task GetFavoritesByUserId_ReturnsNotFound_WhenNotFoundExceptionThrown()
-    {
-        // Arrange
-        _favoriteItemServiceMock.Setup(service => service.GetFavoritesByUserIdAsync("test_user_id"))
-            .ThrowsAsync(new NotFoundException("No favorite items found for this user."));
-
-        // Act
-        var result = await _controller.GetFavoritesByUserId();
-
-        // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result.Result);
-        var apiResponse = Assert.IsType<ApiResponse>(notFoundResult.Value);
-        Assert.Equal(404, apiResponse.StatusCode);
-        Assert.Equal("No favorite items found for this user.", apiResponse.Message);
     }
 
     [Fact]

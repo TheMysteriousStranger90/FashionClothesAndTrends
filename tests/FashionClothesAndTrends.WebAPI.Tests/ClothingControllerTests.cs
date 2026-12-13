@@ -5,7 +5,6 @@ using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Domain.Specifications;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -41,22 +40,6 @@ public class ClothingControllerTests
     }
 
     [Fact]
-    public async Task GetClothingItem_ReturnsBadRequest_WhenExceptionThrown()
-    {
-        // Arrange
-        var clothingItemId = Guid.NewGuid();
-        _mockClothingItemService.Setup(service => service.GetClothingItemById(clothingItemId))
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.GetClothingItem(clothingItemId);
-
-        // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
-        Assert.Equal("Test exception", ((ApiResponse)badRequestResult.Value!).Message);
-    }
-
-    [Fact]
     public async Task GetClothingItems_ReturnsOkResult_WhenItemsExist()
     {
         // Arrange
@@ -73,22 +56,6 @@ public class ClothingControllerTests
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var returnValue = Assert.IsType<Pagination<ClothingItemDto>>(okResult.Value);
         Assert.Single(returnValue.Data);
-    }
-
-    [Fact]
-    public async Task GetClothingItems_ReturnsBadRequest_WhenExceptionThrown()
-    {
-        // Arrange
-        var clothingSpecParams = new ClothingSpecParams();
-        _mockClothingItemService.Setup(service => service.GetClothingItems(clothingSpecParams))
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.GetClothingItems(clothingSpecParams);
-
-        // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
-        Assert.Equal("Test exception", ((ApiResponse)badRequestResult.Value!).Message);
     }
 
     [Fact]
@@ -113,18 +80,4 @@ public class ClothingControllerTests
         Assert.Equal(clothingBrandDtos[0].Name, returnValue[0].Name);
     }
 
-    [Fact]
-    public async Task GetClothingBrandS_ReturnsBadRequest_WhenExceptionThrown()
-    {
-        // Arrange
-        _mockClothingItemService.Setup(service => service.GetClothingBrands())
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.GetClothingBrandS();
-
-        // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
-        Assert.Equal("Test exception", ((ApiResponse)badRequestResult.Value!).Message);
-    }
 }

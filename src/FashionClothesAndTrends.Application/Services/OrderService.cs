@@ -88,8 +88,8 @@ public class OrderService : IOrderService
         {
             if (string.IsNullOrWhiteSpace(basket.PaymentIntentId))
             {
-                throw new CustomException("Payment intent ID is required to create an order.",
-                    statusCode: System.Net.HttpStatusCode.BadRequest);
+                throw new BadRequestException("Payment intent ID is required to create an order.",
+                    "orders.payment-intent-missing");
             }
 
             order = new Order(items, buyerEmail, shippingAddress, deliveryMethod,

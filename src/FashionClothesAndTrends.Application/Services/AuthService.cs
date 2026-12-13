@@ -50,7 +50,7 @@ public class AuthService : IAuthService
     public async Task<UserDto> RegisterAsync(RegisterDto registerDto)
     {
         if (await CheckEmailExistsAsync(registerDto.Email))
-            throw new UnauthorizedException("Email is taken");
+            throw new ConflictException("This email is already registered.", "account.email-taken");
 
         var user = _mapper.Map<User>(registerDto);
 
@@ -69,12 +69,13 @@ public class AuthService : IAuthService
         var result = await _unitOfWork.UserManager.CreateAsync(user, registerDto.Password);
 
         if (!result.Succeeded)
-            throw new UnauthorizedException("Error!");
+            throw new CustomException("Registration failed.", result.Errors.Select(e => e.Description).ToList(),
+                System.Net.HttpStatusCode.BadRequest, "account.registration-failed");
 
         var roleResult = await _unitOfWork.UserManager.AddToRoleAsync(user, "Buyer");
 
         if (!roleResult.Succeeded)
-            throw new UnauthorizedException("Error!");
+            throw new InternalServerException("Failed to assign the default role.");
 
         var userDto = _mapper.Map<UserDto>(user);
         userDto.Token = await _tokenService.CreateToken(user);

@@ -1,8 +1,12 @@
+using System.Diagnostics;
 using System.Threading.RateLimiting;
 using Asp.Versioning;
+using FashionClothesAndTrends.Application.Exceptions;
+using FashionClothesAndTrends.WebAPI.Errors;
 using FashionClothesAndTrends.WebAPI.Filters;
 using Hangfire;
 using Hangfire.SqlServer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
 
 namespace FashionClothesAndTrends.WebAPI.Extensions;
@@ -16,6 +20,7 @@ public static class ApiInfrastructureExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
+        services.AddConfiguredProblemDetails();
         services.AddHttpContextAccessor();
         services.AddScoped<HangfireAuthorizationFilter>();
 
@@ -25,6 +30,26 @@ public static class ApiInfrastructureExtensions
         services.AddConfiguredApiVersioning();
         services.AddConfiguredHangfire(configuration);
         services.AddResponseCaching();
+
+        return services;
+    }
+
+    public static IServiceCollection AddConfiguredProblemDetails(this IServiceCollection services)
+    {
+        // Every error body is RFC 9457 ProblemDetails with a stable "code" and the "traceId"
+        // that ties it to the server logs; [ApiController] validation and empty 4xx/5xx
+        // responses (via UseStatusCodePages) pass through the same customization.
+        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+        {
+            var problem = context.ProblemDetails;
+            var isValidation = problem is ValidationProblemDetails or HttpValidationProblemDetails;
+
+            problem.Extensions.TryAdd("code",
+                isValidation ? ErrorCodes.ValidationFailed : ErrorCodes.ForStatus(problem.Status ?? 500));
+            problem.Extensions["traceId"] = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
+            problem.Instance ??= context.HttpContext.Request.Path;
+        });
+        services.AddExceptionHandler<ApplicationExceptionHandler>();
 
         return services;
     }

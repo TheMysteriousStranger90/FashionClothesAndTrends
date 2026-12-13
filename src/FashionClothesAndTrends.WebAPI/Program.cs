@@ -6,7 +6,6 @@ using FashionClothesAndTrends.Infrastructure.Context;
 using FashionClothesAndTrends.Infrastructure.SeedData;
 using FashionClothesAndTrends.WebAPI.Extensions;
 using FashionClothesAndTrends.WebAPI.Logging;
-using FashionClothesAndTrends.WebAPI.Middleware;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -107,9 +106,11 @@ try
         };
     });
 
+    // Inside request logging, so the logged status is the mapped one (404, 409...) rather than a raw 500.
+    app.UseExceptionHandler();
+    app.UseStatusCodePages();
     app.UseResponseCompression();
     app.UseHttpsRedirection();
-    app.UseMiddleware<ExceptionMiddleware>();
 
     app.UseConfiguredRequestPipeline(builder.Configuration, app.Environment);
     app.UseConfiguredHangfireDashboard();

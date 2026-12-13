@@ -3,7 +3,6 @@ using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -55,43 +54,6 @@ public class WishlistControllerTests
     }
 
     [Fact]
-    public async Task GetWishlistsByUserId_ReturnsNotFound_WhenNotFoundExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        _wishlistServiceMock.Setup(service => service.GetWishlistsByUserIdAsync(userId))
-            .ThrowsAsync(new NotFoundException("No wishlists found for this user."));
-
-        // Act
-        var result = await _controller.GetWishlistsByUserId();
-
-        // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result.Result);
-        var apiResponse = Assert.IsType<ApiResponse>(notFoundResult.Value);
-        Assert.Equal(404, apiResponse.StatusCode);
-        Assert.Equal("No wishlists found for this user.", apiResponse.Message);
-    }
-
-    [Fact]
-    public async Task GetWishlistsByUserId_ReturnsInternalServerError_WhenExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        _wishlistServiceMock.Setup(service => service.GetWishlistsByUserIdAsync(userId))
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.GetWishlistsByUserId();
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result.Result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
-    }
-
-    [Fact]
     public async Task GetWishlistByName_ReturnsOkResult_WithWishlist()
     {
         // Arrange
@@ -107,43 +69,6 @@ public class WishlistControllerTests
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var returnedWishlist = Assert.IsType<WishlistDto>(okResult.Value);
         Assert.Equal(wishlist.Name, returnedWishlist.Name);
-    }
-
-    [Fact]
-    public async Task GetWishlistByName_ReturnsNotFound_WhenNotFoundExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        _wishlistServiceMock.Setup(service => service.GetWishlistByNameAsync(userId, "Wishlist 1"))
-            .ThrowsAsync(new NotFoundException("Wishlist with name 'Wishlist 1' not found for user 'test_user_id'."));
-
-        // Act
-        var result = await _controller.GetWishlistByName("Wishlist 1");
-
-        // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result.Result);
-        var apiResponse = Assert.IsType<ApiResponse>(notFoundResult.Value);
-        Assert.Equal(404, apiResponse.StatusCode);
-        Assert.Equal("Wishlist with name 'Wishlist 1' not found for user 'test_user_id'.", apiResponse.Message);
-    }
-
-    [Fact]
-    public async Task GetWishlistByName_ReturnsInternalServerError_WhenExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        _wishlistServiceMock.Setup(service => service.GetWishlistByNameAsync(userId, "Wishlist 1"))
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.GetWishlistByName("Wishlist 1");
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result.Result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
     }
 
     [Fact]
@@ -164,44 +89,6 @@ public class WishlistControllerTests
     }
 
     [Fact]
-    public async Task CreateWishlist_ReturnsConflict_WhenConflictExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        _wishlistServiceMock.Setup(service => service.CreateWishlistAsync(userId, "Wishlist 1"))
-            .ThrowsAsync(
-                new ConflictException("Wishlist with name 'Wishlist 1' already exists for user 'test_user_id'."));
-
-        // Act
-        var result = await _controller.CreateWishlist("Wishlist 1");
-
-        // Assert
-        var conflictResult = Assert.IsType<ConflictObjectResult>(result);
-        var apiResponse = Assert.IsType<ApiResponse>(conflictResult.Value);
-        Assert.Equal(409, apiResponse.StatusCode);
-        Assert.Equal("Wishlist with name 'Wishlist 1' already exists for user 'test_user_id'.", apiResponse.Message);
-    }
-
-    [Fact]
-    public async Task CreateWishlist_ReturnsInternalServerError_WhenExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        _wishlistServiceMock.Setup(service => service.CreateWishlistAsync(userId, "Wishlist 1"))
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.CreateWishlist("Wishlist 1");
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
-    }
-
-    [Fact]
     public async Task DeleteWishlist_ReturnsNoContent_WhenSuccessful()
     {
         // Arrange
@@ -214,43 +101,6 @@ public class WishlistControllerTests
 
         // Assert
         Assert.IsType<NoContentResult>(result);
-    }
-
-    [Fact]
-    public async Task DeleteWishlist_ReturnsNotFound_WhenNotFoundExceptionThrown()
-    {
-        // Arrange
-        var wishlistId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId))
-            .ThrowsAsync(new NotFoundException("Wishlist with ID 'wishlistId' not found."));
-
-        // Act
-        var result = await _controller.DeleteWishlist(wishlistId);
-
-        // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-        var apiResponse = Assert.IsType<ApiResponse>(notFoundResult.Value);
-        Assert.Equal(404, apiResponse.StatusCode);
-        Assert.Equal("Wishlist with ID 'wishlistId' not found.", apiResponse.Message);
-    }
-
-    [Fact]
-    public async Task DeleteWishlist_ReturnsInternalServerError_WhenExceptionThrown()
-    {
-        // Arrange
-        var wishlistId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId))
-            .ThrowsAsync(new InvalidOperationException("Test exception"));
-
-        // Act
-        var result = await _controller.DeleteWishlist(wishlistId);
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
     }
 
     [Fact]
@@ -276,26 +126,6 @@ public class WishlistControllerTests
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var returnedWishlistItem = Assert.IsType<WishlistItemDto>(okResult.Value);
         Assert.Equal(wishlistItem.ClothingItemName, returnedWishlistItem.ClothingItemName);
-    }
-
-    [Fact]
-    public async Task AddItemToWishlist_ReturnsNotFound_WhenNotFoundExceptionThrown()
-    {
-        // Arrange
-        var userId = "test_user_id";
-        var wishlistId = Guid.NewGuid();
-        var clothingItemId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.AddItemToWishlistAsync(userId, clothingItemId, wishlistId))
-            .ThrowsAsync(new NotFoundException($"Wishlist with ID '{wishlistId}' not found."));
-
-        // Act
-        var result = await _controller.AddItemToWishlist(wishlistId, clothingItemId);
-
-        // Assert
-        var notFoundResult = Assert.IsType<NotFoundObjectResult>(result.Result);
-        var apiResponse = Assert.IsType<ApiResponse>(notFoundResult.Value);
-        Assert.Equal(404, apiResponse.StatusCode);
-        Assert.Equal($"Wishlist with ID '{wishlistId}' not found.", apiResponse.Message);
     }
 
     [Fact]

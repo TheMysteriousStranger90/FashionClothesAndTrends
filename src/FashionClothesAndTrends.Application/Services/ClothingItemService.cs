@@ -126,7 +126,7 @@ public class ClothingItemService : IClothingItemService
     {
         if (!Guid.TryParse(createClothingItemDto.Brand, out var clothingBrandId))
         {
-            throw new ArgumentException("Invalid brand ID format.");
+            throw new BadRequestException("Invalid brand ID format.", "catalog.invalid-brand-id");
         }
 
         var clothingBrandForItem = await _unitOfWork.GenericRepository<ClothingBrand>()

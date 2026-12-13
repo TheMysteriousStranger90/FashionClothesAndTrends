@@ -1,3 +1,4 @@
+import { ApiError } from '../../shared/models/problem-details';
 import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {AccountService} from '../account.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -27,8 +28,8 @@ export class LoginComponent {
   onSubmit() {
     this.accountService.login(this.loginForm.value).subscribe({
       next: () => {},
-      error: (err) => {
-        this.errorMessage = err.error;
+      error: (err: ApiError) => {
+        this.errorMessage = err.message;
         this.showError = true;
       }
     });

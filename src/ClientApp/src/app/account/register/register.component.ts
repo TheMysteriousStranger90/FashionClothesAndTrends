@@ -1,3 +1,4 @@
+import { ApiError } from '../../shared/models/problem-details';
 import { Component, EventEmitter, OnInit, Output , ChangeDetectionStrategy} from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl, ValidatorFn, AsyncValidatorFn } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -52,9 +53,9 @@ export class RegisterComponent implements OnInit {
       next: () => {
         this.router.navigateByUrl('/shop');
       },
-      error: error => {
-        this.validationErrors = error;
-        this.toastr.error('Registration failed');
+      error: (error: ApiError) => {
+        // Non-validation errors are already shown as a toast by the error interceptor.
+        this.validationErrors = error.allMessages;
       }
     });
   }
