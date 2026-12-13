@@ -15,15 +15,10 @@ public class ClothingControllerTests
 {
     private readonly Mock<IClothingItemService> _mockClothingItemService;
     private readonly ClothingController _controller;
-    private readonly IMapper _mapper;
 
     public ClothingControllerTests()
     {
         _mockClothingItemService = new Mock<IClothingItemService>();
-
-        var config = new MapperConfiguration(cfg => { cfg.CreateMap<ClothingBrand, ClothingBrandDto>().ReverseMap(); });
-        _mapper = config.CreateMapper();
-
         _controller = new ClothingController(_mockClothingItemService.Object);
     }
 
@@ -100,11 +95,10 @@ public class ClothingControllerTests
     public async Task GetClothingBrandS_ReturnsOkResult_WhenBrandsExist()
     {
         // Arrange
-        var clothingBrands = new List<ClothingBrand>
+        var clothingBrandDtos = new List<ClothingBrandDto>
         {
-            new ClothingBrand { Id = Guid.NewGuid(), Name = "Test Brand" }
+            new() { Id = Guid.NewGuid(), Name = "Test Brand" }
         };
-        var clothingBrandDtos = _mapper.Map<IReadOnlyList<ClothingBrandDto>>(clothingBrands);
 
         _mockClothingItemService.Setup(service => service.GetClothingBrands())
             .ReturnsAsync(clothingBrandDtos);

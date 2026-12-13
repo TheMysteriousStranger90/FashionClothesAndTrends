@@ -37,7 +37,10 @@ public static class ApplicationServicesExtensions
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        services.AddAutoMapper(typeof(AutoMapperProfile));
+        // AutoMapper 15+ needs a licence key (free Community licence for non-commercial use);
+        // without one it still maps but logs a licence warning at startup.
+        services.AddAutoMapper(cfg => cfg.LicenseKey = config["AutoMapper:LicenseKey"],
+            typeof(AutoMapperProfile));
 
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IOrderService, OrderService>();
