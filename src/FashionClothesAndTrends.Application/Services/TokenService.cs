@@ -14,11 +14,13 @@ public class TokenService : ITokenService
     private readonly IConfiguration _config;
     private readonly SymmetricSecurityKey _key;
     private readonly UserManager<User> _userManager;
+    private readonly TimeProvider _timeProvider;
 
-    public TokenService(IConfiguration config, UserManager<User> userManager)
+    public TokenService(IConfiguration config, UserManager<User> userManager, TimeProvider timeProvider)
     {
         _config = config;
         _userManager = userManager;
+        _timeProvider = timeProvider;
         _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Token:Key"]!));
     }
 
@@ -37,10 +39,14 @@ public class TokenService : ITokenService
 
         var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
 
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.Now.AddDays(7),
+            IssuedAt = now,
+            NotBefore = now,
+            Expires = now.AddDays(7),
             SigningCredentials = creds,
             Issuer = _config["Token:Issuer"],
             Audience = _config["Token:Audience"]

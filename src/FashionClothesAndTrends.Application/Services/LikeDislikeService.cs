@@ -18,7 +18,7 @@ public class LikeDislikeService : ILikeDislikeService
         _mapper = mapper;
     }
 
-    public async Task AddLikeDislikeAsync(LikeDislikeDto likeDislikeDto)
+    public async Task AddLikeDislikeAsync(LikeDislikeDto likeDislikeDto, string userId)
     {
         ArgumentNullException.ThrowIfNull(likeDislikeDto);
 
@@ -26,20 +26,19 @@ public class LikeDislikeService : ILikeDislikeService
         {
             IsLike = likeDislikeDto.IsLike,
             CommentId = likeDislikeDto.CommentId,
-            UserId = likeDislikeDto.UserId
+            UserId = userId
         };
 
         await _unitOfWork.LikeDislikeRepository.AddLikeToCommentAsync(likeDislike);
         await _unitOfWork.SaveAsync();
     }
 
-    public async Task RemoveLikeDislikeAsync(Guid likeDislikeId)
+    public async Task RemoveLikeDislikeAsync(Guid likeDislikeId, string userId)
     {
-        var likeDislike = await _unitOfWork.LikeDislikeRepository.GetByIdAsync(likeDislikeId);
-        if (likeDislike == null)
-        {
-            throw new NotFoundException("Like/Dislike not found.");
-        }
+        // Scoped to the caller: someone else's reaction is answered exactly like a missing one.
+        var likeDislike = await _unitOfWork.LikeDislikeRepository.GetByConditionAsync(
+                              ld => ld.Id == likeDislikeId && ld.UserId == userId)
+                          ?? throw new NotFoundException("Like/Dislike not found.");
 
         _unitOfWork.LikeDislikeRepository.Delete(likeDislike);
         await _unitOfWork.SaveAsync();

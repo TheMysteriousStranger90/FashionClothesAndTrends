@@ -14,7 +14,7 @@ public class RatingControllerTests
     public RatingControllerTests()
     {
         _ratingServiceMock = new Mock<IRatingService>();
-        _controller = new RatingController(_ratingServiceMock.Object);
+        _controller = new RatingController(_ratingServiceMock.Object).WithUser("user-1");
     }
 
     [Fact]
@@ -49,4 +49,13 @@ public class RatingControllerTests
         Assert.Equal(averageRating, returnedAverageRating);
     }
 
+    [Fact]
+    public async Task AddRating_PassesTheCallerFromTheToken()
+    {
+        var dto = new RatingDto { UserId = "someone-else", ClothingItemId = Guid.NewGuid(), Score = 5 };
+
+        await _controller.AddRating(dto);
+
+        _ratingServiceMock.Verify(s => s.AddRatingAsync(dto, "user-1"), Times.Once);
+    }
 }

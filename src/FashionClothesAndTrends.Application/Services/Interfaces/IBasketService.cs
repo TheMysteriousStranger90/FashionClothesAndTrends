@@ -1,10 +1,10 @@
-﻿using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.Domain.Entities;
 
 namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface IBasketService
 {
-    Task<CustomerBasket> GetBasketAsync(string basketId);
-    Task<CustomerBasket> UpdateBasketAsync(CustomerBasket basket);
-    Task<bool> DeleteBasketAsync(string basketId);
+    Task<CustomerBasket?> GetBasketAsync(string userId, string basketId);
+    Task<CustomerBasket?> UpdateBasketAsync(string userId, CustomerBasket basket);
+    Task<bool> DeleteBasketAsync(string userId, string basketId);
 }

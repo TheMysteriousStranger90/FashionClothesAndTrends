@@ -1,9 +1,9 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading.RateLimiting;
 using Asp.Versioning;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.WebAPI.Errors;
-using FashionClothesAndTrends.WebAPI.Filters;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +22,6 @@ public static class ApiInfrastructureExtensions
     {
         services.AddConfiguredProblemDetails();
         services.AddHttpContextAccessor();
-        services.AddScoped<HangfireAuthorizationFilter>();
 
         services.AddConfiguredCors(configuration, environment);
         services.AddConfiguredRateLimiting(configuration);
@@ -108,10 +107,22 @@ public static class ApiInfrastructureExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Tell clients when to retry; the empty 429 body becomes ProblemDetails via UseStatusCodePages.
+            options.OnRejected = (context, _) =>
+            {
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                {
+                    context.HttpContext.Response.Headers.RetryAfter =
+                        ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                }
+
+                return ValueTask.CompletedTask;
+            };
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 RateLimitPartition.GetFixedWindowLimiter(
-                    partitionKey: context.User.Identity?.Name ??
-                                  context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                    partitionKey: context.User.Identity?.Name is { Length: > 0 } userName
+                        ? $"user:{userName}"
+                        : $"ip:{context.Connection.RemoteIpAddress}",
                     factory: _ => new FixedWindowRateLimiterOptions
                     {
                         AutoReplenishment = true,

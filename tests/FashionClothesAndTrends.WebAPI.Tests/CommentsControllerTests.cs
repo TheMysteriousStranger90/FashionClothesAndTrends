@@ -17,7 +17,7 @@ public class CommentsControllerTests
     public CommentsControllerTests()
     {
         _commentServiceMock = new Mock<ICommentService>();
-        _controller = new CommentsController(_commentServiceMock.Object);
+        _controller = new CommentsController(_commentServiceMock.Object).WithUser("user-1");
     }
 
     [Fact]
@@ -77,4 +77,13 @@ public class CommentsControllerTests
         Assert.Equal(comments.Count, returnedComments.Count);
     }
 
+    [Fact]
+    public async Task AddComment_PassesTheCallerFromTheToken()
+    {
+        var dto = new CommentDto { Text = "Nice", UserId = "someone-else" };
+
+        await _controller.AddComment(dto);
+
+        _commentServiceMock.Verify(s => s.AddCommentAsync(dto, "user-1"), Times.Once);
+    }
 }

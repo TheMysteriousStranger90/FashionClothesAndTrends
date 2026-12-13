@@ -22,8 +22,8 @@ export class WishlistService {
     return this.http.get<Wishlist[]>(`${this.baseUrl}wishlist/user/`);
   }
 
-  getWishlistByName(userId: string, wishlistName: string): Observable<Wishlist> {
-    return this.http.get<Wishlist>(`${this.baseUrl}wishlist/user/${userId}/name/${wishlistName}`);
+  getWishlistByName(wishlistName: string): Observable<Wishlist> {
+    return this.http.get<Wishlist>(`${this.baseUrl}wishlist/name/${encodeURIComponent(wishlistName)}`);
   }
 
   deleteWishlist(wishlistId: string): Observable<void> {

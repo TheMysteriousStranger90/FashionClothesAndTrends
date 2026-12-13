@@ -15,7 +15,7 @@ public class LikesControllerTests
     public LikesControllerTests()
     {
         _likeDislikeServiceMock = new Mock<ILikeDislikeService>();
-        _controller = new LikesController(_likeDislikeServiceMock.Object);
+        _controller = new LikesController(_likeDislikeServiceMock.Object).WithUser("user-1");
     }
 
     [Fact]
@@ -88,4 +88,13 @@ public class LikesControllerTests
         Assert.Equal(likesDislikes.Count, returnedLikesDislikes.Count);
     }
 
+    [Fact]
+    public async Task RemoveLikeDislike_PassesTheCallerFromTheToken()
+    {
+        var likeId = Guid.NewGuid();
+
+        await _controller.RemoveLikeDislike(likeId);
+
+        _likeDislikeServiceMock.Verify(s => s.RemoveLikeDislikeAsync(likeId, "user-1"), Times.Once);
+    }
 }

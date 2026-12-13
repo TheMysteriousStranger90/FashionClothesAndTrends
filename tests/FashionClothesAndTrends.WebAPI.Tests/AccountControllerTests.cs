@@ -89,44 +89,59 @@ public class AccountControllerTests
     }
 
     [Fact]
-    public async Task ConfirmEmail_WhenServiceSucceeds_ReturnsOkTrue()
+    public async Task ConfirmEmail_WhenTokenIsValid_ReturnsNoContent()
     {
-        _authServiceMock.Setup(s => s.ConfirmEmailAsync("dima93", "token")).ReturnsAsync(true);
+        var dto = new ConfirmEmailDto("user93@example.com", "token");
+        _authServiceMock.Setup(s => s.ConfirmEmailAsync(dto)).ReturnsAsync(true);
 
-        var result = await _accountController.ConfirmEmail("dima93", "token");
+        var result = await _accountController.ConfirmEmail(dto);
 
-        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(true);
+        result.Should().BeOfType<NoContentResult>();
     }
 
     [Fact]
-    public async Task ResetPassword_WhenServiceSucceeds_ReturnsOkTrue()
+    public async Task ConfirmEmail_WhenTokenIsInvalid_ThrowsInvalidToken()
     {
-        _authServiceMock.Setup(s => s.ResetPasswordAsync("dima93", "token", "NewPa$$w0rd")).ReturnsAsync(true);
+        var dto = new ConfirmEmailDto("user93@example.com", "bad");
+        _authServiceMock.Setup(s => s.ConfirmEmailAsync(dto)).ReturnsAsync(false);
 
-        var result = await _accountController.ResetPassword("dima93", "token", "NewPa$$w0rd");
+        var act = () => _accountController.ConfirmEmail(dto);
 
-        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(true);
+        (await act.Should().ThrowAsync<BadRequestException>()).Which.ErrorCode.Should().Be("account.invalid-token");
     }
 
     [Fact]
-    public async Task ResetPassword_WhenUserDoesNotExist_PropagatesNotFound()
+    public async Task ResetPassword_WhenTokenIsValid_ReturnsNoContent()
     {
-        _authServiceMock.Setup(s => s.ResetPasswordAsync("ghost", "token", "NewPa$$w0rd"))
-            .ThrowsAsync(new NotFoundException("User doesn't exist"));
+        var dto = new ResetPasswordDto("user93@example.com", "token", "NewPa$$w0rd");
+        _authServiceMock.Setup(s => s.ResetPasswordAsync(dto)).ReturnsAsync(true);
 
-        var act = () => _accountController.ResetPassword("ghost", "token", "NewPa$$w0rd");
+        var result = await _accountController.ResetPassword(dto);
 
-        await act.Should().ThrowAsync<NotFoundException>();
+        result.Should().BeOfType<NoContentResult>();
     }
 
     [Fact]
-    public async Task ChangePassword_WhenServiceSucceeds_ReturnsOkTrue()
+    public async Task ResetPassword_WhenEmailIsUnknown_AnswersLikeAnInvalidToken()
     {
-        _authServiceMock.Setup(s => s.ChangePasswordAsync("dima93", "Pa$$w0rd", "NewPa$$w0rd")).ReturnsAsync(true);
+        var dto = new ResetPasswordDto("ghost@example.com", "token", "NewPa$$w0rd");
+        _authServiceMock.Setup(s => s.ResetPasswordAsync(dto)).ReturnsAsync(false);
 
-        var result = await _accountController.ChangePassword("dima93", "Pa$$w0rd", "NewPa$$w0rd");
+        var act = () => _accountController.ResetPassword(dto);
 
-        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(true);
+        (await act.Should().ThrowAsync<BadRequestException>()).Which.ErrorCode.Should().Be("account.invalid-token");
+    }
+
+    [Fact]
+    public async Task ChangePassword_UsesTheCallerFromTheToken()
+    {
+        var dto = new ChangePasswordDto("Pa$$w0rd", "NewPa$$w0rd");
+        _accountController.WithUser("user-42");
+
+        var result = await _accountController.ChangePassword(dto);
+
+        result.Should().BeOfType<NoContentResult>();
+        _authServiceMock.Verify(s => s.ChangePasswordAsync("user-42", dto), Times.Once);
     }
 
     [Fact]

@@ -115,11 +115,9 @@ try
     app.UseConfiguredRequestPipeline(builder.Configuration, app.Environment);
     app.UseConfiguredHangfireDashboard();
 
-    app.UseDefaultFiles();
-
     app.MapObservabilityEndpoints();
     app.MapControllers();
-    app.MapHub<DiscountNotificationHub>("/notify");
+    app.MapHub<DiscountNotificationHub>(DiscountNotificationHub.Path);
 
     await app.RunAsync();
 }

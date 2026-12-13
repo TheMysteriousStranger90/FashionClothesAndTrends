@@ -42,6 +42,7 @@ public static class ApplicationServicesExtensions
         services.AddAutoMapper(cfg => cfg.LicenseKey = config["AutoMapper:LicenseKey"],
             typeof(AutoMapperProfile));
 
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderHistoryService, OrderHistoryService>();

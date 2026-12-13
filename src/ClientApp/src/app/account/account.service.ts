@@ -58,41 +58,18 @@ export class AccountService {
     this.router.navigateByUrl('/shop');
   }
 
-  confirmEmail(userName: string) {
-    const token = this.getTokenFromLocalStorage();
-    return this.http.post<boolean>(this.baseUrl + 'account/confirm-email', {userName, token}).pipe(
-      catchError(error => {
-        console.error('Confirm email error', error);
-        throw error;
-      })
-    );
+  confirmEmail(email: string, token: string) {
+    return this.http.post<void>(this.baseUrl + 'account/confirm-email', {email, token});
   }
 
-  resetPassword(userName: string, newPassword: string) {
-    const token = this.getTokenFromLocalStorage();
-    return this.http.post<boolean>(this.baseUrl + 'account/reset-password', {userName, token, newPassword}).pipe(
-      catchError(error => {
-        console.error('Reset password error', error);
-        throw error;
-      })
-    );
+  resetPassword(email: string, token: string, newPassword: string) {
+    return this.http.post<void>(this.baseUrl + 'account/reset-password', {email, token, newPassword});
   }
 
-  changePassword(userName: string, currentPassword: string, newPassword: string) {
-    const token = this.getTokenFromLocalStorage();
-    return this.http.post<boolean>(this.baseUrl + 'account/change-password', {
-      userName,
-      currentPassword,
-      newPassword,
-      token
-    }).pipe(
-      catchError(error => {
-        console.error('Change password error', error);
-        throw error;
-      })
-    );
+  /** Changes the signed-in user's password; the account is taken from the access token. */
+  changePassword(currentPassword: string, newPassword: string) {
+    return this.http.post<void>(this.baseUrl + 'account/change-password', {currentPassword, newPassword});
   }
-
   checkEmailExists(email: string) {
     const headers = new HttpHeaders().set('Authorization', `Bearer ${this.getTokenFromLocalStorage()}`);
     return this.http.get<boolean>(this.baseUrl + 'account/check-email-exists?email=' + email, { headers }).pipe(
@@ -129,7 +106,7 @@ export class AccountService {
     localStorage.setItem('user', JSON.stringify(user));
     this.currentUserSource.next(user);
 
-    this.notificationsService.startConnection(user.id);
+    this.notificationsService.startConnection(user.token);
   }
 
   getDecodedToken(token: string) {

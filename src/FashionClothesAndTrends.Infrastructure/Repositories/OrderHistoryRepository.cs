@@ -20,6 +20,13 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
             .ToListAsync();
     }
 
+    public async Task<OrderHistory?> GetOrderHistoryForUserAsync(Guid id, string userId)
+    {
+        return await Context.OrderHistories
+            .Include(f => f.OrderItems)
+            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId);
+    }
+
     public override async Task<OrderHistory?> GetByIdAsync(Guid id)
     {
         return await Context.OrderHistories

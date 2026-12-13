@@ -93,7 +93,7 @@ public class WishlistControllerTests
     {
         // Arrange
         var wishlistId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId))
+        _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId, "test_user_id"))
             .ReturnsAsync(true);
 
         // Act
@@ -134,7 +134,7 @@ public class WishlistControllerTests
         // Arrange
         var wishlistId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.RemoveItemFromWishlistAsync(wishlistId, itemId))
+        _wishlistServiceMock.Setup(service => service.RemoveItemFromWishlistAsync(wishlistId, itemId, "test_user_id"))
             .ReturnsAsync(true);
 
         // Act

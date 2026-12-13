@@ -24,9 +24,6 @@ internal static partial class LogMessages
     [LoggerMessage(EventId = 2004, Level = LogLevel.Warning, Message = "Stripe webhook was rejected")]
     public static partial void StripeWebhookRejected(this ILogger logger, Exception exception);
 
-    [LoggerMessage(EventId = 3000, Level = LogLevel.Warning, Message = "Hangfire dashboard: no HttpContext, access denied")]
-    public static partial void HangfireNoHttpContext(this ILogger logger);
-
     [LoggerMessage(EventId = 3001, Level = LogLevel.Information, Message = "Hangfire dashboard: unauthenticated user, access denied")]
     public static partial void HangfireUnauthenticated(this ILogger logger);
 

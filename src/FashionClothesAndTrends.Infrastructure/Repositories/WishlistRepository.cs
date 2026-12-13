@@ -90,6 +90,16 @@ public class WishlistRepository : GenericRepository<Wishlist>, IWishlistReposito
         return Task.FromResult(true);
     }
 
+    // The owner is part of the lookup, so another user's wishlist looks exactly like a missing one.
+    public async Task<Wishlist?> GetWishlistForUserAsync(Guid wishlistId, string userId)
+    {
+        return await Context.Wishlists
+            .Include(w => w.Items)
+            .ThenInclude(i => i.ClothingItem)
+            .ThenInclude(ci => ci.ClothingItemPhotos)
+            .FirstOrDefaultAsync(w => w.Id == wishlistId && w.UserId == userId);
+    }
+
     public override async Task<Wishlist?> GetByIdAsync(Guid id)
     {
         return await Context.Wishlists

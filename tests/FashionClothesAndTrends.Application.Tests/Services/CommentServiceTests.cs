@@ -47,7 +47,7 @@ public class CommentServiceTests
     public async Task AddCommentAsync_WhenCommentDtoIsNull_ShouldThrowArgumentNullException()
     {
         // Act
-        Func<Task> act = async () => await _sut.AddCommentAsync(null!);
+        Func<Task> act = async () => await _sut.AddCommentAsync(null!, "user-1");
 
         // Assert
         await act.Should().ThrowAsync<ArgumentNullException>();
@@ -57,11 +57,11 @@ public class CommentServiceTests
     public async Task AddCommentAsync_WhenUserNotFound_ShouldThrowNotFoundException()
     {
         // Arrange
-        var dto = new CommentDto { Text = "Hi", UserId = "missing-user" };
-        _userManagerMock.Setup(m => m.FindByIdAsync(dto.UserId)).ReturnsAsync((User?)null);
+        var dto = new CommentDto { Text = "Hi" };
+        _userManagerMock.Setup(m => m.FindByIdAsync("missing-user")).ReturnsAsync((User?)null);
 
         // Act
-        Func<Task> act = async () => await _sut.AddCommentAsync(dto);
+        Func<Task> act = async () => await _sut.AddCommentAsync(dto, "missing-user");
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>().WithMessage("*User not found*");
@@ -136,7 +136,7 @@ public class CommentServiceTests
     }
 
     [Fact]
-    public async Task RemoveCommentAsync_WhenNonOwnerNonAdmin_ShouldThrowUnauthorizedAccessException()
+    public async Task RemoveCommentAsync_WhenNonOwnerNonAdmin_ShouldThrowForbiddenAndKeepComment()
     {
         // Arrange
         var comment = new Comment
@@ -156,7 +156,7 @@ public class CommentServiceTests
         Func<Task> act = async () => await _sut.RemoveCommentAsync(comment.Id, "requester-user");
 
         // Assert
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        await act.Should().ThrowAsync<ForbiddenException>();
     }
 
     [Fact]
@@ -180,5 +180,25 @@ public class CommentServiceTests
 
         // Assert
         result.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task AddCommentAsync_WhenBodyNamesAnotherUser_UsesTheCallerAsAuthor()
+    {
+        // Arrange
+        var caller = CreateUser("caller");
+        var dto = new CommentDto { Text = "Nice", UserId = "victim", ClothingItemId = Guid.NewGuid() };
+        Comment? saved = null;
+        _userManagerMock.Setup(m => m.FindByIdAsync("caller")).ReturnsAsync(caller);
+        _unitOfWorkMock.Setup(u => u.CommentRepository.AddCommentToClothingItemAsync(It.IsAny<Comment>()))
+            .Callback<Comment>(c => saved = c).Returns(Task.CompletedTask);
+        _mapperMock.Setup(m => m.Map<CommentDto>(It.IsAny<Comment>())).Returns(new CommentDto());
+
+        // Act
+        await _sut.AddCommentAsync(dto, "caller");
+
+        // Assert
+        saved.Should().NotBeNull();
+        saved!.UserId.Should().Be("caller");
     }
 }

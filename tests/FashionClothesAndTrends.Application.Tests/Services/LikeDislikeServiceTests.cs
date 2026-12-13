@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Exceptions;
@@ -22,28 +23,51 @@ public class LikeDislikeServiceTests
         _sut = new LikeDislikeService(_unitOfWorkMock.Object, _mapperMock.Object);
     }
 
+    private void SetupStoredReactions(params LikeDislike[] reactions)
+    {
+        // Evaluate the service's own predicate against an in-memory list, so the test checks the scoping.
+        _unitOfWorkMock
+            .Setup(u => u.LikeDislikeRepository.GetByConditionAsync(It.IsAny<Expression<Func<LikeDislike, bool>>>()))
+            .ReturnsAsync((Expression<Func<LikeDislike, bool>> predicate) =>
+                reactions.AsQueryable().FirstOrDefault(predicate));
+    }
+
     [Fact]
     public async Task AddLikeDislikeAsync_WhenDtoIsNull_ShouldThrowArgumentNullException()
     {
         // Act
-        Func<Task> act = async () => await _sut.AddLikeDislikeAsync(null!);
+        Func<Task> act = async () => await _sut.AddLikeDislikeAsync(null!, "user-1");
 
         // Assert
         await act.Should().ThrowAsync<ArgumentNullException>();
     }
 
     [Fact]
-    public async Task RemoveLikeDislikeAsync_WhenEntityExists_ShouldDeleteAndSave()
+    public async Task AddLikeDislikeAsync_WhenBodyNamesAnotherUser_StoresTheCaller()
     {
         // Arrange
-        var likeId = Guid.NewGuid();
-        var entity = new LikeDislike { Id = likeId, IsLike = true, CommentId = Guid.NewGuid(), UserId = "user-1" };
+        LikeDislike? saved = null;
+        _unitOfWorkMock.Setup(u => u.LikeDislikeRepository.AddLikeToCommentAsync(It.IsAny<LikeDislike>()))
+            .Callback<LikeDislike>(l => saved = l).Returns(Task.CompletedTask);
+        var dto = new LikeDislikeDto { IsLike = true, CommentId = Guid.NewGuid(), UserId = "victim" };
 
-        _unitOfWorkMock.Setup(u => u.LikeDislikeRepository.GetByIdAsync(likeId)).ReturnsAsync(entity);
+        // Act
+        await _sut.AddLikeDislikeAsync(dto, "caller");
+
+        // Assert
+        saved!.UserId.Should().Be("caller");
+    }
+
+    [Fact]
+    public async Task RemoveLikeDislikeAsync_WhenCallerOwnsIt_ShouldDeleteAndSave()
+    {
+        // Arrange
+        var entity = new LikeDislike { Id = Guid.NewGuid(), IsLike = true, CommentId = Guid.NewGuid(), UserId = "user-1" };
+        SetupStoredReactions(entity);
         _unitOfWorkMock.Setup(u => u.SaveAsync()).ReturnsAsync(1);
 
         // Act
-        await _sut.RemoveLikeDislikeAsync(likeId);
+        await _sut.RemoveLikeDislikeAsync(entity.Id, "user-1");
 
         // Assert
         _unitOfWorkMock.Verify(u => u.LikeDislikeRepository.Delete(entity), Times.Once);
@@ -51,14 +75,28 @@ public class LikeDislikeServiceTests
     }
 
     [Fact]
+    public async Task RemoveLikeDislikeAsync_WhenItBelongsToAnotherUser_ThrowsNotFoundAndKeepsIt()
+    {
+        // Arrange
+        var entity = new LikeDislike { Id = Guid.NewGuid(), IsLike = true, CommentId = Guid.NewGuid(), UserId = "owner" };
+        SetupStoredReactions(entity);
+
+        // Act
+        Func<Task> act = async () => await _sut.RemoveLikeDislikeAsync(entity.Id, "intruder");
+
+        // Assert
+        await act.Should().ThrowAsync<NotFoundException>();
+        _unitOfWorkMock.Verify(u => u.LikeDislikeRepository.Delete(It.IsAny<LikeDislike>()), Times.Never);
+    }
+
+    [Fact]
     public async Task RemoveLikeDislikeAsync_WhenEntityNotFound_ShouldThrowNotFoundException()
     {
         // Arrange
-        _unitOfWorkMock.Setup(u => u.LikeDislikeRepository.GetByIdAsync(It.IsAny<Guid>()))
-            .ReturnsAsync((LikeDislike?)null);
+        SetupStoredReactions();
 
         // Act
-        Func<Task> act = async () => await _sut.RemoveLikeDislikeAsync(Guid.NewGuid());
+        Func<Task> act = async () => await _sut.RemoveLikeDislikeAsync(Guid.NewGuid(), "user-1");
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>().WithMessage("*Like/Dislike not found*");

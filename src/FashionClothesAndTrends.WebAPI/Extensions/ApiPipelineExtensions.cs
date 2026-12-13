@@ -44,8 +44,7 @@ public static class ApiPipelineExtensions
     {
         app.UseHangfireDashboard("/jobs", new DashboardOptions
         {
-            Authorization =
-                [app.Services.CreateScope().ServiceProvider.GetRequiredService<HangfireAuthorizationFilter>()]
+            Authorization = [new HangfireAuthorizationFilter(app.Services.GetRequiredService<ILogger<HangfireAuthorizationFilter>>())]
         });
 
         return app;
@@ -59,9 +58,10 @@ public static class ApiPipelineExtensions
         app.UseRouting();
         app.UseCors(ApiInfrastructureExtensions.FrontendCorsPolicy);
         app.UseResponseCaching();
-        app.UseRateLimiter();
         app.UseConfiguredSecurityHeaders(configuration, environment);
+        // Authentication runs before the rate limiter so limits can be partitioned per user.
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseAuthorization();
 
         return app;

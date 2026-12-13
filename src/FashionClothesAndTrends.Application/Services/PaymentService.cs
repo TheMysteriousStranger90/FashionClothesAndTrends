@@ -24,11 +24,11 @@ public class PaymentService : IPaymentService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<CustomerBasket> CreateOrUpdatePaymentIntent(string basketId)
+    public async Task<CustomerBasket> CreateOrUpdatePaymentIntent(string basketId, string userId)
     {
         StripeConfiguration.ApiKey = _config["StripeSettings:SecretKey"];
 
-        var basket = await _basketService.GetBasketAsync(basketId);
+        var basket = await _basketService.GetBasketAsync(userId, basketId);
 
         if (basket == null) throw new NotFoundException("No basket found.");
 
@@ -84,7 +84,7 @@ public class PaymentService : IPaymentService
             await service.UpdateAsync(basket.PaymentIntentId, options);
         }
 
-        await _basketService.UpdateBasketAsync(basket);
+        await _basketService.UpdateBasketAsync(userId, basket);
 
         return basket;
     }

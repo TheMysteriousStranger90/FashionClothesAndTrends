@@ -171,7 +171,8 @@ public class ApplicationExceptionHandlerTests
         var problem = new HttpValidationProblemDetails(new Dictionary<string, string[]>
         {
             ["email"] = ["The Email field is required."]
-        }) { Status = 400 };
+        })
+        { Status = 400 };
 
         await services.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
         {

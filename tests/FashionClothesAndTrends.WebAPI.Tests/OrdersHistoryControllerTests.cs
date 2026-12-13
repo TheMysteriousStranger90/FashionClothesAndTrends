@@ -16,7 +16,7 @@ public class OrdersHistoryControllerTests
     public OrdersHistoryControllerTests()
     {
         _orderHistoryServiceMock = new Mock<IOrderHistoryService>();
-        _controller = new OrdersHistoryController(_orderHistoryServiceMock.Object);
+        _controller = new OrdersHistoryController(_orderHistoryServiceMock.Object).WithUser("user-1");
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public class OrdersHistoryControllerTests
         var orderId = Guid.NewGuid();
         var orderHistory = new OrderHistoryToReturnDto
             { Id = orderId, TotalAmount = 100, Status = OrderStatus.Pending.ToString() };
-        _orderHistoryServiceMock.Setup(service => service.GetOrderHistoryByIdAsync(orderId))
+        _orderHistoryServiceMock.Setup(service => service.GetOrderHistoryByIdAsync(orderId, "user-1"))
             .ReturnsAsync(orderHistory);
 
         // Act

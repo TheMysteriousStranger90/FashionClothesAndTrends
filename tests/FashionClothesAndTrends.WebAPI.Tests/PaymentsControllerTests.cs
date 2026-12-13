@@ -34,7 +34,7 @@ public class PaymentsControllerTests
         // Set up the user context
         var user = new ClaimsPrincipal(new ClaimsIdentity(new Claim[]
         {
-            new Claim(ClaimTypes.Email, "test@example.com")
+            new Claim(ClaimTypes.NameIdentifier, "user-1"),
         }, "mock"));
 
         _controller.ControllerContext = new ControllerContext
@@ -49,7 +49,7 @@ public class PaymentsControllerTests
         // Arrange
         var basketId = "test_basket";
         var basket = new CustomerBasket(basketId);
-        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId))
+        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId, "user-1"))
             .ReturnsAsync(basket);
 
         // Act

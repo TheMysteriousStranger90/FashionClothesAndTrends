@@ -2,6 +2,7 @@ using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.WebAPI.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,7 +23,7 @@ public class BasketController : BaseApiController
     [HttpGet]
     public async Task<ActionResult<CustomerBasket>> GetBasketById(string id)
     {
-        var basket = await _basketService.GetBasketAsync(id);
+        var basket = await _basketService.GetBasketAsync(User.GetUserId(), id);
         return Ok(basket ?? new CustomerBasket(id));
     }
 
@@ -30,13 +31,13 @@ public class BasketController : BaseApiController
     public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasketDto basket)
     {
         var customerBasket = _mapper.Map<CustomerBasket>(basket);
-        return Ok(await _basketService.UpdateBasketAsync(customerBasket));
+        return Ok(await _basketService.UpdateBasketAsync(User.GetUserId(), customerBasket));
     }
 
     [HttpDelete]
     public async Task<ActionResult> DeleteBasketAsync(string id)
     {
-        await _basketService.DeleteBasketAsync(id);
+        await _basketService.DeleteBasketAsync(User.GetUserId(), id);
         return NoContent();
     }
 }

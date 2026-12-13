@@ -1,5 +1,6 @@
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
+using FashionClothesAndTrends.WebAPI.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,14 +19,14 @@ public class LikesController : BaseApiController
     [HttpPost]
     public async Task<ActionResult> AddLikeDislike(LikeDislikeDto likeDislikeDto)
     {
-        await _likeDislikeService.AddLikeDislikeAsync(likeDislikeDto);
+        await _likeDislikeService.AddLikeDislikeAsync(likeDislikeDto, User.GetUserId());
         return Ok();
     }
 
     [HttpDelete("{likeDislikeId}")]
     public async Task<ActionResult> RemoveLikeDislike(Guid likeDislikeId)
     {
-        await _likeDislikeService.RemoveLikeDislikeAsync(likeDislikeId);
+        await _likeDislikeService.RemoveLikeDislikeAsync(likeDislikeId, User.GetUserId());
         return NoContent();
     }
 

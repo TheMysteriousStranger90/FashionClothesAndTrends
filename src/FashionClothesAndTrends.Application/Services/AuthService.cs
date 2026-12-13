@@ -85,23 +85,34 @@ public class AuthService : IAuthService
 
     public async Task<UserDto> LoginAsync(LoginDto loginDto)
     {
+        // Emails are stored lower-cased but users type them freely; compare the normalized form.
+        var normalizedEmail = _unitOfWork.UserManager.NormalizeEmail(loginDto.Email);
         var user = await _unitOfWork.UserManager.Users
             .Include(u => u.UserPhotos)
-            .SingleOrDefaultAsync(x => x.Email == loginDto.Email);
+            .SingleOrDefaultAsync(x => x.NormalizedEmail == normalizedEmail);
 
+        // One answer for "no such user" and "wrong password", so the endpoint can't be used to find accounts.
         if (user == null)
-            throw new UnauthorizedException("Invalid email");
+            throw InvalidCredentials();
 
-        var result = await _unitOfWork.SignInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
+        var result = await _unitOfWork.SignInManager.CheckPasswordSignInAsync(user, loginDto.Password,
+            lockoutOnFailure: true);
+
+        if (result.IsLockedOut)
+            throw new UnauthorizedException("Too many failed sign-in attempts. Try again in a few minutes.",
+                "account.locked-out");
 
         if (!result.Succeeded)
-            throw new UnauthorizedException("Invalid password");
+            throw InvalidCredentials();
 
         var userDto = _mapper.Map<UserDto>(user);
         userDto.Token = await _tokenService.CreateToken(user);
 
         return userDto;
     }
+
+    private static UnauthorizedException InvalidCredentials() =>
+        new("Invalid email or password.", "account.invalid-credentials");
 
     public async Task<bool> CheckUserNameExistsAsync(string userName)
     {
@@ -116,11 +127,15 @@ public class AuthService : IAuthService
         return await _unitOfWork.UserManager.FindByEmailAsync(email) != null;
     }
 
-    public async Task<bool> ConfirmEmailAsync(string userName, string token)
+    public async Task<bool> ConfirmEmailAsync(ConfirmEmailDto confirmEmailDto)
     {
-        var user = await _unitOfWork.UserManager.FindByNameAsync(userName);
-        if (user == null) throw new NotFoundException("User doesn't exist");
-        var result = await _unitOfWork.UserManager.ConfirmEmailAsync(user, token);
+        ArgumentNullException.ThrowIfNull(confirmEmailDto);
+
+        // An unknown email answers like a bad token, so the endpoint doesn't reveal accounts.
+        var user = await _unitOfWork.UserManager.FindByEmailAsync(confirmEmailDto.Email);
+        if (user == null) return false;
+
+        var result = await _unitOfWork.UserManager.ConfirmEmailAsync(user, confirmEmailDto.Token);
         return result.Succeeded;
     }
 
@@ -131,11 +146,15 @@ public class AuthService : IAuthService
         return await _unitOfWork.UserManager.GenerateEmailConfirmationTokenAsync(user);
     }
 
-    public async Task<bool> ResetPasswordAsync(string userName, string token, string newPassword)
+    public async Task<bool> ResetPasswordAsync(ResetPasswordDto resetPasswordDto)
     {
-        var user = await _unitOfWork.UserManager.FindByNameAsync(userName);
-        if (user == null) throw new NotFoundException("User doesn't exist");
-        var result = await _unitOfWork.UserManager.ResetPasswordAsync(user, token, newPassword);
+        ArgumentNullException.ThrowIfNull(resetPasswordDto);
+
+        var user = await _unitOfWork.UserManager.FindByEmailAsync(resetPasswordDto.Email);
+        if (user == null) return false;
+
+        var result = await _unitOfWork.UserManager.ResetPasswordAsync(user, resetPasswordDto.Token,
+            resetPasswordDto.NewPassword);
         return result.Succeeded;
     }
 
@@ -146,11 +165,21 @@ public class AuthService : IAuthService
         return await _unitOfWork.UserManager.GeneratePasswordResetTokenAsync(user);
     }
 
-    public async Task<bool> ChangePasswordAsync(string userName, string currentPassword, string newPassword)
+    public async Task ChangePasswordAsync(string userId, ChangePasswordDto changePasswordDto)
     {
-        var user = await _unitOfWork.UserManager.FindByNameAsync(userName);
-        if (user == null) throw new NotFoundException("User doesn't exist");
-        var result = await _unitOfWork.UserManager.ChangePasswordAsync(user, currentPassword, newPassword);
-        return result.Succeeded;
+        ArgumentNullException.ThrowIfNull(changePasswordDto);
+
+        var user = await _unitOfWork.UserManager.FindByIdAsync(userId)
+                   ?? throw new NotFoundException("User not found.");
+
+        var result = await _unitOfWork.UserManager.ChangePasswordAsync(user, changePasswordDto.CurrentPassword,
+            changePasswordDto.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            throw new CustomException("The password could not be changed.",
+                result.Errors.Select(e => e.Description).ToList(), System.Net.HttpStatusCode.BadRequest,
+                "account.password-change-failed");
+        }
     }
 }

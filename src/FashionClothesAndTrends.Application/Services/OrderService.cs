@@ -28,17 +28,12 @@ public class OrderService : IOrderService
     public async Task<Order> CreateOrderAsync(string buyerEmail, Guid deliveryMethodId, string basketId,
         AddressAggregate shippingAddress)
     {
-        var basket = await _basketService.GetBasketAsync(basketId);
-        if (basket == null)
-        {
-            throw new NotFoundException($"Basket with ID '{basketId}' not found.");
-        }
+        var user = await _unitOfWork.UserManager.FindByEmailAsync(buyerEmail)
+                   ?? throw new NotFoundException("User not found.");
+        var userId = user.Id;
 
-        var userId = _unitOfWork.UserManager.Users.FirstOrDefault(u => u.Email == buyerEmail)?.Id;
-        if (userId == null)
-        {
-            throw new NotFoundException($"User with email '{buyerEmail}' not found.");
-        }
+        var basket = await _basketService.GetBasketAsync(userId, basketId)
+                     ?? throw new NotFoundException("Basket not found.");
 
         var items = new List<OrderItem>();
         foreach (var item in basket.Items)

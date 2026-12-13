@@ -1,6 +1,7 @@
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.WebAPI.Extensions;
 using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +28,7 @@ public class PaymentsController : BaseApiController
     [HttpPost("{basketId}")]
     public async Task<ActionResult<CustomerBasket>> CreateOrUpdatePaymentIntent(string basketId)
     {
-        return Ok(await _paymentService.CreateOrUpdatePaymentIntent(basketId));
+        return Ok(await _paymentService.CreateOrUpdatePaymentIntent(basketId, User.GetUserId()));
     }
 
     // Stripe calls this without a user token; authenticity comes from the Stripe-Signature check.

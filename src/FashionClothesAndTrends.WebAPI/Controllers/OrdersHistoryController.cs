@@ -25,9 +25,10 @@ public class OrdersHistoryController : BaseApiController
     [HttpGet("order/{id}")]
     public async Task<ActionResult<OrderHistoryDto>> GetOrderHistoryById(Guid id)
     {
-        return Ok(await _orderHistoryService.GetOrderHistoryByIdAsync(id));
+        return Ok(await _orderHistoryService.GetOrderHistoryByIdAsync(id, User.GetUserId()));
     }
 
+    [Authorize(Policy = "RequireAdminRole")]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<OrderHistoryToReturnDto>>> GetAllOrderHistories()
     {

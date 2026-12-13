@@ -1,5 +1,7 @@
 using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
+using FashionClothesAndTrends.WebAPI.Extensions;
 using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +29,7 @@ public class AccountController : BaseApiController
     /// <response code="400">If the registration data is invalid</response>
     /// <response code="409">If the email is already registered</response>
     /// <response code="429">Too many requests</response>
+    [AllowAnonymous]
     [HttpPost("register")]
     [EnableRateLimiting("registration")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
@@ -44,6 +47,7 @@ public class AccountController : BaseApiController
     /// <summary>
     /// Authenticates a user
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("login")]
     [EnableRateLimiting("authentication")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
@@ -57,30 +61,52 @@ public class AccountController : BaseApiController
         return Ok(user);
     }
 
+    [AllowAnonymous]
     [HttpPost("confirm-email")]
-    public async Task<ActionResult<bool>> ConfirmEmail(string userName, string token)
+    [EnableRateLimiting("authentication")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> ConfirmEmail(ConfirmEmailDto confirmEmailDto)
     {
-        return Ok(await _authService.ConfirmEmailAsync(userName, token));
+        return await _authService.ConfirmEmailAsync(confirmEmailDto)
+            ? NoContent()
+            : throw InvalidToken();
     }
 
+    [AllowAnonymous]
     [HttpPost("reset-password")]
-    public async Task<ActionResult<bool>> ResetPassword(string userName, string token, string newPassword)
+    [EnableRateLimiting("authentication")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> ResetPassword(ResetPasswordDto resetPasswordDto)
     {
-        return Ok(await _authService.ResetPasswordAsync(userName, token, newPassword));
+        return await _authService.ResetPasswordAsync(resetPasswordDto)
+            ? NoContent()
+            : throw InvalidToken();
     }
 
+    // The account comes from the access token, never from the request, so a caller can only
+    // change their own password, and only by proving they know the current one.
+    [Authorize]
     [HttpPost("change-password")]
-    public async Task<ActionResult<bool>> ChangePassword(string userName, string currentPassword, string newPassword)
+    [EnableRateLimiting("authentication")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> ChangePassword(ChangePasswordDto changePasswordDto)
     {
-        return Ok(await _authService.ChangePasswordAsync(userName, currentPassword, newPassword));
+        await _authService.ChangePasswordAsync(User.GetUserId(), changePasswordDto);
+        return NoContent();
     }
 
+    // Used by the sign-up form for inline validation.
+    [AllowAnonymous]
     [HttpGet("check-email-exists")]
     public async Task<ActionResult<bool>> CheckEmailExistsAsync([FromQuery] string email)
     {
         return Ok(await _authService.CheckEmailExistsAsync(email));
     }
 
+    [AllowAnonymous]
     [HttpGet("check-username-exists")]
     public async Task<ActionResult<bool>> CheckUserNameExistsAsync([FromQuery] string userName)
     {
@@ -91,9 +117,13 @@ public class AccountController : BaseApiController
     [HttpGet]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ResponseCache(Duration = 60, Location = ResponseCacheLocation.Client)]
+    // The response carries a fresh access token, so nothing may cache it.
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<ActionResult<UserDto>> GetCurrentUser()
     {
         return Ok(await _authService.FindByEmailFromClaims(User));
     }
+
+    private static BadRequestException InvalidToken() =>
+        new("The link is invalid or has expired.", "account.invalid-token");
 }

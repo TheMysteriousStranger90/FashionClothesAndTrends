@@ -19,7 +19,7 @@ public class CommentsController : BaseApiController
     [HttpPost]
     public async Task<ActionResult> AddComment(CommentDto commentDto)
     {
-        await _commentService.AddCommentAsync(commentDto);
+        await _commentService.AddCommentAsync(commentDto, User.GetUserId());
         return Ok();
     }
 

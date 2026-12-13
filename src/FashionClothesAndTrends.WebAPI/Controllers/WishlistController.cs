@@ -38,7 +38,7 @@ public class WishlistController : BaseApiController
     [HttpDelete("{wishlistId}")]
     public async Task<ActionResult> DeleteWishlist(Guid wishlistId)
     {
-        await _wishlistService.DeleteWishlistAsync(wishlistId);
+        await _wishlistService.DeleteWishlistAsync(wishlistId, User.GetUserId());
         return NoContent();
     }
 
@@ -51,7 +51,7 @@ public class WishlistController : BaseApiController
     [HttpDelete("{wishlistId}/items/{itemId}")]
     public async Task<ActionResult> RemoveItemFromWishlist(Guid wishlistId, Guid itemId)
     {
-        await _wishlistService.RemoveItemFromWishlistAsync(wishlistId, itemId);
+        await _wishlistService.RemoveItemFromWishlistAsync(wishlistId, itemId, User.GetUserId());
         return NoContent();
     }
 }

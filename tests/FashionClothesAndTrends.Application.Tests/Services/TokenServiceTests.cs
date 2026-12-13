@@ -13,6 +13,7 @@ public class TokenServiceTests
 {
     private readonly Mock<UserManager<User>> _userManagerMock;
     private readonly IConfiguration _configuration;
+    private readonly FixedTimeProvider _timeProvider = new(new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero));
     private readonly TokenService _sut;
 
     public TokenServiceTests()
@@ -32,7 +33,7 @@ public class TokenServiceTests
             .AddInMemoryCollection(inMemorySettings)
             .Build();
 
-        _sut = new TokenService(_configuration, _userManagerMock.Object);
+        _sut = new TokenService(_configuration, _userManagerMock.Object, _timeProvider);
     }
 
     private static User CreateTestUser(string id = "user-id-1", string userName = "testuser", string email = "test@example.com") =>
@@ -149,7 +150,7 @@ public class TokenServiceTests
         // Assert
         var handler = new JwtSecurityTokenHandler();
         var jwtToken = handler.ReadJwtToken(token);
-        jwtToken.ValidTo.Should().BeCloseTo(DateTime.UtcNow.AddDays(7), TimeSpan.FromMinutes(5));
+        jwtToken.ValidTo.Should().Be(_timeProvider.GetUtcNow().UtcDateTime.AddDays(7));
     }
 
     [Fact]
@@ -167,5 +168,10 @@ public class TokenServiceTests
         var jwtToken = handler.ReadJwtToken(token);
         jwtToken.Claims.Should().Contain(c =>
             c.Type == JwtRegisteredClaimNames.NameId && c.Value == "specific-id-123");
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }

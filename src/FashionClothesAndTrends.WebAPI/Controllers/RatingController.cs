@@ -19,7 +19,7 @@ public class RatingController : BaseApiController
     [HttpPost]
     public async Task<ActionResult> AddRating(RatingDto ratingDto)
     {
-        await _ratingService.AddRatingAsync(ratingDto);
+        await _ratingService.AddRatingAsync(ratingDto, User.GetUserId());
         return Ok();
     }
 
