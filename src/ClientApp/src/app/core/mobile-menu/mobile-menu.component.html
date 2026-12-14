@@ -1,0 +1,48 @@
+<div class="menu">
+  <div class="menu__top">
+    <span class="menu__wordmark">Fashion Clothes &amp; Trends</span>
+    <button mat-icon-button type="button" mat-dialog-close aria-label="Close menu">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <nav class="menu__section" aria-label="Main">
+    @for (link of primaryLinks; track link.path) {
+      <a class="menu__link menu__link--primary" [routerLink]="link.path" routerLinkActive="is-active"
+         ariaCurrentWhenActive="page" mat-dialog-close>{{ link.label }}</a>
+    }
+    @if (accountService.isAdmin()) {
+      <a class="menu__link menu__link--primary" routerLink="/admin/admin-panel" routerLinkActive="is-active"
+         mat-dialog-close>Admin</a>
+    }
+  </nav>
+
+  @if (accountService.currentUser(); as user) {
+    <nav class="menu__section" aria-label="Account">
+      <p class="menu__heading">Signed in as {{ user.firstName }}</p>
+      @for (link of accountLinks; track link.path) {
+        <a class="menu__link" [routerLink]="link.path" routerLinkActive="is-active" mat-dialog-close>
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>{{ link.label }}
+        </a>
+      }
+      <a class="menu__link" routerLink="/notifications" routerLinkActive="is-active" mat-dialog-close>
+        <mat-icon aria-hidden="true">notifications</mat-icon>Notifications
+      </a>
+      <button class="menu__link" type="button" (click)="signOut()">
+        <mat-icon aria-hidden="true">logout</mat-icon>Sign out
+      </button>
+    </nav>
+  } @else {
+    <div class="menu__section menu__auth">
+      <a mat-flat-button routerLink="/account/register" mat-dialog-close>Create account</a>
+      <a mat-stroked-button routerLink="/account/login" mat-dialog-close>Sign in</a>
+    </div>
+  }
+
+  <div class="menu__footer">
+    <button mat-button type="button" (click)="theme.toggle()">
+      <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      {{ theme.isDark() ? 'Light theme' : 'Dark theme' }}
+    </button>
+  </div>
+</div>

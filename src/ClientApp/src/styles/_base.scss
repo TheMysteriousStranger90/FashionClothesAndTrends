@@ -1,0 +1,139 @@
+// Element defaults and a few shared primitives used across pages.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--fct-header-height) + var(--fct-space-4));
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fct-paper);
+  color: var(--fct-ink);
+  font-family: var(--fct-font-body);
+  font-size: var(--fct-text-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--fct-space-3);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--fct-text-2xl);
+}
+
+h3 {
+  font-size: var(--fct-text-xl);
+}
+
+p {
+  margin: 0 0 var(--fct-space-4);
+  max-width: 68ch;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fct-oxblood);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--fct-oxblood-soft);
+}
+
+// The one typographic gesture of the brand: large Bodoni page titles set flush left.
+.page-title {
+  margin: 0 0 var(--fct-space-6);
+  font-family: var(--fct-font-display);
+  font-size: var(--fct-text-5xl);
+  font-weight: 400;
+  font-variation-settings: 'opsz' 96;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.page-lede {
+  margin-top: calc(-1 * var(--fct-space-4));
+  margin-bottom: var(--fct-space-6);
+  color: var(--fct-graphite);
+  font-size: var(--fct-text-lg);
+}
+
+// Width-limited, gutter-padded wrapper for page content
+.page {
+  width: 100%;
+  max-width: var(--fct-content-width);
+  margin-inline: auto;
+  padding: var(--fct-space-7) var(--fct-gutter) var(--fct-space-9);
+}
+
+// Icons come from Material Symbols (see index.html); FILL is toggled per icon
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+
+  &.icon-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--fct-space-2);
+  left: var(--fct-space-2);
+  z-index: 1000;
+  padding: var(--fct-space-2) var(--fct-space-4);
+  border-radius: var(--fct-radius);
+  background: var(--fct-ink);
+  color: var(--fct-paper);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

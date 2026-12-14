@@ -1,0 +1,53 @@
+// Shell pieces Material renders in the overlay container (outside component styles).
+
+.account-menu {
+  min-width: 240px;
+
+  .account-menu__who {
+    display: flex;
+    flex-direction: column;
+    padding: var(--fct-space-3) var(--fct-space-4) var(--fct-space-3);
+  }
+
+  .account-menu__name {
+    color: var(--fct-ink);
+    font-weight: 600;
+  }
+
+  .account-menu__email {
+    color: var(--fct-graphite);
+    font-size: var(--fct-text-sm);
+  }
+
+  .account-menu__count {
+    margin-left: auto;
+    padding-left: var(--fct-space-3);
+    color: var(--fct-oxblood);
+    font-size: var(--fct-text-xs);
+    font-weight: 600;
+  }
+}
+
+// The mobile menu is a dialog pinned to the left edge, styled as a full-height sheet.
+.mobile-menu-panel {
+  .mat-mdc-dialog-surface {
+    border-radius: 0;
+    background: var(--fct-paper);
+  }
+
+  .mat-mdc-dialog-container {
+    animation: mobile-menu-in var(--fct-duration) var(--fct-ease);
+  }
+}
+
+@keyframes mobile-menu-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,51 @@
+// Design tokens. Every colour is a role, defined for both schemes with light-dark(),
+// so switching `color-scheme` on <html> is all a theme change needs.
+:root {
+  // Colour roles
+  --fct-paper: light-dark(#fbfbfa, #15161a);          // page background: cool white, not cream
+  --fct-surface: light-dark(#ffffff, #1d1f25);        // raised panels, inputs, menus
+  --fct-surface-sunken: light-dark(#f3f3f2, #111215); // image wells, skeletons
+  --fct-ink: light-dark(#1b1d22, #ecedef);            // primary text
+  --fct-graphite: light-dark(#5e626a, #a5a9b1);       // secondary text, icons
+  --fct-seam: light-dark(#e2e3e6, #2e3038);           // hairlines and borders
+  --fct-seam-strong: light-dark(#c9cbd0, #464953);
+  --fct-oxblood: light-dark(#7a1f2b, #e3949d);        // the single accent: sale, active, focus
+  --fct-oxblood-soft: light-dark(#f6e9ea, #3a2226);
+  --fct-success: light-dark(#2f6b45, #8fcfa6);
+  --fct-warning: light-dark(#8a5a00, #e8c06d);
+  --fct-danger: light-dark(#b3261e, #f2b8b5);
+
+  // Type: Bodoni Moda only for the wordmark and page titles, Hanken Grotesk for everything else
+  --fct-font-display: 'Bodoni Moda Variable', 'Bodoni 72', Didot, Georgia, serif;
+  --fct-font-body: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  // A classical scale (12 · 14 · 16 · 18 · 21 · 24 · 36 · 48 · 72), fluid at the top end
+  --fct-text-xs: 0.75rem;
+  --fct-text-sm: 0.875rem;
+  --fct-text-base: 1rem;
+  --fct-text-lg: 1.125rem;
+  --fct-text-xl: 1.3125rem;
+  --fct-text-2xl: 1.5rem;
+  --fct-text-3xl: clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem);
+  --fct-text-4xl: clamp(2.25rem, 1.5rem + 2.6vw, 3rem);
+  --fct-text-5xl: clamp(2.75rem, 1.6rem + 4.4vw, 4.5rem);
+
+  // Spacing on a 4px grid
+  --fct-space-1: 0.25rem;
+  --fct-space-2: 0.5rem;
+  --fct-space-3: 0.75rem;
+  --fct-space-4: 1rem;
+  --fct-space-5: 1.5rem;
+  --fct-space-6: 2rem;
+  --fct-space-7: 3rem;
+  --fct-space-8: 4rem;
+  --fct-space-9: 6rem;
+
+  // Shape and layout
+  --fct-radius: 6px;                                  // controls only; product imagery stays square-cornered
+  --fct-content-width: 80rem;
+  --fct-gutter: clamp(1rem, 4vw, 2.5rem);
+  --fct-header-height: 4rem;
+  --fct-ease: cubic-bezier(0.2, 0, 0, 1);
+  --fct-duration: 180ms;
+}

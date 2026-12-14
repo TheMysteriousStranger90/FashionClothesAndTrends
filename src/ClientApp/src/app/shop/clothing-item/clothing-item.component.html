@@ -8,7 +8,7 @@
           <mat-icon>shopping_cart</mat-icon>
         </button>
         <button mat-icon-button color="primary" (click)="toggleFavorite()" class="me-2 cart-button" matTooltip="{{ isFavorite ? 'Remove from Favorites' : 'Add to Favorites' }}">
-          <mat-icon>{{ isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
+          <mat-icon [class.icon-filled]="isFavorite">favorite</mat-icon>
         </button>
         <button mat-icon-button color="primary" (click)="addToWishlist()" class="me-2 cart-button" matTooltip="Add to Wishlist">
           <mat-icon>playlist_add</mat-icon>

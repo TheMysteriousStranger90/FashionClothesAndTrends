@@ -1,4 +1,5 @@
-import {ApplicationConfig, provideBrowserGlobalErrorListeners} from '@angular/core';
+import {ApplicationConfig, inject, provideBrowserGlobalErrorListeners, provideEnvironmentInitializer} from '@angular/core';
+import {MatIconRegistry} from '@angular/material/icon';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {
@@ -28,6 +29,8 @@ export const appConfig: ApplicationConfig = {
     {provide: TitleStrategy, useClass: AppTitleStrategy},
     // Datepickers (date of birth, coupon expiry) need a date adapter; the native one is enough here.
     provideNativeDateAdapter(),
+    // <mat-icon> renders Material Symbols (loaded in index.html) instead of the legacy Material Icons font.
+    provideEnvironmentInitializer(() => inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined')),
     // Order matters: the loader sees every request, errors are mapped before the caller sees them.
     provideHttpClient(withInterceptors([loadingInterceptor, errorInterceptor, jwtInterceptor]))
   ]

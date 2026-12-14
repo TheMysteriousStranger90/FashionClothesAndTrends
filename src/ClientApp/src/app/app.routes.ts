@@ -42,5 +42,5 @@ export const APP_ROUTES: Routes = [
       }
     ]
   },
-  {path: '**', redirectTo: 'home'}
+  {path: '**', title: 'Page not found', loadComponent: () => import('./core/not-found/not-found.component').then(m => m.NotFoundComponent)}
 ];

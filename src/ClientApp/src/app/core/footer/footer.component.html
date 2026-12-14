@@ -1,0 +1,35 @@
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <a class="footer__wordmark" routerLink="/home">Fashion Clothes &amp; Trends</a>
+      <p class="footer__about">Designer clothing and accessories from the houses we love, delivered to your door.</p>
+    </div>
+
+    <nav class="footer__column" aria-label="Shop">
+      <h2 class="footer__heading">Shop</h2>
+      <a routerLink="/shop">All products</a>
+      <a routerLink="/basket">Basket</a>
+    </nav>
+
+    <nav class="footer__column" aria-label="Your account">
+      <h2 class="footer__heading">Your account</h2>
+      @if (accountService.isAuthenticated()) {
+        @for (link of accountLinks; track link.path) {
+          <a [routerLink]="link.path">{{ link.label }}</a>
+        }
+      } @else {
+        <a routerLink="/account/login">Sign in</a>
+        <a routerLink="/account/register">Create account</a>
+      }
+    </nav>
+
+    <div class="footer__column">
+      <h2 class="footer__heading">Payments</h2>
+      <p class="footer__note">Card payments are processed by Stripe. We never see or store your card details.</p>
+    </div>
+  </div>
+
+  <div class="footer__legal">
+    <span>© {{ year }} Fashion Clothes &amp; Trends</span>
+  </div>
+</footer>

@@ -1,0 +1,144 @@
+@use 'sass:math';
+
+// TEMPORARY: Bootstrap's CSS was never loaded, yet the older templates use its utility classes.
+// This file gives those classes a sane meaning on the new design system until the pages are
+// rebuilt (catalogue, checkout, account, admin). Delete it with the last legacy template.
+
+$spacers: (0: 0, 1: 0.25rem, 2: 0.5rem, 3: 1rem, 4: 1.5rem, 5: 3rem);
+$breakpoints: (sm: 576px, md: 768px, lg: 992px, xl: 1200px);
+
+.container {
+  width: 100%;
+  max-width: var(--fct-content-width);
+  margin-inline: auto;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(-1 * var(--fct-space-3));
+
+  > * {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: var(--fct-space-3);
+  }
+}
+
+@for $i from 1 through 12 {
+  .row > .col-#{$i} {
+    flex: 0 0 auto;
+    width: math.percentage(math.div($i, 12));
+  }
+}
+
+@each $bp, $min in $breakpoints {
+  @media (min-width: $min) {
+    @for $i from 1 through 12 {
+      .row > .col-#{$bp}-#{$i} {
+        flex: 0 0 auto;
+        width: math.percentage(math.div($i, 12));
+      }
+    }
+  }
+}
+
+@each $key, $value in $spacers {
+  .m-#{$key} { margin: $value !important; }
+  .mt-#{$key} { margin-top: $value !important; }
+  .mb-#{$key} { margin-bottom: $value !important; }
+  .ms-#{$key} { margin-left: $value !important; }
+  .me-#{$key} { margin-right: $value !important; }
+  .my-#{$key} { margin-block: $value !important; }
+  .p-#{$key} { padding: $value !important; }
+  .pb-#{$key} { padding-bottom: $value !important; }
+  .py-#{$key} { padding-block: $value !important; }
+  .px-#{$key} { padding-inline: $value !important; }
+}
+
+@media (min-width: 576px) {
+  .m-sm-5 { margin: 3rem !important; }
+}
+
+@media (min-width: 768px) {
+  .mt-md-4 { margin-top: 1.5rem !important; }
+  .mb-md-5 { margin-bottom: 3rem !important; }
+}
+
+.d-flex { display: flex !important; }
+.d-grid { display: grid !important; }
+.d-inline-block { display: inline-block !important; }
+.flex-row { flex-direction: row !important; }
+.flex-column { flex-direction: column !important; }
+.justify-content-between { justify-content: space-between !important; }
+.justify-content-center { justify-content: center !important; }
+.justify-content-end { justify-content: flex-end !important; }
+.align-items-center { align-items: center !important; }
+.align-middle { vertical-align: middle !important; }
+.position-relative { position: relative !important; }
+.w-100 { width: 100% !important; }
+.h-100 { height: 100% !important; }
+
+// Full-viewport wrappers made short pages float in empty space; let content decide height.
+.vh-100,
+.h-25 { min-height: 0; }
+
+.text-center { text-align: center !important; }
+.text-uppercase { text-transform: none; }
+.text-muted,
+.text-50 { color: var(--fct-graphite) !important; }
+.text-white { color: inherit !important; }
+.text-decoration-none { text-decoration: none !important; }
+.fw-bold { font-weight: 600 !important; }
+.fs-4 { font-size: var(--fct-text-xl) !important; }
+.list-unstyled { padding-left: 0; list-style: none; }
+.img-fluid { max-width: 100%; height: auto; }
+.border-bottom { border-bottom: 1px solid var(--fct-seam) !important; }
+.shadow-sm { box-shadow: none !important; }
+
+// Former dark "bg-primary" cards become quiet bordered panels
+.bg-primary {
+  border: 1px solid var(--fct-seam);
+  background: var(--fct-surface) !important;
+  color: var(--fct-ink) !important;
+}
+
+.alert {
+  padding: var(--fct-space-3) var(--fct-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--fct-radius);
+}
+
+.alert-danger {
+  border-color: color-mix(in srgb, var(--fct-danger) 30%, transparent);
+  background: color-mix(in srgb, var(--fct-danger) 8%, transparent);
+  color: var(--fct-danger);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--fct-space-3);
+    border-bottom: 1px solid var(--fct-seam);
+    text-align: left;
+  }
+
+  th {
+    color: var(--fct-graphite);
+    font-size: var(--fct-text-sm);
+    font-weight: 500;
+  }
+}
+
+.btn {
+  padding: var(--fct-space-2) var(--fct-space-4);
+  border: 1px solid var(--fct-seam-strong);
+  border-radius: var(--fct-radius);
+  background: var(--fct-surface);
+  color: var(--fct-ink);
+  font: inherit;
+  cursor: pointer;
+}

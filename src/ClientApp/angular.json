@@ -7,7 +7,8 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "sass"
+          "style": "sass",
+          "changeDetection": "OnPush"
         }
       },
       "root": "",
@@ -31,9 +32,9 @@
               "src/assets"
             ],
             "styles": [
-              "@angular/material/prebuilt-themes/pink-bluegrey.css",
-              "node_modules/ngx-spinner/animations/cube-transition.css",
-              "src/styles.sass"
+              "@fontsource-variable/hanken-grotesk/index.css",
+              "@fontsource-variable/bodoni-moda/opsz.css",
+              "src/styles.scss"
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [
@@ -50,13 +51,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "1mb",
+                  "maximumError": "1.5mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kb",
-                  "maximumError": "8kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "outputHashing": "all"
@@ -72,7 +73,7 @@
               "optimization": false,
               "extractLicenses": false,
               "styles": [
-                "src/styles.sass"
+                "src/styles.scss"
               ],
               "polyfills": [
                 "zone.js",

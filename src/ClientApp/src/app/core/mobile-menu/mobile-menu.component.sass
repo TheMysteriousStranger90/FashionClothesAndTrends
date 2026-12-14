@@ -1,0 +1,61 @@
+.menu
+  display: flex
+  flex-direction: column
+  height: 100%
+  padding: var(--fct-space-3) var(--fct-space-5) var(--fct-space-5)
+  overflow-y: auto
+
+.menu__top
+  display: flex
+  align-items: center
+  justify-content: space-between
+  margin-bottom: var(--fct-space-5)
+
+.menu__wordmark
+  font-family: var(--fct-font-display)
+  font-size: 1.25rem
+  font-variation-settings: 'opsz' 28
+
+.menu__section
+  display: flex
+  flex-direction: column
+  padding-block: var(--fct-space-4)
+  border-top: 1px solid var(--fct-seam)
+
+.menu__heading
+  margin: 0 0 var(--fct-space-2)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+
+.menu__link
+  display: flex
+  align-items: center
+  gap: var(--fct-space-3)
+  padding: var(--fct-space-3) 0
+  border: 0
+  background: none
+  color: var(--fct-ink)
+  font: inherit
+  text-align: left
+  text-decoration: none
+  cursor: pointer
+
+  &.is-active
+    color: var(--fct-oxblood)
+
+  mat-icon
+    color: var(--fct-graphite)
+
+.menu__link--primary
+  font-family: var(--fct-font-display)
+  font-size: var(--fct-text-3xl)
+  font-variation-settings: 'opsz' 48
+  line-height: 1.2
+
+.menu__auth
+  gap: var(--fct-space-3)
+
+.menu__footer
+  margin-top: auto
+  padding-top: var(--fct-space-4)
+  border-top: 1px solid var(--fct-seam)

@@ -1,0 +1,7 @@
+// Global styles. Order matters: tokens first, then the Material theme that reads them.
+@use './styles/tokens';
+@use './styles/theme';
+@use './styles/base';
+@use './styles/shell';
+@use './styles/toast';
+@use './styles/legacy-utilities';
