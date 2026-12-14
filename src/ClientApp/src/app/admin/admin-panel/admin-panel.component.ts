@@ -1,15 +1,14 @@
-import { Component , ChangeDetectionStrategy} from '@angular/core';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {RouterLink} from '@angular/router';
+import {ADMIN_SECTIONS} from '../admin-layout/admin-sections';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    selector: 'app-admin-panel',
-    templateUrl: './admin-panel.component.html',
-    styleUrls: ['./admin-panel.component.sass'],
-    imports: [MatCard, MatCardContent, MatButton, RouterLink]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-admin-panel',
+  templateUrl: './admin-panel.component.html',
+  styleUrl: './admin-panel.component.sass',
+  imports: [RouterLink]
 })
 export class AdminPanelComponent {
-
+  protected readonly sections = ADMIN_SECTIONS;
 }

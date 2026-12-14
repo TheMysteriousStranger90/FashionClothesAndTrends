@@ -8,11 +8,9 @@ import { ClothingPhoto } from '../../shared/models/clothing-photo';
 import { User } from '../../shared/models/user';
 import { ShopService } from '../../shop/shop.service';
 import { environment } from '../../../environments/environment';
-import { MatCard, MatCardContent, MatCardImage, MatCardActions } from '@angular/material/card';
 import { DecimalPipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { MatProgressBar } from '@angular/material/progress-bar';
 
 @Component({
@@ -20,7 +18,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
     selector: 'app-add-photo-to-clothing-item',
     templateUrl: './add-photo-to-clothing-item.component.html',
     styleUrls: ['./add-photo-to-clothing-item.component.sass'],
-    imports: [MatCard, MatCardContent, MatIcon, MatButton, MatCardImage, MatCardActions, FileDropDirective, FileSelectDirective, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatProgressBar, DecimalPipe]
+    imports: [MatIcon, MatButton, FileDropDirective, FileSelectDirective, MatProgressBar, DecimalPipe]
 })
 export class AddPhotoToClothingItemComponent implements OnInit {
   private shopService = inject(ShopService);
@@ -51,7 +49,10 @@ export class AddPhotoToClothingItemComponent implements OnInit {
 
     this.uploader.onAfterAddingFile = (file) => {
       file.withCredentials = false;
+      this.cdr.markForCheck();
     };
+    this.uploader.onProgressAll = () => this.cdr.markForCheck();
+    this.uploader.onCompleteAll = () => this.cdr.markForCheck();
 
     this.uploader.onSuccessItem = (item, response, status, headers) => {
       if (response) {
@@ -60,6 +61,7 @@ export class AddPhotoToClothingItemComponent implements OnInit {
           this.selectedClothingItem.pictureUrl = photo.url;
           this.selectedClothingItem.clothingItemPhotos.push(photo);
         }
+        this.cdr.markForCheck();
       }
     };
   }
@@ -83,8 +85,9 @@ export class AddPhotoToClothingItemComponent implements OnInit {
     this.uploader.setOptions({ url: `${this.baseUrl}photos/clothing-item/${item.id}` });
   }
 
-  fileOverBase(e: any): void {
-    this.hasBaseDropZoneOver = e;
+  fileOverBase(isOver: boolean): void {
+    this.hasBaseDropZoneOver = isOver;
+    this.cdr.markForCheck();
   }
 
   setMainPhoto(photo: ClothingPhoto): void {
@@ -98,6 +101,7 @@ export class AddPhotoToClothingItemComponent implements OnInit {
             p.isMain = p.id === photo.id;
           });
         }
+        this.cdr.markForCheck();
       },
       error: (err) => console.error('Error setting main photo', err)
     });
@@ -111,6 +115,7 @@ export class AddPhotoToClothingItemComponent implements OnInit {
         if (this.selectedClothingItem) {
           this.selectedClothingItem.clothingItemPhotos = this.selectedClothingItem.clothingItemPhotos.filter(x => x.id !== photoId);
         }
+        this.cdr.markForCheck();
       },
       error: (err) => console.error('Error deleting photo', err)
     });

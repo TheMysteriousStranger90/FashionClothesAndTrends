@@ -4,7 +4,7 @@ import { ClothingItem } from '../../shared/models/clothing-item';
 import { CreateClothingItem } from '../../shared/models/create-clothing-item';
 import { Brand } from '../../shared/models/brand';
 import { ShopService } from '../../shop/shop.service';
-import { MatCard, MatCardContent } from '@angular/material/card';
+import { CurrencyPipe } from '@angular/common';
 import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
@@ -16,7 +16,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-create-clothing-item',
     templateUrl: './create-clothing-item.component.html',
     styleUrls: ['./create-clothing-item.component.sass'],
-    imports: [MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatSelect, MatOption, MatButton]
+    imports: [CurrencyPipe, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatSelect, MatOption, MatButton]
 })
 export class CreateClothingItemComponent implements OnInit {
   private fb = inject(FormBuilder);

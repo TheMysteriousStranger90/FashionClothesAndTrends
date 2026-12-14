@@ -5,7 +5,6 @@ import { ApplyCoupon } from '../../shared/models/apply-coupon';
 import { ClothingItem } from '../../shared/models/clothing-item';
 import { Coupon } from '../../shared/models/coupon';
 import { ShopService } from '../../shop/shop.service';
-import { MatCard, MatCardContent } from '@angular/material/card';
 
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatSelect, MatOption } from '@angular/material/select';
@@ -16,7 +15,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-apply-coupon',
     templateUrl: './apply-coupon.component.html',
     styleUrls: ['./apply-coupon.component.sass'],
-    imports: [MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatButton]
+    imports: [MatFormField, MatLabel, MatSelect, MatOption, MatButton]
 })
 export class ApplyCouponComponent implements OnInit {
   private couponService = inject(CouponService);

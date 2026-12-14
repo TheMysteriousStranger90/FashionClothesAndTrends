@@ -3,7 +3,6 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CouponService } from '../../core/services/coupon.service';
 import { Coupon } from '../../shared/models/coupon';
 import { CreateCoupon } from '../../shared/models/create-coupon';
-import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { DatePipe } from '@angular/common';
@@ -14,7 +13,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-create-coupon',
     templateUrl: './create-coupon.component.html',
     styleUrls: ['./create-coupon.component.sass'],
-    imports: [MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton, DatePipe]
+    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton, DatePipe]
 })
 export class CreateCouponComponent implements OnInit {
   private fb = inject(FormBuilder);

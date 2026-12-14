@@ -5,20 +5,19 @@ import {CheckoutService} from '../../checkout/checkout.service';
 import {OrdersService} from '../../orders/orders.service';
 import {DeliveryMethod} from '../../shared/models/delivery-method';
 import {Order, OrderItem, OrderUpdate} from '../../shared/models/order';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { OrderStatusComponent } from '../../orders/order-status.component';
 import { MatButton } from '@angular/material/button';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-edit-order',
     templateUrl: './edit-order.component.html',
     styleUrls: ['./edit-order.component.sass'],
-    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatRadioGroup, MatRadioButton, CurrencyPipe, DatePipe]
+    imports: [ReactiveFormsModule, MatButton, MatFormField, MatLabel, MatError, MatInput, MatSelect, MatOption, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
 })
 export class EditOrderComponent implements OnInit {
   private ordersService = inject(OrdersService);
@@ -31,7 +30,20 @@ export class EditOrderComponent implements OnInit {
   orders: Order[] = [];
   selectedOrder: Order | null = null;
   editOrderForm: FormGroup;
-  displayedColumns: string[] = ['order', 'email', 'date', 'total', 'status', 'actions'];
+  protected readonly statuses = [
+    {value: 'Pending', label: 'Awaiting payment'},
+    {value: 'PaymentReceived', label: 'Paid'},
+    {value: 'PaymentFailed', label: 'Payment failed'}
+  ];
+  protected readonly addressFields = [
+    {name: 'firstName', label: 'First name', wide: false},
+    {name: 'lastName', label: 'Last name', wide: false},
+    {name: 'addressLine', label: 'Street address', wide: true},
+    {name: 'city', label: 'City', wide: false},
+    {name: 'state', label: 'State or region', wide: false},
+    {name: 'postalCode', label: 'Postal code', wide: false},
+    {name: 'country', label: 'Country', wide: false}
+  ];
   deliveryMethods: DeliveryMethod[] = [];
   initialSubtotal: number = 0
 

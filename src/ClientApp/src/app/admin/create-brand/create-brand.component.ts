@@ -3,7 +3,6 @@ import { FormBuilder, FormGroup, Validators, FormGroupDirective, ReactiveFormsMo
 import { Brand } from '../../shared/models/brand';
 import { CreateBrand } from '../../shared/models/create-brand';
 import { ShopService } from '../../shop/shop.service';
-import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
@@ -14,7 +13,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-create-brand',
     templateUrl: './create-brand.component.html',
     styleUrls: ['./create-brand.component.sass'],
-    imports: [MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton]
+    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton]
 })
 export class CreateBrandComponent implements OnInit {
   private fb = inject(FormBuilder);

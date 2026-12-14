@@ -1,49 +1,31 @@
-<div class="vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <mat-card>
-          <mat-card-content>
-            @if (clothingItems && clothingItems.length > 0) {
-              <div>
-                <mat-form-field>
-                  <mat-label>Select Clothing Item</mat-label>
-                  <mat-select (selectionChange)="onClothingItemSelect($event.value)">
-                    @for (item of clothingItems; track item) {
-                      <mat-option [value]="item">
-                        {{ item.name }}
-                      </mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-                @if (selectedClothingItem && coupons && coupons.length > 0) {
-                  <div>
-                    <mat-form-field>
-                      <mat-label>Select Coupon</mat-label>
-                      <mat-select (selectionChange)="onCouponSelect($event.value)">
-                        @for (coupon of coupons; track coupon) {
-                          <mat-option [value]="coupon">
-                            {{ coupon.code }} - {{ coupon.discountPercentage }}%
-                          </mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                    <button mat-raised-button color="primary" (click)="applyCoupon()"
-                      [disabled]="!selectedCoupon">
-                      Apply Coupon
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-            @if (!clothingItems || clothingItems.length === 0) {
-              <div>
-                <p>No clothing items available.</p>
-              </div>
-            }
-          </mat-card-content>
-        </mat-card>
+<h1 class="admin-title">Apply a discount</h1>
+<p class="admin-lede">Choose a product and a coupon. The new price shows in the shop at once, and people with the product on a wishlist get a notification.</p>
+
+@if (clothingItems.length > 0) {
+  <div class="admin-form">
+    <mat-form-field appearance="outline" class="admin-form__wide">
+      <mat-label>Product</mat-label>
+      <mat-select (selectionChange)="onClothingItemSelect($event.value)">
+        @for (item of clothingItems; track item.id) {
+          <mat-option [value]="item">{{ item.brand }}, {{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (selectedClothingItem) {
+      <mat-form-field appearance="outline" class="admin-form__wide">
+        <mat-label>Coupon</mat-label>
+        <mat-select (selectionChange)="onCouponSelect($event.value)">
+          @for (coupon of coupons; track coupon.id) {
+            <mat-option [value]="coupon">{{ coupon.code }}, {{ coupon.discountPercentage }}% off</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <div class="admin-form__actions">
+        <button mat-flat-button type="button" (click)="applyCoupon()" [disabled]="!selectedCoupon">Apply discount</button>
       </div>
-    </div>
+    }
   </div>
-</div>
+} @else {
+  <p class="empty-note">There are no products yet. Add one on the Products page first.</p>
+}

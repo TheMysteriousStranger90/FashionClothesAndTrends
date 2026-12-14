@@ -1,170 +1,89 @@
-<mat-card class="orders-card">
-  <mat-card-header class="orders-header">
-    <mat-card-title>Edit Orders</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="orders-content">
-    <div class="container mt-5">
-      <div class="row">
-        <div class="col-12">
-          <table mat-table [dataSource]="orders" class="mat-elevation-z8" style="cursor: pointer; color: whitesmoke;">
-            <ng-container matColumnDef="order">
-              <th mat-header-cell *matHeaderCellDef>Order</th>
-              <td mat-cell *matCellDef="let order"># {{ order.id }}</td>
-            </ng-container>
+<h1 class="admin-title">Orders</h1>
+<p class="admin-lede">Pick an order to change its delivery address, delivery method or status.</p>
 
-            <ng-container matColumnDef="email">
-              <th mat-header-cell *matHeaderCellDef>Buyer Email</th>
-              <td mat-cell *matCellDef="let order">{{ order.buyerEmail}}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="date">
-              <th mat-header-cell *matHeaderCellDef>Date</th>
-              <td mat-cell *matCellDef="let order">{{ order.orderDate | date: 'medium' }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="total">
-              <th mat-header-cell *matHeaderCellDef>Total</th>
-              <td mat-cell *matCellDef="let order">{{ order.total | currency }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let order">{{ order.status }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef>Actions</th>
-              <td mat-cell *matCellDef="let order">
-                <button mat-button color="primary" (click)="selectOrder(order)">Select</button>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    @if (selectedOrder) {
-      <div class="edit-order-form">
-        <h3>Edit Order #{{ selectedOrder.id }}</h3>
-        <form [formGroup]="editOrderForm" (ngSubmit)="updateOrder()">
-          <div class="row" formGroupName="shipToAddress">
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>First Name</mat-label>
-                <input matInput formControlName="firstName">
-              </mat-form-field>
-            </div>
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>Last Name</mat-label>
-                <input matInput formControlName="lastName">
-              </mat-form-field>
-            </div>
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>Country</mat-label>
-                <input matInput formControlName="country">
-              </mat-form-field>
-            </div>
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>City</mat-label>
-                <input matInput formControlName="city">
-              </mat-form-field>
-            </div>
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>State</mat-label>
-                <input matInput formControlName="state">
-              </mat-form-field>
-            </div>
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>Address Line</mat-label>
-                <input matInput formControlName="addressLine">
-              </mat-form-field>
-            </div>
-            <div class="form-group col-6">
-              <mat-form-field class="w-100">
-                <mat-label>Postal Code</mat-label>
-                <input matInput formControlName="postalCode">
-              </mat-form-field>
-            </div>
-          </div>
-          <div class="row">
-            <div class="form-group col-12">
-              <mat-radio-group formControlName="deliveryMethodId" class="w-100">
-                @for (method of deliveryMethods; track method) {
-                  <div class="form-group col-6">
-                    <mat-radio-button value="{{method.id}}" class="w-100">
-                      <label class="form-check-label ms-2 mb-3">
-                        <strong>{{method.shortName}} - {{method.price | currency}}</strong>
-                        <br>
-                          <span class="label-description">{{method.description}}</span>
-                        </label>
-                      </mat-radio-button>
-                    </div>
-                  }
-                </mat-radio-group>
-              </div>
-              <div class="form-group col-6">
-                <mat-form-field class="w-100">
-                  <mat-label>Status</mat-label>
-                  <input matInput formControlName="status">
-                </mat-form-field>
-              </div>
-              <div class="form-group col-6">
-                <mat-form-field class="w-100">
-                  <mat-label>Subtotal</mat-label>
-                  <input matInput formControlName="subtotal" type="number">
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-12">
-                <table mat-table [dataSource]="orderItems.controls" class="mat-elevation-z8">
-                  <ng-container matColumnDef="clothingItemName">
-                    <th mat-header-cell *matHeaderCellDef>Product</th>
-                    <td mat-cell *matCellDef="let item" [formGroup]="item">
-                      <div class="product-cell">
-                        <div class="product-details">
-                          <h5 class="product-name">{{item.get('clothingItemName').value}}</h5>
-                        </div>
-                      </div>
-                    </td>
-                  </ng-container>
-                  <ng-container matColumnDef="price">
-                    <th mat-header-cell *matHeaderCellDef>Price</th>
-                    <td mat-cell *matCellDef="let item" [formGroup]="item">
-                      <strong>{{ item.get('price').value | currency }}</strong>
-                    </td>
-                  </ng-container>
-                  <ng-container matColumnDef="quantity">
-                    <th mat-header-cell *matHeaderCellDef>Quantity</th>
-                    <td mat-cell *matCellDef="let item" [formGroup]="item">
-                      <strong>{{ item.get('quantity').value }}</strong>
-                    </td>
-                  </ng-container>
-                  <ng-container matColumnDef="total">
-                    <th mat-header-cell *matHeaderCellDef>Total</th>
-                    <td mat-cell *matCellDef="let item" [formGroup]="item">
-                      <strong>{{ (item.get('price').value * item.get('quantity').value) | currency }}</strong>
-                    </td>
-                  </ng-container>
-                  <tr mat-header-row *matHeaderRowDef="['clothingItemName', 'price', 'quantity', 'total']"></tr>
-                  <tr mat-row *matRowDef="let row; columns: ['clothingItemName', 'price', 'quantity', 'total'];"></tr>
-                </table>
-              </div>
-            </div>
-            <div class="d-flex justify-content-end mt-3">
-              <button mat-raised-button color="primary" type="submit" style="margin: 2px">Update Order</button>
-              <button mat-raised-button color="warn" type="button" (click)="cancelEdit()" style="margin: 2px">Cancel</button>
-            </div>
-          </form>
-        </div>
+<div class="data-table-wrap admin-section">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Order</th><th scope="col">Buyer</th><th scope="col">Placed</th>
+        <th scope="col" class="num">Total</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (order of orders; track order.id) {
+        <tr [class.is-selected]="order === selectedOrder">
+          <td><code>{{ order.id | slice: 0 : 8 }}</code></td>
+          <td>{{ order.buyerEmail }}</td>
+          <td class="nowrap">{{ order.orderDate | date: 'd MMM y, HH:mm' }}</td>
+          <td class="num">{{ order.total | currency }}</td>
+          <td><app-order-status [status]="order.status"/></td>
+          <td class="actions">
+            <button mat-button type="button" (click)="selectOrder(order)" [attr.aria-label]="'Edit order ' + (order.id | slice: 0 : 8)">Edit</button>
+          </td>
+        </tr>
       }
-    </mat-card-content>
-  </mat-card>
+    </tbody>
+  </table>
+</div>
+
+@if (selectedOrder; as order) {
+  <section class="admin-section" aria-labelledby="edit-title">
+    <h2 id="edit-title" class="admin-section__title">Order {{ order.id | slice: 0 : 8 }} for {{ order.buyerEmail }}</h2>
+
+    <form [formGroup]="editOrderForm" (ngSubmit)="updateOrder()">
+      <div class="admin-form" formGroupName="shipToAddress">
+        @for (field of addressFields; track field.name) {
+          <mat-form-field appearance="outline" [class.admin-form__wide]="field.wide">
+            <mat-label>{{ field.label }}</mat-label>
+            <input matInput [formControlName]="field.name">
+            <mat-error>{{ field.label }} is required</mat-error>
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="admin-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Delivery</mat-label>
+          <mat-select formControlName="deliveryMethodId">
+            @for (method of deliveryMethods; track method.id) {
+              <mat-option [value]="method.id">{{ method.shortName }}, {{ method.price | currency }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (status of statuses; track status.value) {
+              <mat-option [value]="status.value">{{ status.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Subtotal, $</mat-label>
+          <input matInput formControlName="subtotal" type="number" min="0" step="0.01">
+        </mat-form-field>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">Product</th><th scope="col" class="num">Price</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Total</th></tr></thead>
+          <tbody>
+            @for (item of orderItems.controls; track $index) {
+              <tr>
+                <td>{{ item.get('clothingItemName')?.value }}</td>
+                <td class="num">{{ item.get('price')?.value | currency }}</td>
+                <td class="num">{{ item.get('quantity')?.value }}</td>
+                <td class="num">{{ item.get('price')?.value * item.get('quantity')?.value | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="edit__actions">
+        <button mat-flat-button type="submit" [disabled]="editOrderForm.invalid">Save changes</button>
+        <button mat-button type="button" (click)="cancelEdit()">Cancel</button>
+      </div>
+    </form>
+  </section>
+}

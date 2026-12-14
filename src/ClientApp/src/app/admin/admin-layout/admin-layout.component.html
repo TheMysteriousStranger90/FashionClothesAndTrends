@@ -1,0 +1,15 @@
+<div class="admin">
+  <nav class="admin__nav" aria-label="Admin">
+    <a class="admin__home" routerLink="/admin/admin-panel" routerLinkActive="is-active" ariaCurrentWhenActive="page">Admin</a>
+    <ul>
+      @for (section of sections; track section.path) {
+        <li>
+          <a [routerLink]="['/admin', section.path]" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ section.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <div class="admin__content">
+    <router-outlet/>
+  </div>
+</div>

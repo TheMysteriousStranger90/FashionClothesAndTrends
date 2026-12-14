@@ -1,98 +1,70 @@
-<div class="vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <mat-card>
-          <mat-card-content>
-            <h2>Select Clothing Item</h2>
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Brand</th>
-                  <th>Picture</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of clothingItems; track item) {
-                  <tr (click)="selectClothingItem(item)" [class.selected]="item === selectedClothingItem">
-                    <td>{{item.name}}</td>
-                    <td>{{item.brand}}</td>
-                    <td>
-                      @if (item.pictureUrl) {
-                        <mat-icon>check_circle</mat-icon>
-                      }
-                    </td>
-                    <td>
-                      <button mat-button color="primary" (click)="selectClothingItem(item)">Select</button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+<h1 class="admin-title">Product photos</h1>
+<p class="admin-lede">Pick a product, upload photos, and choose the main one. The main photo is what the shop shows on the product card.</p>
 
-            @if (selectedClothingItem) {
-              <div class="row">
-                @for (photo of selectedClothingItem.clothingItemPhotos; track photo) {
-                  <div class="col-12 col-md-4">
-                    <mat-card>
-                      <img mat-card-image [src]="photo.url" alt="photo of item">
-                      <mat-card-actions>
-                        <button mat-button color="primary" [disabled]="photo.isMain" (click)="setMainPhoto(photo)">Main</button>
-                        <button mat-button color="warn" (click)="deletePhoto(photo.id)">Remove</button>
-                      </mat-card-actions>
-                    </mat-card>
-                  </div>
-                }
-              </div>
-            }
-
-            @if (selectedClothingItem) {
-              <div>
-                <h2>Add Photo to {{selectedClothingItem.name}}</h2>
-                <div class="row">
-                  <div class="col-12 col-md-4">
-                    <h3>Add Photos</h3>
-                    <div ng2FileDrop (fileOver)="fileOverBase($event)" [uploader]="uploader" class="my-drop-zone">
-                      <mat-icon>cloud_upload</mat-icon>
-                      Drop photos here
-                    </div>
-                    Multiple
-                    <input type="file" ng2FileSelect [uploader]="uploader" multiple /><br />
-                    Single
-                    <input type="file" ng2FileSelect [uploader]="uploader" />
-                  </div>
-                  @if (uploader.queue.length) {
-                    <div class="col-12 col-md-8">
-                      <h3>Upload queue</h3>
-                      <p>Queue length: {{ uploader.queue.length }}</p>
-                      <mat-table #table [dataSource]="uploader.queue || []">
-                        <ng-container matColumnDef="name">
-                          <mat-header-cell *matHeaderCellDef> Name </mat-header-cell>
-                          <mat-cell *matCellDef="let item"> {{item.file.name}} </mat-cell>
-                        </ng-container>
-                        <ng-container matColumnDef="size">
-                          <mat-header-cell *matHeaderCellDef> Size </mat-header-cell>
-                          <mat-cell *matCellDef="let item"> {{item.file.size/1024/1024 | number:'.2'}} MB </mat-cell>
-                        </ng-container>
-                        <mat-header-row *matHeaderRowDef="['name', 'size']" />
-                        <mat-row *matRowDef="let row; columns: ['name', 'size'];" />
-                      </mat-table>
-                      <div>
-                        <mat-progress-bar mode="determinate" [value]="uploader.progress" />
-                        <button mat-raised-button color="primary" (click)="uploader.uploadAll()" [disabled]="!uploader.getNotUploadedItems().length">Upload all</button>
-                        <button mat-raised-button color="accent" (click)="uploader.cancelAll()" [disabled]="!uploader.isUploading">Cancel all</button>
-                        <button mat-raised-button color="warn" (click)="uploader.clearQueue()" [disabled]="!uploader.queue.length">Remove all</button>
-                      </div>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-  </div>
+<div class="data-table-wrap admin-section">
+  <table class="data-table">
+    <thead>
+      <tr><th scope="col">Product</th><th scope="col">Brand</th><th scope="col">Photos</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      @for (item of clothingItems; track item.id) {
+        <tr [class.is-selected]="item === selectedClothingItem">
+          <td>{{ item.name }}</td>
+          <td>{{ item.brand }}</td>
+          <td>{{ item.clothingItemPhotos.length || (item.pictureUrl ? 'Main photo only' : 'None') }}</td>
+          <td class="actions">
+            <button mat-button type="button" (click)="selectClothingItem(item)" [attr.aria-pressed]="item === selectedClothingItem">
+              {{ item === selectedClothingItem ? 'Selected' : 'Select' }}
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
 </div>
+
+@if (selectedClothingItem; as item) {
+  <section class="admin-section" aria-labelledby="photos-title">
+    <h2 id="photos-title" class="admin-section__title">Photos of {{ item.name }}</h2>
+
+    @if (item.clothingItemPhotos.length) {
+      <ul class="photos">
+        @for (photo of item.clothingItemPhotos; track photo.id) {
+          <li class="photo" [class.is-main]="photo.isMain">
+            <img [src]="photo.url" [alt]="item.name">
+            @if (photo.isMain) {
+              <span class="photo__badge">Main photo</span>
+            }
+            <div class="photo__actions">
+              <button mat-button type="button" [disabled]="photo.isMain" (click)="setMainPhoto(photo)">Make main</button>
+              <button mat-button type="button" class="danger" (click)="deletePhoto(photo.id)">Delete</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    <label class="drop" ng2FileDrop [class.is-over]="hasBaseDropZoneOver" (fileOver)="fileOverBase($event)" [uploader]="uploader">
+      <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+      <span>Drop images here or <span class="drop__browse">choose files</span></span>
+      <span class="drop__hint">JPEG or PNG, up to 10 MB each</span>
+      <input class="visually-hidden" type="file" accept="image/*" ng2FileSelect [uploader]="uploader" multiple>
+    </label>
+
+    @if (uploader.queue.length) {
+      <div class="queue">
+        <ul class="queue__list">
+          @for (file of uploader.queue; track file) {
+            <li><span>{{ file.file.name }}</span><span class="queue__size">{{ (file.file.size ?? 0) / 1024 / 1024 | number: '1.1-2' }} MB</span></li>
+          }
+        </ul>
+        <mat-progress-bar mode="determinate" [value]="uploader.progress"/>
+        <div class="queue__actions">
+          <button mat-flat-button type="button" (click)="uploader.uploadAll()" [disabled]="!uploader.getNotUploadedItems().length">Upload</button>
+          <button mat-button type="button" (click)="uploader.cancelAll()" [disabled]="!uploader.isUploading">Cancel</button>
+          <button mat-button type="button" (click)="uploader.clearQueue()">Clear</button>
+        </div>
+      </div>
+    }
+  </section>
+}

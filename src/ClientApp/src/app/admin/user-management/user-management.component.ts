@@ -1,9 +1,9 @@
+import {MatButton} from '@angular/material/button';
 import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {RolesModalComponent} from '../../core/modals/roles-modal/roles-modal.component';
 import {User} from '../../shared/models/user';
 import {AdminService} from '../admin.service';
-import { MatCard, MatCardContent } from '@angular/material/card';
 
 
 @Component({
@@ -11,7 +11,7 @@ import { MatCard, MatCardContent } from '@angular/material/card';
     selector: 'app-user-management',
     templateUrl: './user-management.component.html',
     styleUrls: ['./user-management.component.sass'],
-    imports: [MatCard, MatCardContent]
+    imports: [MatButton]
 })
 export class UserManagementComponent implements OnInit {
   private adminService = inject(AdminService);
