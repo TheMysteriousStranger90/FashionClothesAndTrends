@@ -36,6 +36,9 @@ services:
     build:
       context: ./src/ClientApp
       dockerfile: Dockerfile.dev
+    # Its own image name: docker-compose.prod.yml builds an nginx image for the same service,
+    # and compose would otherwise reuse whichever of the two was built last.
+    image: fashionclothesandtrends-client-dev
     restart: always
     ports:
       - "${CLIENT_PORT:-4200}:4200"

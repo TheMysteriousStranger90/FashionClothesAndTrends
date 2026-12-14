@@ -37,6 +37,7 @@ services:
     build:
       context: ./src/ClientApp
       dockerfile: Dockerfile
+    image: fashionclothesandtrends-client-prod
     restart: unless-stopped
     ports:
       - "${CLIENT_HTTP_PORT:-80}:80"

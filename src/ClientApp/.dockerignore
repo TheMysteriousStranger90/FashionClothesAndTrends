@@ -1,0 +1,6 @@
+# Dependencies are installed inside the image; never send the host's copies to the build.
+node_modules
+dist
+.angular
+coverage
+*.log
