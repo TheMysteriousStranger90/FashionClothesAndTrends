@@ -1,38 +1,28 @@
-<mat-card class="orders-card">
-  <mat-card-header class="orders-header">
-    <mat-card-title>Orders</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="orders-content">
-    <div class="container mt-5">
-      <div class="row">
-        <div class="col-12">
-          <table mat-table [dataSource]="orders" class="mat-elevation-z8" style="cursor: pointer; color: whitesmoke;">
+<section class="page">
+  <h1 class="page-title">Orders</h1>
 
-            <ng-container matColumnDef="order">
-              <th mat-header-cell *matHeaderCellDef>Order</th>
-              <td mat-cell *matCellDef="let order"># {{ order.id }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="date">
-              <th mat-header-cell *matHeaderCellDef>Date</th>
-              <td mat-cell *matCellDef="let order">{{ order.orderDate | date: 'medium' }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="total">
-              <th mat-header-cell *matHeaderCellDef>Total</th>
-              <td mat-cell *matCellDef="let order">{{ order.total | currency }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let order">{{ order.status }}</td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;" [routerLink]="['/orders', row.id]"></tr>
-          </table>
-        </div>
-      </div>
-    </div>
-  </mat-card-content>
-</mat-card>
+  @if (orders(); as list) {
+    @if (list.length > 0) {
+      <ul class="orders">
+        @for (order of list; track order.id) {
+          <li>
+            <a class="order" [routerLink]="['/orders', order.id]">
+              <span class="order__main">
+                <span class="order__date">{{ order.orderDate | date: 'd MMMM y' }}</span>
+                <span class="order__meta">
+                  Order {{ order.id | slice: 0 : 8 }}, {{ itemCount(order) }} {{ itemCount(order) === 1 ? 'item' : 'items' }}
+                </span>
+              </span>
+              <app-order-status [status]="order.status"/>
+              <span class="order__total">{{ order.total | currency }}</span>
+              <mat-icon class="order__chevron" aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="page-lede">You haven't placed an order yet. When you do, it will appear here with its status.</p>
+      <a mat-flat-button routerLink="/shop">Browse the shop</a>
+    }
+  }
+</section>

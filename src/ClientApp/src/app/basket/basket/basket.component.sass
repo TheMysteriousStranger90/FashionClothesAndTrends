@@ -1,19 +1,44 @@
-.basket-card
-  background-color: #222
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1.5rem
+.basket
+  display: grid
+  grid-template-columns: minmax(0, 1fr) 22rem
+  gap: var(--fct-space-7)
+  align-items: start
 
-.basket-content
-  padding: 1rem
+.basket__continue
+  display: inline-block
+  margin-top: var(--fct-space-4)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
 
-.basket-container
-  color: #222
+.basket__summary
+  position: sticky
+  top: calc(var(--fct-header-height) + var(--fct-space-5))
+  padding: var(--fct-space-5)
+  border: 1px solid var(--fct-seam)
+  border-radius: var(--fct-radius)
+  background: var(--fct-surface)
 
-.checkout-button
-  background-color: #FFF
-  color: #222
+.basket__summary-title
+  margin: 0 0 var(--fct-space-3)
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-lg)
+  font-weight: 600
 
-.no-items-message
-  padding-left: 15px
-  color: #FFF
+.basket__checkout
+  width: 100%
+  height: 48px
+  margin-top: var(--fct-space-5)
+
+.basket__note
+  margin: var(--fct-space-3) 0 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-xs)
+  text-align: center
+
+@media (max-width: 900px)
+  .basket
+    grid-template-columns: minmax(0, 1fr)
+    gap: var(--fct-space-6)
+
+  .basket__summary
+    position: static

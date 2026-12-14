@@ -11,19 +11,25 @@ export class FavoritesService {
   private http = inject(HttpClient);
   private readonly ids = signal<ReadonlySet<string>>(new Set());
   private loadedForUserId: string | null = null;
+  private readonly loaded = signal(false);
 
   baseUrl = environment.apiUrl;
 
   /** Ids of the signed-in user's favourite products; product cards read this instead of asking one by one. */
   readonly favoriteIds = this.ids.asReadonly();
+  readonly favoritesLoaded = this.loaded.asReadonly();
 
   /** Loads the user's favourites once per signed-in user. */
   ensureLoaded(userId: string): void {
     if (this.loadedForUserId === userId) return;
     this.loadedForUserId = userId;
     this.ids.set(new Set());
+    this.loaded.set(false);
     this.getFavoritesByUserId().subscribe({
-      next: items => this.ids.set(new Set(items.map(item => item.clothingItemDtoId))),
+      next: items => {
+        this.ids.set(new Set(items.map(item => item.clothingItemDtoId)));
+        this.loaded.set(true);
+      },
       error: () => this.loadedForUserId = null
     });
   }

@@ -1,18 +1,19 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { OrdersService } from '../orders.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
+import { OrderStatusComponent } from '../order-status.component';
+import { PRODUCT_IMAGE_FALLBACK, useFallbackImage } from '../../shop/product-image';
 import { OrderToReturn } from '../../shared/models/order-to-return';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-order-detailed',
     templateUrl: './order-detailed.component.html',
-    styleUrls: ['./order-detailed.component.sass'],
-    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatButton, CurrencyPipe, DatePipe]
+    styleUrl: './order-detailed.component.sass',
+    imports: [RouterLink, MatButton, MatIcon, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
 })
 export class OrderDetailedComponent implements OnInit {
   private ordersService = inject(OrdersService);
@@ -20,7 +21,8 @@ export class OrderDetailedComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   order?: OrderToReturn;
-  displayedColumns: string[] = ['product', 'price', 'quantity', 'total'];
+  protected readonly fallbackImage = PRODUCT_IMAGE_FALLBACK;
+  protected readonly useFallbackImage = useFallbackImage;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -55,4 +57,5 @@ export class OrderDetailedComponent implements OnInit {
       data.classList.remove('is-exporting');
       this.cdr.markForCheck();
     }
-  }}
+  }
+}

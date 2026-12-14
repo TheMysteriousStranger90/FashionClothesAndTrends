@@ -1,63 +1,41 @@
-<div class="checkout-payment" [formGroup]="checkoutForm()">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Payment Information</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="row" formGroupName="paymentForm">
-        <div class="form-group col-6">
-          <div class="card-fields">
-            <div #cardNumber></div>
-            @if (cardErrors) {
-              <mat-error>{{ cardErrors }}</mat-error>
-            }
-            <div #cardExpiry></div>
-            <div #cardCvc></div>
-          </div>
-          <div class="card-completion-status">
-            <div>
-              @if (cardNumberComplete) {
-                <mat-icon color="primary">check_circle</mat-icon>
-              }
-              @if (!cardNumberComplete) {
-                <mat-icon color="warn">warning</mat-icon>
-              }
-              <span>Card Number Complete: {{ cardNumberComplete ? 'Yes' : 'No' }}</span>
-            </div>
-            <div>
-              @if (cardExpiryComplete) {
-                <mat-icon color="primary">check_circle</mat-icon>
-              }
-              @if (!cardExpiryComplete) {
-                <mat-icon color="warn">warning</mat-icon>
-              }
-              <span>Expiry Complete: {{ cardExpiryComplete ? 'Yes' : 'No' }}</span>
-            </div>
-            <div>
-              @if (cardCvcComplete) {
-                <mat-icon color="primary">check_circle</mat-icon>
-              }
-              @if (!cardCvcComplete) {
-                <mat-icon color="warn">warning</mat-icon>
-              }
-              <span>CVC Complete: {{ cardCvcComplete ? 'Yes' : 'No' }}</span>
-            </div>
-          </div>
-          <div class="d-flex justify-content-between flex-row mb-5">
-            <button mat-raised-button color="primary" type="submit" [disabled]="loading || !paymentFormComplete"
-              style="margin: 10px" (click)="submitOrder()">
-              @if (loading) {
-                <span>Processing...</span>
-              }
-              @if (!loading) {
-                <span></span>
-              }
-              <mat-icon>safety_check</mat-icon>
-              Submit order
-            </button>
-          </div>
-        </div>
+<div class="payment" [formGroup]="checkoutForm()">
+  <h2 class="step__title">Pay by card</h2>
+
+  <div formGroupName="paymentForm">
+    <mat-form-field appearance="outline" class="payment__name">
+      <mat-label>Name on card</mat-label>
+      <input matInput formControlName="nameOnCard" autocomplete="cc-name">
+      <mat-error>Enter the name shown on the card</mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="payment__card">
+    <label class="payment__label">Card number</label>
+    <div class="payment__field" [class.is-complete]="cardNumberComplete" #cardNumber></div>
+    <div class="payment__row">
+      <div>
+        <label class="payment__label">Expiry</label>
+        <div class="payment__field" [class.is-complete]="cardExpiryComplete" #cardExpiry></div>
       </div>
-    </mat-card-content>
-  </mat-card>
+      <div>
+        <label class="payment__label">CVC</label>
+        <div class="payment__field" [class.is-complete]="cardCvcComplete" #cardCvc></div>
+      </div>
+    </div>
+    @if (cardErrors) {
+      <p class="payment__error" role="alert">{{ cardErrors }}</p>
+    }
+  </div>
+
+  <p class="payment__note">
+    <mat-icon aria-hidden="true">safety_check</mat-icon>
+    Your card details go straight to Stripe. They never reach our servers.
+  </p>
+</div>
+
+<div class="step__nav">
+  <button mat-button type="button" matStepperPrevious [disabled]="loading"><mat-icon>arrow_back</mat-icon>Review</button>
+  <button mat-flat-button type="button" class="payment__submit" [disabled]="loading || !paymentFormComplete" (click)="submitOrder()">
+    {{ loading ? 'Placing your order…' : 'Pay and place order' }}
+  </button>
 </div>

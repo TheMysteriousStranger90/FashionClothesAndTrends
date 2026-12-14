@@ -1,36 +1,27 @@
-.orders-history-card
-  background-color: #222
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1.5rem
+.timeline
+  margin: 0
+  padding: 0
+  list-style: none
+  border-top: 1px solid var(--fct-seam)
 
+.entry
+  padding: var(--fct-space-4) var(--fct-space-2)
+  border-bottom: 1px solid var(--fct-seam)
 
-.orders-history-content
-  padding: 1rem
+.entry__head
+  display: grid
+  grid-template-columns: minmax(0, 1fr) auto 7rem
+  gap: var(--fct-space-5)
+  align-items: center
 
+.entry__date
+  font-weight: 600
 
-.row
-  display: flex
-  flex-wrap: wrap
-  margin: 20px
+.entry__total
+  text-align: right
+  font-variant-numeric: tabular-nums
 
-
-.col-2
-  flex: 0 0 auto
-  width: 30%
-  margin: 10px
-
-
-.order-history-item
-  background-color: #333
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1rem
-  width: 300px
-  height: 300px
-  cursor: default
-  transition: transform 0.2s
-
-
-.order-history-item:hover
-  transform: scale(1.05)
+.entry__address
+  margin: var(--fct-space-1) 0 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)

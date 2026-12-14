@@ -1,43 +1,96 @@
-.basket-summary
-  background-color: #3a3a3a
-  padding: 1.5rem
-  border-radius: 3rem
+.lines
+  margin: 0
+  padding: 0
+  list-style: none
+  border-top: 1px solid var(--fct-seam)
 
-.header-cell
-  background-color: #222
-  color: #ffffff
-
-.cell
-  color: #ffffff
-
-.product-cell
-  padding: 0.5rem
-  display: inline-block
-
-.product-image
-  max-height: 50px
-
-.product-details
-  margin-left: 1rem
-  display: inline-block
-  vertical-align: middle
-
-.product-name
-  margin-bottom: 0
-
-.product-link
-  color: #ffffff
-
-.product-type
-  color: #222
-  font-style: italic
-
-.quantity-cell
-  display: flex
+.line
+  display: grid
+  grid-template-columns: 5rem minmax(0, 1fr) auto 6rem auto
+  gap: var(--fct-space-4)
   align-items: center
+  padding-block: var(--fct-space-4)
+  border-bottom: 1px solid var(--fct-seam)
 
-.quantity
-  font-size: 1.5em
-  color: #ffffff
-  margin: 0 0.5rem
+.line__image
+  display: block
+  background: var(--fct-surface-sunken)
 
+  img
+    display: block
+    width: 100%
+    aspect-ratio: 3 / 4
+    object-fit: cover
+
+.line__brand
+  margin: 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-xs)
+
+.line__name
+  color: var(--fct-ink)
+  font-weight: 500
+  text-decoration: none
+
+  &:hover
+    text-decoration: underline
+
+.line__unit
+  margin: var(--fct-space-1) 0 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+  font-variant-numeric: tabular-nums
+
+  s
+    margin-left: var(--fct-space-2)
+
+.line__qty
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+
+.line__total
+  margin: 0
+  font-weight: 600
+  text-align: right
+  font-variant-numeric: tabular-nums
+
+.line__remove
+  color: var(--fct-graphite)
+
+.stepper
+  display: inline-flex
+  align-items: center
+  border: 1px solid var(--fct-seam-strong)
+  border-radius: var(--fct-radius)
+
+.stepper__value
+  min-width: 2ch
+  text-align: center
+  font-variant-numeric: tabular-nums
+
+@media (max-width: 640px)
+  .line
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto
+    grid-template-areas: "image info remove" "image quantity total"
+    row-gap: var(--fct-space-2)
+
+  .line__image
+    grid-area: image
+    align-self: start
+
+  .line__info
+    grid-area: info
+
+  .line__quantity
+    grid-area: quantity
+
+  .line__total
+    grid-area: total
+
+  .line__remove
+    grid-area: remove
+    align-self: start
+
+  // Without a remove button the first row has nothing on the right.
+  .lines.is-readonly .line
+    grid-template-areas: "image info info" "image quantity total"

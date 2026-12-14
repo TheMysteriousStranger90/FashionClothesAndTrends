@@ -1,47 +1,37 @@
-@use 'sass:color'
+.checkout
+  display: grid
+  grid-template-columns: minmax(0, 1fr) 20rem
+  gap: var(--fct-space-7)
+  align-items: start
 
-.row
-  display: flex
-  justify-content: space-between
+.checkout__stepper
+  background: transparent
 
-.col-8
-  flex: 0 0 50%
-  max-width: 50%
-  padding: 1.5rem
+  ::ng-deep .mat-horizontal-content-container
+    padding: var(--fct-space-5) 0 0
 
-mat-horizontal-stepper
-  background-color: #222
-  padding: 1.5rem
-  border-radius: 5rem
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2)
-  color: #ffffff
+  ::ng-deep .mat-horizontal-stepper-header-container
+    border-bottom: 1px solid var(--fct-seam)
 
-mat-step
-  padding: 1.5rem 0
+.checkout__summary
+  position: sticky
+  top: calc(var(--fct-header-height) + var(--fct-space-5))
+  padding: var(--fct-space-5)
+  border: 1px solid var(--fct-seam)
+  border-radius: var(--fct-radius)
+  background: var(--fct-surface)
 
-form
-  display: flex
-  flex-direction: column
+.checkout__summary-title
+  margin: 0 0 var(--fct-space-3)
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-lg)
+  font-weight: 600
 
-button
-  margin-top: 1rem
-  color: #ffffff
+@media (max-width: 900px)
+  .checkout
+    grid-template-columns: minmax(0, 1fr)
+    gap: var(--fct-space-5)
 
-button[matStepperNext], button[matStepperPrevious]
-  margin-right: 1rem
-  background-color: #ffffff
-  color: #000000
-
-  &:hover
-    background-color: color.adjust(#000000, $lightness: 10%)
-
-button[type="submit"]
-  background-color: #ffffff
-  color: #000000
-
-  &:hover
-    background-color: color.adjust(#000000, $lightness: 10%)
-
-  &:disabled
-    background-color: #6c757d
-    cursor: not-allowed
+  .checkout__summary
+    position: static
+    order: -1

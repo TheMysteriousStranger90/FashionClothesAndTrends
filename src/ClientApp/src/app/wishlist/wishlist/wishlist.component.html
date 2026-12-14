@@ -1,45 +1,45 @@
-<div class="container vh-100">
-  <h2>Wishlists</h2>
+<section class="page">
+  <h1 class="page-title">Wishlists</h1>
+  <p class="page-lede">Group pieces you are thinking about. The default list is the one “Add to wishlist” uses in the shop.</p>
 
-  <form [formGroup]="addWishlistForm" (ngSubmit)="addWishlist()" class="form-margin-bottom">
-    <div style="display: flex; flex-direction: column; gap: 20px;">
-      <mat-form-field appearance="fill" class="bg-primary text-white">
-        <mat-label class="text-white">Wishlist Name</mat-label>
-        <input matInput id="wishlistName" formControlName="name" placeholder="Enter wishlist name" class="text-white">
-      </mat-form-field>
-      <div style="display: flex; justify-content: flex-start;">
-        <button mat-raised-button color="primary" type="submit" [disabled]="addWishlistForm.invalid">Add Wishlist</button>
-      </div>
-    </div>
+  <form class="create" [formGroup]="addWishlistForm" (ngSubmit)="addWishlist()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>New wishlist name</mat-label>
+      <input matInput formControlName="name" maxlength="60">
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="addWishlistForm.invalid">Create wishlist</button>
   </form>
 
-  <mat-accordion>
-    @for (wishlist of wishlists; track wishlist) {
-      <mat-expansion-panel>
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            {{wishlist.name}}
-          </mat-panel-title>
-          <mat-panel-description>
-            <button mat-icon-button color="warn" (click)="deleteWishlist(wishlist.id)">
-              <mat-icon>delete</mat-icon>
-            </button>
-            <mat-checkbox [checked]="wishlist.id === defaultWishlistId" (change)="setDefaultWishlist(wishlist.id)" />
-          </mat-panel-description>
-        </mat-expansion-panel-header>
-        <mat-card>
-          <mat-list>
-            @for (item of wishlist.items; track item) {
-              <mat-list-item>
-                {{item.clothingItemName}}
-                <button mat-raised-button color="primary"  (click)="removeItemFromWishlist(wishlist.id, item.id)">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </mat-list-item>
-            }
-          </mat-list>
-        </mat-card>
-      </mat-expansion-panel>
-    }
-  </mat-accordion>
-</div>
+  @for (wishlist of wishlists; track wishlist.id) {
+    <section class="list" [attr.aria-labelledby]="'wishlist-' + wishlist.id">
+      <header class="list__head">
+        <h2 class="list__name" [id]="'wishlist-' + wishlist.id">{{ wishlist.name }}</h2>
+        <span class="list__count">{{ wishlist.items.length }} {{ wishlist.items.length === 1 ? 'piece' : 'pieces' }}</span>
+        @if (wishlist.id === defaultWishlistId) {
+          <span class="list__default">Default</span>
+        } @else {
+          <button mat-button type="button" (click)="setDefaultWishlist(wishlist.id)">Make default</button>
+        }
+        <button mat-icon-button type="button" class="list__delete" (click)="deleteWishlist(wishlist.id)"
+                [attr.aria-label]="'Delete wishlist ' + wishlist.name">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </header>
+
+      @if (wishlist.items.length > 0) {
+        <ul class="list__items">
+          @for (item of wishlist.items; track item.id) {
+            <li class="list__item">
+              <img [src]="item.pictureUrl || fallbackImage" (error)="useFallbackImage($event)" alt="">
+              <a [routerLink]="['/shop', item.clothingItemId]">{{ item.clothingItemName }}</a>
+              <button mat-button type="button" (click)="removeItemFromWishlist(wishlist.id, item.id)"
+                      [attr.aria-label]="'Remove ' + item.clothingItemName + ' from ' + wishlist.name">Remove</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="list__empty">Empty. Use “Add to wishlist” on a product card to add pieces here.</p>
+      }
+    </section>
+  }
+</section>

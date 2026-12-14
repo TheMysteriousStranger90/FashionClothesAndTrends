@@ -51,3 +51,94 @@
     opacity: 1;
   }
 }
+
+// Checkout steps share a heading and a footer with Back / Continue.
+.step__title {
+  margin: 0 0 var(--fct-space-4);
+  font-family: var(--fct-font-body);
+  font-size: var(--fct-text-lg);
+  font-weight: 600;
+}
+
+.step__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fct-space-3);
+  justify-content: space-between;
+  margin-top: var(--fct-space-6);
+  padding-top: var(--fct-space-4);
+  border-top: 1px solid var(--fct-seam);
+}
+
+// Sign-in and registration: one narrow column, no card.
+.auth {
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  padding: var(--fct-space-8) var(--fct-gutter);
+}
+
+.auth__title {
+  margin: 0 0 var(--fct-space-3);
+  font-family: var(--fct-font-display);
+  font-size: var(--fct-text-4xl);
+  font-variation-settings: 'opsz' 72;
+  font-weight: 400;
+}
+
+.auth__lede {
+  margin: 0 0 var(--fct-space-6);
+  color: var(--fct-graphite);
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fct-space-1);
+}
+
+.auth__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fct-space-3);
+
+  @media (max-width: 420px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--fct-space-1);
+  }
+}
+
+.auth__error {
+  margin: 0 0 var(--fct-space-3);
+  padding: var(--fct-space-3) var(--fct-space-4);
+  border-left: 3px solid var(--fct-danger);
+  background: color-mix(in srgb, var(--fct-danger) 8%, transparent);
+  color: var(--fct-ink);
+  font-size: var(--fct-text-sm);
+  list-style-position: inside;
+}
+
+.auth__submit {
+  height: 48px;
+  margin-top: var(--fct-space-2);
+}
+
+.auth__switch {
+  margin-top: var(--fct-space-5);
+  color: var(--fct-graphite);
+  font-size: var(--fct-text-sm);
+}
+
+// Product cards outside the shop (favorites) use the same grid.
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--fct-space-6) var(--fct-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fct-space-5) var(--fct-space-3);
+  }
+}

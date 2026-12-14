@@ -1,16 +1,16 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
+import {CurrencyPipe} from '@angular/common';
 import {BasketService} from '../../basket/basket.service';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
-import { AsyncPipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    selector: 'app-order-totals',
-    templateUrl: './order-totals.component.html',
-    styleUrls: ['./order-totals.component.sass'],
-    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, AsyncPipe, CurrencyPipe]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-order-totals',
+  templateUrl: './order-totals.component.html',
+  styleUrl: './order-totals.component.sass',
+  imports: [CurrencyPipe]
 })
 export class OrderTotalsComponent {
-  basketService = inject(BasketService);
-
+  protected readonly basketService = inject(BasketService);
+  /** Before a delivery method is chosen, shipping shows as "calculated at checkout" rather than $0. */
+  readonly shippingChosen = input(false);
 }

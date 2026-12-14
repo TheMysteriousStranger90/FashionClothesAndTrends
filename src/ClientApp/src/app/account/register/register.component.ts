@@ -1,12 +1,11 @@
 import { ApiError } from '../../shared/models/problem-details';
 import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl, ValidatorFn, AsyncValidatorFn, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router , RouterLink} from '@angular/router';
 import {ToastService} from '../../core/services/toast.service';
 import { AccountService, RegisterRequest } from '../account.service';
 import { debounceTime, finalize, map, switchMap, take } from 'rxjs/operators';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatFormField, MatLabel, MatError, MatSuffix } from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatError, MatSuffix , MatHint} from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
@@ -18,7 +17,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-register',
     templateUrl: './register.component.html',
     styleUrls: ['./register.component.sass'],
-    imports: [MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatSelect, MatOption, MatButton]
+    imports: [RouterLink, MatHint, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatSelect, MatOption, MatButton]
 })
 export class RegisterComponent implements OnInit {
   private accountService = inject(AccountService);

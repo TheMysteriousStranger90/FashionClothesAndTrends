@@ -1,9 +1,8 @@
 import { ApiError } from '../../shared/models/problem-details';
 import {Component, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import {AccountService} from '../account.service';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
-import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
@@ -14,7 +13,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-login',
     templateUrl: './login.component.html',
     styleUrls: ['./login.component.sass'],
-    imports: [MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton]
+    imports: [RouterLink, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton]
 })
 export class LoginComponent {
 

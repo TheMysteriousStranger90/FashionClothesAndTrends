@@ -1,3 +1,5 @@
+import {MatStepperPrevious} from '@angular/material/stepper';
+import {environment} from '../../../environments/environment';
 import { Component, ElementRef, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, input, viewChild } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {NavigationExtras, Router} from '@angular/router';
@@ -15,9 +17,9 @@ import {firstValueFrom} from 'rxjs';
 import {BasketService} from '../../basket/basket.service';
 import {ToastService} from '../../core/services/toast.service';
 import {CheckoutService} from '../checkout.service';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
 
-import { MatError } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
@@ -26,7 +28,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-checkout-payment',
     templateUrl: './checkout-payment.component.html',
     styleUrls: ['./checkout-payment.component.sass'],
-    imports: [ReactiveFormsModule, MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatError, MatIcon, MatButton]
+    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatIcon, MatButton, MatStepperPrevious]
 })
 export class CheckoutPaymentComponent implements OnInit {
   private basketService = inject(BasketService);
@@ -50,11 +52,11 @@ export class CheckoutPaymentComponent implements OnInit {
   loading = false;
 
   ngOnInit(): void {
-    loadStripe('pk_test_51MTi62FcLOHghxDePnGLffsIETFm4xnE3xUi6t6HwtMKBH5zAnBVkib1nAJ4Y2ZfLo0TRIwCCtYBInc9vTO4E65w00fj0HuSwg').then(stripe => {
+    loadStripe(environment.stripePublishableKey).then(stripe => {
       this.stripe = stripe;
       const elements = stripe?.elements();
       if (elements) {
-        this.cardNumber = elements.create('cardNumber');
+        this.cardNumber = elements.create('cardNumber', {style: this.cardStyle()});
         this.cardNumber.mount(this.cardNumberElement()?.nativeElement);
         this.cardNumber.on('change', event => {
           this.cardNumberComplete = event.complete;
@@ -62,7 +64,7 @@ export class CheckoutPaymentComponent implements OnInit {
           this.cdr.markForCheck();
         });
 
-        this.cardExpiry = elements.create('cardExpiry');
+        this.cardExpiry = elements.create('cardExpiry', {style: this.cardStyle()});
         this.cardExpiry.mount(this.cardExpiryElement()?.nativeElement);
         this.cardExpiry.on('change', event => {
           this.cardExpiryComplete = event.complete;
@@ -70,7 +72,7 @@ export class CheckoutPaymentComponent implements OnInit {
           this.cdr.markForCheck();
         });
 
-        this.cardCvc = elements.create('cardCvc');
+        this.cardCvc = elements.create('cardCvc', {style: this.cardStyle()});
         this.cardCvc.mount(this.cardCvcElement()?.nativeElement);
         this.cardCvc.on('change', event => {
           this.cardCvcComplete = event.complete;
@@ -81,10 +83,34 @@ export class CheckoutPaymentComponent implements OnInit {
     });
   }
 
+  /** Stripe renders the card fields in its own iframes, so they get the theme's colours and font explicitly. */
+  private cardStyle() {
+    return {
+      base: {
+        color: this.resolveColor('--fct-ink'),
+        fontFamily: '"Hanken Grotesk Variable", system-ui, sans-serif',
+        fontSize: '16px',
+        '::placeholder': {color: this.resolveColor('--fct-graphite')}
+      },
+      invalid: {color: this.resolveColor('--fct-danger')}
+    };
+  }
+
+  // Theme tokens are light-dark() expressions; only a computed `color` turns them into a value Stripe understands.
+  private resolveColor(token: string): string {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${token})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }
+
   get paymentFormComplete() {
     return  this.cardNumberComplete
       && this.cardExpiryComplete
-      && this.cardCvcComplete;
+      && this.cardCvcComplete
+      && !!this.checkoutForm().get('paymentForm')?.valid;
   }
 
   async submitOrder() {

@@ -15,6 +15,8 @@ export function createCheckoutForm(fb: FormBuilder): FormGroup {
     deliveryForm: fb.group({
       deliveryMethod: ['', Validators.required]
     }),
-    paymentForm: fb.group({})
+    paymentForm: fb.group({
+      nameOnCard: ['', Validators.required]
+    })
   });
 }

@@ -1,33 +1,18 @@
-<mat-card class="notification-card">
-  <mat-card-header class="notification-header">
-    <mat-card-title>Notifications</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="notification-content">
-    <div class="row">
-      <div class="col-12">
-        <mat-card>
-          <mat-card-content>
-            <h2>Unread Notifications</h2>
-            @if (unreadNotifications().length === 0) {
-              <div>
-                <p>You have no unread notifications.</p>
-              </div>
-            }
-            @if (unreadNotifications().length > 0) {
-              <div>
-                <ul>
-                  @for (notification of unreadNotifications(); track notification.id) {
-                    <li>
-                      {{ notification.text }}
-                      <button mat-button color="primary" (click)="markAsRead(notification.id)">Mark as Read</button>
-                    </li>
-                  }
-                </ul>
-              </div>
-            }
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-  </mat-card-content>
-</mat-card>
+<section class="page">
+  <h1 class="page-title">Notifications</h1>
+  <p class="page-lede">We let you know here when something on one of your wishlists gets a discount.</p>
+
+  @if (unreadNotifications().length > 0) {
+    <ul class="notes">
+      @for (notification of unreadNotifications(); track notification.id) {
+        <li class="note">
+          <span class="note__dot" aria-hidden="true"></span>
+          <p class="note__text">{{ notification.text }}</p>
+          <button mat-button type="button" (click)="markAsRead(notification.id)">Mark as read</button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="notes__empty">You're all caught up.</p>
+  }
+</section>

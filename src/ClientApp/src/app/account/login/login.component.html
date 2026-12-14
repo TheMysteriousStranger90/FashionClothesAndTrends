@@ -1,43 +1,30 @@
-<div class="vh-100 gradient-custom">
-  <div class="container py-2 h-25">
-    <div class="row d-flex justify-content-center align-items-center h-100">
-      <div class="col-4 col-md-8 col-lg-6 col-xl-5">
-        <mat-card class="bg-primary mb-3" style="border-radius: 1rem;">
-          <mat-card-content class="p-3 text-center">
-            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" style="color: #FFF">
-              <div class="mb-md-5 mt-md-4 pb-5">
-                <h2 class="fw-bold mb-2 text-uppercase" style="color: #FFF">Log in</h2>
-                <p class="text-50 mb-5" style="color:#FFF">Please enter your email and password!</p>
-                <mat-form-field appearance="fill">
-                  <mat-label>Email Address</mat-label>
-                  <input matInput formControlName="email" type="email">
-                  @if (loginForm.get('email')?.hasError('required')) {
-                    <mat-error>Email is required</mat-error>
-                  }
-                  @if (loginForm.get('email')?.hasError('email')) {
-                    <mat-error>Invalid email address</mat-error>
-                  }
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Password</mat-label>
-                  <input matInput formControlName="password" type="password">
-                  @if (loginForm.get('password')?.hasError('required')) {
-                    <mat-error>Password is required</mat-error>
-                  }
-                </mat-form-field>
-                <div class="d-grid">
-                  <button mat-raised-button color="accent" [disabled]="loginForm.invalid" class="mt-3" style="margin-right: 10px" type="submit">Sign in</button>
-                </div>
-                @if (errorMessage()) {
-                  <div class="alert alert-danger mt-3" role="alert">
-                    {{ errorMessage() }}
-                  </div>
-                }
-              </div>
-            </form>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-  </div>
-</div>
+<section class="auth">
+  <h1 class="auth__title">Sign in</h1>
+  <p class="auth__lede">Welcome back. Sign in to see your orders, favorites and wishlists.</p>
+
+  <form class="auth__form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput formControlName="email" type="email" autocomplete="email">
+      @if (loginForm.controls.email.hasError('required')) {
+        <mat-error>Enter your email</mat-error>
+      } @else if (loginForm.controls.email.hasError('email')) {
+        <mat-error>Enter an email like name&#64;example.com</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input matInput formControlName="password" type="password" autocomplete="current-password">
+      <mat-error>Enter your password</mat-error>
+    </mat-form-field>
+
+    @if (errorMessage()) {
+      <p class="auth__error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button mat-flat-button class="auth__submit" type="submit" [disabled]="loginForm.invalid">Sign in</button>
+  </form>
+
+  <p class="auth__switch">New here? <a routerLink="/account/register">Create an account</a></p>
+</section>

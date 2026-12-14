@@ -1,35 +1,16 @@
-<mat-card class="favorites-card">
-  <mat-card-header class="favorites-detailed-header">
-    <mat-card-title>Favorites</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="favorites-detailed-content">
-    <div class="container mt-5">
-      @if (favoriteItems.length === 0) {
-        <div>
-          <p>You have no favorite items.</p>
-        </div>
-      }
-      @if (favoriteItems.length > 0) {
-        <div>
-          <div class="row">
-            @for (item of favoriteItems; track item) {
-              <div class="col-md-4" style="margin-top: 0.5rem; padding: 0.5rem;">
-                <mat-card class="mb-4">
-                  <mat-card-content>
-                    <h5 mat-card-title>{{ item.clothingItemDto.name }}</h5>
-                    <p mat-card-subtitle>{{ item.clothingItemDto.description }}</p>
-                    <p mat-card-subtitle>{{ item.clothingItemDto.category }}</p>
-                    <p mat-card-subtitle>{{ item.clothingItemDto.price | currency }}</p>
-                  </mat-card-content>
-                  <mat-card-actions>
-                    <button mat-raised-button color="warn" (click)="removeFavorite(item.clothingItemDtoId)">Remove</button>
-                  </mat-card-actions>
-                </mat-card>
-              </div>
-            }
-          </div>
-        </div>
-      }
-    </div>
-  </mat-card-content>
-</mat-card>
+<section class="page">
+  <h1 class="page-title">Favorites</h1>
+
+  @if (favorites(); as list) {
+    @if (list.length > 0) {
+      <ul class="product-grid">
+        @for (item of list; track item.clothingItemDtoId) {
+          <li><app-clothing-item [product]="item.clothingItemDto"/></li>
+        }
+      </ul>
+    } @else {
+      <p class="page-lede">Nothing saved yet. Tap the heart on any piece in the shop to keep it here.</p>
+      <a mat-flat-button routerLink="/shop">Browse the shop</a>
+    }
+  }
+</section>

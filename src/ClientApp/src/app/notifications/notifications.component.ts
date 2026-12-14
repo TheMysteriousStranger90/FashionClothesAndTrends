@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { NotificationsService } from './notifications.service';
 import { Notification } from '../shared/models/notification';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
 
 import { MatButton } from '@angular/material/button';
 
@@ -10,7 +9,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-notifications',
     templateUrl: './notifications.component.html',
     styleUrls: ['./notifications.component.sass'],
-    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatButton]
+    imports: [MatButton]
 })
 export class NotificationsComponent implements OnInit {
   private notificationsService = inject(NotificationsService);

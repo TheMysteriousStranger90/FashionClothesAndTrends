@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {Order} from '../../shared/models/order';
-import { MatCard, MatCardContent } from '@angular/material/card';
+import {CurrencyPipe, SlicePipe} from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 
 import { MatButton } from '@angular/material/button';
@@ -11,7 +11,7 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-checkout-success',
     templateUrl: './checkout-success.component.html',
     styleUrls: ['./checkout-success.component.sass'],
-    imports: [MatCard, MatCardContent, MatIcon, MatButton, RouterLink]
+    imports: [MatIcon, MatButton, RouterLink, CurrencyPipe, SlicePipe]
 })
 
 export class CheckoutSuccessComponent {

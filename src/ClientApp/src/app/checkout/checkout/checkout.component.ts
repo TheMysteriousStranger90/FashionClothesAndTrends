@@ -4,10 +4,9 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import {AccountService} from '../../account/account.service';
 import {BasketService} from '../../basket/basket.service';
 import {UsersService} from '../../users/users.service';
-import { MatStepper, MatStep, MatStepLabel, MatStepperPrevious } from '@angular/material/stepper';
+import { MatStepper, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { CheckoutAddressComponent } from '../checkout-address/checkout-address.component';
 import { CheckoutDeliveryComponent } from '../checkout-delivery/checkout-delivery.component';
-import { MatButton } from '@angular/material/button';
 import { CheckoutReviewComponent } from '../checkout-review/checkout-review.component';
 import { CheckoutPaymentComponent } from '../checkout-payment/checkout-payment.component';
 import { OrderTotalsComponent } from '../../shared/order-totals/order-totals.component';
@@ -16,8 +15,8 @@ import { OrderTotalsComponent } from '../../shared/order-totals/order-totals.com
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-checkout',
     templateUrl: './checkout.component.html',
-    styleUrls: ['./checkout.component.sass'],
-    imports: [MatStepper, MatStep, ReactiveFormsModule, MatStepLabel, CheckoutAddressComponent, CheckoutDeliveryComponent, MatButton, MatStepperPrevious, CheckoutReviewComponent, CheckoutPaymentComponent, OrderTotalsComponent]
+    styleUrl: './checkout.component.sass',
+    imports: [MatStepper, MatStep, ReactiveFormsModule, MatStepLabel, CheckoutAddressComponent, CheckoutDeliveryComponent, CheckoutReviewComponent, CheckoutPaymentComponent, OrderTotalsComponent]
 })
 export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);

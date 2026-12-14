@@ -1,3 +1,5 @@
+import {RouterLink} from '@angular/router';
+import {PRODUCT_IMAGE_FALLBACK, useFallbackImage} from '../../shop/product-image';
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import {Wishlist} from '../../shared/models/wishlist';
@@ -9,19 +11,15 @@ import {SharedService} from '../shared.service';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
 
 import { MatIcon } from '@angular/material/icon';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatCard } from '@angular/material/card';
-import { MatList, MatListItem } from '@angular/material/list';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-wishlist',
     templateUrl: './wishlist.component.html',
-    styleUrls: ['./wishlist.component.sass'],
-    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatButton, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatIconButton, MatIcon, MatCheckbox, MatCard, MatList, MatListItem]
+    styleUrl: './wishlist.component.sass',
+    imports: [ReactiveFormsModule, RouterLink, MatFormField, MatLabel, MatInput, MatButton, MatIconButton, MatIcon]
 })
 export class WishlistComponent implements OnInit {
   private wishlistService = inject(WishlistService);
@@ -30,6 +28,8 @@ export class WishlistComponent implements OnInit {
   private sharedService = inject(SharedService);
   private cdr = inject(ChangeDetectorRef);
 
+  protected readonly fallbackImage = PRODUCT_IMAGE_FALLBACK;
+  protected readonly useFallbackImage = useFallbackImage;
   wishlists: Wishlist[] = [];
   addWishlistForm: FormGroup;
   user: User | undefined;

@@ -7,7 +7,7 @@ import {BasketService} from '../../basket/basket.service';
 import { CurrencyPipe } from '@angular/common';
 import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
 import { MatButton } from '@angular/material/button';
-import { MatStepperNext } from '@angular/material/stepper';
+import { MatStepperNext, MatStepperPrevious } from '@angular/material/stepper';
 import { MatIcon } from '@angular/material/icon';
 
 @Component({
@@ -15,7 +15,7 @@ import { MatIcon } from '@angular/material/icon';
     selector: 'app-checkout-delivery',
     templateUrl: './checkout-delivery.component.html',
     styleUrls: ['./checkout-delivery.component.sass'],
-    imports: [ReactiveFormsModule, MatRadioGroup, MatRadioButton, MatButton, MatStepperNext, MatIcon, CurrencyPipe]
+    imports: [ReactiveFormsModule, MatRadioGroup, MatRadioButton, MatButton, MatStepperNext, MatStepperPrevious, MatIcon, CurrencyPipe]
 })
 export class CheckoutDeliveryComponent {
   private checkoutService = inject(CheckoutService);

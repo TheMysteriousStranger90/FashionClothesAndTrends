@@ -4,11 +4,9 @@ import {AccountService} from '../../account/account.service';
 import {PhotosService} from '../../core/services/photos.service';
 import {UserPhoto} from '../../shared/models/user-photo';
 import {environment} from '../../../environments/environment';
-import { MatCard, MatCardContent, MatCardImage, MatCardActions } from '@angular/material/card';
 import { DecimalPipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { MatProgressBar } from '@angular/material/progress-bar';
 
 @Component({
@@ -16,7 +14,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
     selector: 'app-user-editor',
     templateUrl: './user-editor.component.html',
     styleUrls: ['./user-editor.component.sass'],
-    imports: [MatCard, MatCardContent, MatCardImage, MatCardActions, MatButton, FileDropDirective, MatIcon, FileSelectDirective, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatProgressBar, DecimalPipe]
+    imports: [MatButton, FileDropDirective, FileSelectDirective, MatIcon, MatProgressBar, DecimalPipe]
 })
 export class UserEditorComponent {
   private readonly photosService = inject(PhotosService);

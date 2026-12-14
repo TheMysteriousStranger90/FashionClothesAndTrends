@@ -1,45 +1,38 @@
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-8">
-      <mat-horizontal-stepper [linear]="true" #appStepper>
-        <mat-step [stepControl]="addressForm" [completed]="addressForm.valid">
-          <form [formGroup]="addressForm">
-            <ng-template matStepLabel>Address</ng-template>
-            <app-checkout-address [checkoutForm]="checkoutForm" />
-          </form>
-        </mat-step>
+<section class="page">
+  <h1 class="page-title">Checkout</h1>
 
-        <mat-step [stepControl]="deliveryForm" [completed]="deliveryForm.valid">
-          <form [formGroup]="deliveryForm">
-            <ng-template matStepLabel>Delivery</ng-template>
-            <app-checkout-delivery [checkoutForm]="checkoutForm" />
-            <div class="d-flex justify-content-between mt-3">
-              <button mat-button matStepperPrevious>Back</button>
-            </div>
-          </form>
-        </mat-step>
+  <div class="checkout">
+    <mat-stepper class="checkout__stepper" [linear]="true" orientation="horizontal" #appStepper>
+      <mat-step [stepControl]="addressForm" [completed]="addressForm.valid">
+        <ng-template matStepLabel>Address</ng-template>
+        <form [formGroup]="addressForm">
+          <app-checkout-address [checkoutForm]="checkoutForm"/>
+        </form>
+      </mat-step>
 
-        <mat-step>
-          <ng-template matStepLabel>Review</ng-template>
-          <app-checkout-review [appStepper]="appStepper" />
-          <div class="d-flex justify-content-between mt-3">
-            <button mat-button matStepperPrevious>Back</button>
-          </div>
-        </mat-step>
+      <mat-step [stepControl]="deliveryForm" [completed]="deliveryForm.valid">
+        <ng-template matStepLabel>Delivery</ng-template>
+        <form [formGroup]="deliveryForm">
+          <app-checkout-delivery [checkoutForm]="checkoutForm"/>
+        </form>
+      </mat-step>
 
-        <mat-step [stepControl]="paymentForm" [completed]="paymentForm.valid">
-          <form [formGroup]="paymentForm">
-            <ng-template matStepLabel>Payment</ng-template>
-            <app-checkout-payment [checkoutForm]="checkoutForm" />
-            <div class="d-flex justify-content-between mt-3">
-              <button mat-button matStepperPrevious>Back</button>
-            </div>
-          </form>
-        </mat-step>
-      </mat-horizontal-stepper>
-    </div>
-    <div class="col-4">
-      <app-order-totals />
-    </div>
+      <mat-step>
+        <ng-template matStepLabel>Review</ng-template>
+        <app-checkout-review [appStepper]="appStepper"/>
+      </mat-step>
+
+      <mat-step [stepControl]="paymentForm" [completed]="paymentForm.valid">
+        <ng-template matStepLabel>Payment</ng-template>
+        <form [formGroup]="paymentForm">
+          <app-checkout-payment [checkoutForm]="checkoutForm"/>
+        </form>
+      </mat-step>
+    </mat-stepper>
+
+    <aside class="checkout__summary" aria-labelledby="checkout-summary-title">
+      <h2 id="checkout-summary-title" class="checkout__summary-title">Order summary</h2>
+      <app-order-totals [shippingChosen]="deliveryForm.valid"/>
+    </aside>
   </div>
-</div>
+</section>

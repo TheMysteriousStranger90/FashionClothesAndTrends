@@ -1,27 +1,26 @@
-<mat-card class="orders-history-card">
-  <mat-card-header class="orders-history-header">
-    <mat-card-title>Orders History</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="orders-history-content">
-    <div class="container mt-5">
-      @if (orderHistories.length > 0) {
-        <div class="row">
-          @for (orderHistory of orderHistories; track orderHistory) {
-            <div class="col-2">
-              <mat-card class="order-history-item">
-                <mat-card-header>
-                  <mat-card-title>Order #{{ orderHistory.id }}</mat-card-title>
-                </mat-card-header>
-                <mat-card-content>
-                  <p><strong>Date:</strong> {{ orderHistory.orderDate | date: 'medium' }}</p>
-                  <p><strong>Total:</strong> {{ orderHistory.totalAmount | currency }}</p>
-                  <p><strong>Status:</strong> {{ orderHistory.status }}</p>
-                </mat-card-content>
-              </mat-card>
+<section class="page">
+  <h1 class="page-title">Order history</h1>
+  <p class="page-lede">A record of every order you have placed, with what was in it and where it went.</p>
+
+  @if (histories(); as list) {
+    @if (list.length > 0) {
+      <ol class="timeline">
+        @for (entry of list; track entry.id) {
+          <li class="entry">
+            <div class="entry__head">
+              <time class="entry__date">{{ entry.orderDate | date: 'd MMMM y' }}</time>
+              <app-order-status [status]="entry.status"/>
+              <span class="entry__total">{{ entry.totalAmount | currency }}</span>
             </div>
-          }
-        </div>
-      }
-    </div>
-  </mat-card-content>
-</mat-card>
+            @if (entry.shippingAddress) {
+              <p class="entry__address">Delivered to {{ entry.shippingAddress }}</p>
+            }
+          </li>
+        }
+      </ol>
+    } @else {
+      <p>Nothing here yet.</p>
+      <a mat-flat-button routerLink="/shop">Browse the shop</a>
+    }
+  }
+</section>

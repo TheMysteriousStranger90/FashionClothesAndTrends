@@ -23,6 +23,16 @@ export class CheckoutAddressComponent {
 
   readonly checkoutForm = input.required<FormGroup>();
 
+  protected readonly fields = [
+    {name: 'firstName', label: 'First name', autocomplete: 'given-name', wide: false},
+    {name: 'lastName', label: 'Last name', autocomplete: 'family-name', wide: false},
+    {name: 'addressLine', label: 'Street address', autocomplete: 'street-address', wide: true},
+    {name: 'city', label: 'City', autocomplete: 'address-level2', wide: false},
+    {name: 'state', label: 'State or region', autocomplete: 'address-level1', wide: false},
+    {name: 'postalCode', label: 'Postal code', autocomplete: 'postal-code', wide: false},
+    {name: 'country', label: 'Country', autocomplete: 'country-name', wide: false}
+  ];
+
   saveUserAddress(): void {
     const addressForm = this.checkoutForm().get('addressForm');
     if (!addressForm) return;

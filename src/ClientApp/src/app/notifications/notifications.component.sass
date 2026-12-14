@@ -1,8 +1,25 @@
-.notification-card
-  background-color: #222
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1.5rem
+.notes
+  margin: 0
+  padding: 0
+  list-style: none
+  border-top: 1px solid var(--fct-seam)
 
-.notification-content
-  padding: 1rem
+.note
+  display: grid
+  grid-template-columns: auto minmax(0, 1fr) auto
+  gap: var(--fct-space-4)
+  align-items: center
+  padding-block: var(--fct-space-4)
+  border-bottom: 1px solid var(--fct-seam)
+
+.note__dot
+  width: 8px
+  height: 8px
+  border-radius: 50%
+  background: var(--fct-oxblood)
+
+.note__text
+  margin: 0
+
+.notes__empty
+  color: var(--fct-graphite)

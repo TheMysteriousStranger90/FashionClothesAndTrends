@@ -1,47 +1,40 @@
-.card-completion-status
-  display: flex
-  flex-direction: column
-  align-items: flex-start
-
-.card-completion-status mat-icon
-  margin-right: 8px
-
-.card-completion-status span
-  margin-bottom: 16px
-
-.card-fields
-  display: flex
-  gap: 10px
-
-  div
-    flex: 1
-    padding: 12px
-    border: 1px solid #ccc
-    border-radius: 4px
-    background-color: #fff
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1)
-    font-size: 16px
-    color: #333
-
-    &:focus-within
-      border-color: #3f51b5
-      box-shadow: 0 0 8px rgba(63, 81, 181, 0.5)
-
-
-    &::before
-      content: attr(placeholder)
-      color: #aaa
-      font-size: 14px
-
-#cardNumber, #cardExpiry, #cardCvc
+.payment__name
   width: 100%
-  height: 40px
-  padding: 8px
-  box-sizing: border-box
+  max-width: 28rem
 
-  &:hover
-    border-color: #3f51b5
+.payment__card
+  max-width: 28rem
 
+.payment__label
+  display: block
+  margin-bottom: var(--fct-space-1)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
 
-  &.has-error
-    border-color: #f44336
+.payment__field
+  margin-bottom: var(--fct-space-4)
+  padding: 14px var(--fct-space-4)
+  border: 1px solid var(--fct-seam-strong)
+  border-radius: var(--fct-radius)
+  background: var(--fct-surface)
+
+  &.is-complete
+    border-color: var(--fct-success)
+
+.payment__row
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: var(--fct-space-4)
+
+.payment__error
+  margin: 0 0 var(--fct-space-4)
+  color: var(--fct-danger)
+  font-size: var(--fct-text-sm)
+
+.payment__note
+  display: flex
+  gap: var(--fct-space-2)
+  align-items: center
+  margin: 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)

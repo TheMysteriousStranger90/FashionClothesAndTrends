@@ -1,37 +1,24 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { OrderToReturn } from '../../shared/models/order-to-return';
-import { OrdersService } from '../orders.service';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
-import { RouterLink } from '@angular/router';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {CurrencyPipe, DatePipe, SlicePipe} from '@angular/common';
+import {RouterLink} from '@angular/router';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {OrdersService} from '../orders.service';
+import {OrderToReturn} from '../../shared/models/order-to-return';
+import {OrderStatusComponent} from '../order-status.component';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    selector: 'app-orders',
-    templateUrl: './orders.component.html',
-    styleUrls: ['./orders.component.sass'],
-    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, RouterLink, CurrencyPipe, DatePipe]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-orders',
+  templateUrl: './orders.component.html',
+  styleUrl: './orders.component.sass',
+  imports: [RouterLink, MatButton, MatIcon, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
 })
-export class OrdersComponent implements OnInit {
-  private orderService = inject(OrdersService);
-  private cdr = inject(ChangeDetectorRef);
+export class OrdersComponent {
+  protected readonly orders = toSignal<OrderToReturn[] | undefined>(inject(OrdersService).getOrdersForUser(), {initialValue: undefined});
 
-
-  orders: OrderToReturn[] = [];
-  displayedColumns: string[] = ['order', 'date', 'total', 'status'];
-
-  ngOnInit(): void {
-    this.getOrders();
-  }
-
-  getOrders() {
-    this.orderService.getOrdersForUser().subscribe({
-      next: orders => {
-        this.orders = orders;
-        this.cdr.markForCheck();
-      },
-      error: (error) => console.error('Error loading orders:', error)
-    });
+  protected itemCount(order: OrderToReturn): number {
+    return order.orderItems.reduce((sum, item) => sum + item.quantity, 0);
   }
 }
