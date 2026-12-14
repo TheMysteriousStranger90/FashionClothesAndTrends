@@ -1,144 +1,107 @@
-import { Component, ElementRef, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, viewChild } from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
+import {MatFormField, MatLabel, MatPrefix} from '@angular/material/form-field';
+import {MatOption, MatSelect} from '@angular/material/select';
+import {MatInput} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {Category, ClothingParams, Gender, Size} from '../../shared/models/clothing-params';
-import {ShopService} from '../shop.service';
 import {Brand} from '../../shared/models/brand';
 import {ClothingItem} from '../../shared/models/clothing-item';
-import { MatSelectChange, MatSelect, MatOption } from '@angular/material/select';
-import { PageEvent, MatPaginator } from '@angular/material/paginator';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import {ShopService} from '../shop.service';
+import {ClothingItemComponent} from '../clothing-item/clothing-item.component';
 
-import { MatInput } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { MatNavList, MatListItem } from '@angular/material/list';
-import { ClothingItemComponent } from '../clothing-item/clothing-item.component';
+type Filters = Partial<Pick<ClothingParams, 'clothingBrandId' | 'gender' | 'category' | 'size' | 'sort' | 'search'>>;
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    selector: 'app-shop',
-    templateUrl: './shop.component.html',
-    styleUrls: ['./shop.component.sass'],
-    imports: [MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatButton, MatNavList, MatListItem, ClothingItemComponent, MatPaginator]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-shop',
+  templateUrl: './shop.component.html',
+  styleUrl: './shop.component.sass',
+  imports: [MatFormField, MatLabel, MatPrefix, MatSelect, MatOption, MatInput, MatButton, MatIcon, MatPaginator,
+    ClothingItemComponent]
 })
 export class ShopComponent implements OnInit {
-  private shopService = inject(ShopService);
-  private cdr = inject(ChangeDetectorRef);
+  private readonly shopService = inject(ShopService);
+  private readonly route = inject(ActivatedRoute);
 
+  protected readonly products = signal<ClothingItem[]>([]);
+  protected readonly brands = signal<Brand[]>([]);
+  protected readonly totalCount = signal(0);
+  protected readonly loading = signal(true);
+  protected readonly params = signal<ClothingParams>({...this.shopService.getShopParams()});
 
-  readonly searchTerm = viewChild<ElementRef>('search');
-  products: ClothingItem[] = [];
-  brands: Brand[] = [];
-  clothingParams = new ClothingParams();
-  sortOptions = [
-    {name: 'Alphabetical', value: 'name'},
-    {name: 'Price: Low to high', value: 'priceAsc'},
-    {name: 'Price: High to low', value: 'priceDesc'},
+  protected readonly sortOptions = [
+    {name: 'Name', value: 'name'},
+    {name: 'Price: low to high', value: 'priceAsc'},
+    {name: 'Price: high to low', value: 'priceDesc'}
   ];
-  genderOptions = [null, ...Object.values(Gender)];
-  categoryOptions = [null, ...Object.values(Category)];
-  sizeOptions = [null, ...Object.values(Size)];
-  totalCount = 0;
-
-  constructor() {
-    const shopService = this.shopService;
-
-    this.clothingParams = shopService.getShopParams();
-  }
+  protected readonly genderOptions = Object.values(Gender);
+  protected readonly categoryOptions = Object.values(Category);
+  protected readonly sizeOptions = Object.values(Size);
+  protected readonly pageSizeOptions = [6, 12, 24];
 
   ngOnInit(): void {
-    this.getProducts();
-    this.getBrands();
+    // Links such as /shop?gender=Female (from the home page) open the shop already filtered.
+    const query = this.route.snapshot.queryParamMap;
+    const fromLink: Filters = {};
+    const gender = query.get('gender');
+    const category = query.get('category');
+    if (gender && this.genderOptions.includes(gender as Gender)) fromLink.gender = gender as Gender;
+    if (category && this.categoryOptions.includes(category as Category)) fromLink.category = category as Category;
+
+    if (Object.keys(fromLink).length > 0) {
+      this.applyFilters({...new ClothingParams(), ...fromLink});
+    } else {
+      this.loadProducts();
+    }
+
+    this.shopService.getBrands().subscribe(brands =>
+      this.brands.set([{id: '', name: 'All brands', description: ''}, ...brands]));
   }
 
-  getProducts() {
+  protected filter(change: Filters): void {
+    this.applyFilters({...this.params(), ...change});
+  }
+
+  protected onSearch(term: string): void {
+    this.filter({search: term.trim()});
+  }
+
+  protected onReset(searchInput: HTMLInputElement): void {
+    searchInput.value = '';
+    this.applyFilters(new ClothingParams());
+  }
+
+  protected onPageChanged(event: PageEvent): void {
+    this.setParams({...this.params(), pageIndex: event.pageIndex + 1, pageSize: event.pageSize});
+  }
+
+  protected isBrandSelected(brand: Brand): boolean {
+    return brand.id === (this.params().clothingBrandId ?? '');
+  }
+
+  private applyFilters(params: ClothingParams): void {
+    // Any filter change starts again from the first page.
+    this.setParams({...params, pageSize: this.params().pageSize, pageIndex: 1});
+  }
+
+  private setParams(params: ClothingParams): void {
+    this.params.set(params);
+    this.shopService.setShopParams({...params});
+    this.loadProducts();
+  }
+
+  private loadProducts(): void {
+    this.loading.set(true);
     this.shopService.getClothingItems().subscribe({
       next: response => {
-        this.products = response.data;
-        this.totalCount = response.count;
-        this.cdr.markForCheck();
-      }
-    })
-  }
-
-  getBrands() {
-    this.shopService.getBrands().subscribe({
-      next: response => {
-        this.brands = [{id: '', name: 'All', description: ''}, ...response]
-        this.cdr.markForCheck();
-      }
-    })
-  }
-
-  onBrandSelected(brandId: string) {
-    const params = this.shopService.getShopParams();
-    params.clothingBrandId = brandId;
-    params.pageIndex = 1;
-    this.shopService.setShopParams(params);
-    this.clothingParams = params;
-    this.getProducts();
-  }
-
-  onSortSelected(event: MatSelectChange) {
-    const params = this.shopService.getShopParams();
-    params.sort = event.value;
-    params.pageIndex = 1;
-    this.shopService.setShopParams(params);
-    this.clothingParams = params;
-    this.getProducts();
-  }
-
-  onGenderSelected(event: MatSelectChange) {
-    const params = this.shopService.getShopParams();
-    params.gender = event.value;
-    params.pageIndex = 1;
-    this.shopService.setShopParams(params);
-    this.clothingParams = params;
-    this.getProducts();
-  }
-
-  onCategorySelected(event: MatSelectChange) {
-    const params = this.shopService.getShopParams();
-    params.category = event.value;
-    params.pageIndex = 1;
-    this.shopService.setShopParams(params);
-    this.clothingParams = params;
-    this.getProducts();
-  }
-
-  onSizeSelected(event: MatSelectChange) {
-    const params = this.shopService.getShopParams();
-    params.size = event.value;
-    params.pageIndex = 1;
-    this.shopService.setShopParams(params);
-    this.clothingParams = params;
-    this.getProducts();
-  }
-
-  onPageChanged(event: PageEvent) {
-    const params = this.shopService.getShopParams();
-    if (params.pageIndex !== event.pageIndex + 1 || params.pageSize !== event.pageSize) {
-      params.pageIndex = event.pageIndex + 1;
-      params.pageSize = event.pageSize;
-      this.shopService.setShopParams(params);
-      this.clothingParams = params;
-      this.getProducts();
-    }
-  }
-
-  onSearch() {
-    const params = this.shopService.getShopParams();
-    params.search = this.searchTerm()?.nativeElement.value;
-    params.pageIndex = 1;
-    this.shopService.setShopParams(params);
-    this.clothingParams = params;
-    this.getProducts();
-  }
-
-  onReset() {
-    const searchTerm = this.searchTerm();
-    if (searchTerm) searchTerm.nativeElement.value = '';
-    this.clothingParams = new ClothingParams();
-    this.shopService.setShopParams(this.clothingParams);
-    this.getProducts();
+        this.products.set(response.data);
+        this.totalCount.set(response.count);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false)
+    });
   }
 }

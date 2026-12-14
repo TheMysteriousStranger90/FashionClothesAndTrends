@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {BasketService} from '../../basket/basket.service';
 import {ShopService} from '../shop.service';
 import {ClothingItem} from '../../shared/models/clothing-item';
@@ -17,19 +17,21 @@ import { DecimalPipe, CurrencyPipe } from '@angular/common';
 import { RatingComponent } from '../../shared/rating/rating.component';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { MatAccordion, MatExpansionPanel, MatExpansionPanelActionRow, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription } from '@angular/material/expansion';
+import {finalPrice, hasDiscount} from '../pricing';
+import {PRODUCT_IMAGE_FALLBACK, useFallbackImage} from '../product-image';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-clothing-details',
     templateUrl: './clothing-details.component.html',
     styleUrls: ['./clothing-details.component.sass'],
-    imports: [RatingComponent, MatIconButton, MatIcon, MatButton, ReactiveFormsModule, MatCard, MatCardContent, MatFormField, MatLabel, MatInput, MatAccordion, MatExpansionPanel, MatExpansionPanelActionRow, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, DecimalPipe, CurrencyPipe]
+    imports: [RouterLink, RatingComponent, MatIconButton, MatIcon, MatButton, ReactiveFormsModule, MatFormField, MatLabel, MatInput, DecimalPipe, CurrencyPipe]
 })
 export class ClothingDetailsComponent implements OnInit {
+  protected readonly fallbackImage = PRODUCT_IMAGE_FALLBACK;
+  protected readonly useFallbackImage = useFallbackImage;
   private accountService = inject(AccountService);
   private ratingService = inject(RatingService);
   private shopService = inject(ShopService);
@@ -108,6 +110,18 @@ export class ClothingDetailsComponent implements OnInit {
         this.basketService.removeItemFromBasket(this.product.id, itemsToRemove);
       }
     }
+  }
+
+  get hasDiscount(): boolean {
+    return !!this.product && hasDiscount(this.product);
+  }
+
+  get finalPrice(): number {
+    return this.product ? finalPrice(this.product) : 0;
+  }
+
+  isOwnComment(comment: Comment): boolean {
+    return !!this.user && comment.userId === this.user.id;
   }
 
   get buttonText() {

@@ -1,91 +1,120 @@
-<div class="container">
-  @if (product) {
-    <div class="product-section">
-      <div class="product-image">
-        <img [src]="product.pictureUrl" alt="{{product.name}}">
-      </div>
-      <div class="product-details">
-        <h2>{{product.name}}</h2>
-        <span class="mb-2 product-price" [class.strikethrough]="product.discount !== null">{{ product.price | currency }}</span>
-        @if (product.discount !== null) {
-          <span class="mb-2 product-discount">
-            Discounted: {{ product.discount }}%  Price: {{ (product.price - (product.price * product.discount / 100)) | currency }}
-          </span>
+@if (product; as item) {
+  <article class="page product">
+    <a class="product__back" routerLink="/shop">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>Back to shop
+    </a>
+
+    <div class="product__layout">
+      <div class="product__media">
+        <img [src]="item.pictureUrl || fallbackImage" (error)="useFallbackImage($event)" [alt]="item.name">
+        @if (hasDiscount) {
+          <span class="product__badge">−{{ item.discount }}%</span>
         }
-        <p class="description">{{product.description}}</p>
       </div>
-      <div class="rating-section">
-        <p>Average: {{averageRating ? (averageRating | number: '1.1-1') : 'N/A'}} | Your vote:</p>
-        <app-rating [selectedRate]="userRating ? userRating : 0" (onRating)="onRating($event)" />
-      </div>
-      <div class="quantity-controls">
-        <button mat-icon-button (click)="decrementQuantity()" [disabled]="quantity <= 1">
-          <mat-icon>remove_circle</mat-icon>
-        </button>
-        <span class="quantity">{{quantity}}</span>
-        <button mat-icon-button (click)="incrementQuantity()">
-          <mat-icon>add_circle</mat-icon>
-        </button>
-        <button
-          mat-raised-button
-          color="primary"
-          class="add-to-basket"
-          (click)="updateBasket()"
-          [disabled]="quantity === quantityInBasket"
-        >{{buttonText}}</button>
-      </div>
-    </div>
-  }
 
-  <div class="comments-section">
-    <form (ngSubmit)="addComment()" [formGroup]="commentForm">
-      <mat-card class="comment-card">
-        <mat-card-content>
-          <mat-form-field appearance="fill" class="full-width">
-            <mat-label>ADD YOUR COMMENT:</mat-label>
-            <textarea matInput rows="6" name="text" required formControlName="text" maxlength="800"></textarea>
-          </mat-form-field>
-          <div class="button-container">
-            <button mat-raised-button color="primary" type="submit">Add</button>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </form>
+      <div class="product__info">
+        <p class="product__brand">{{ item.brand }}</p>
+        <h1 class="product__name">{{ item.name }}</h1>
 
-    <div class="comments-list">
-      @if (comments.length > 0) {
-        <mat-accordion class="accordion" multi="true">
-          @for (comment of comments; track comment) {
-            <mat-expansion-panel>
-              <mat-action-row>
-                <div class="action-buttons">
-                  <button (click)="likeComment(comment.id)" mat-button color="primary">
-                    <mat-icon>thumb_up</mat-icon> {{ comment.likesCount }}
-                  </button>
-                  <button (click)="dislikeComment(comment.id)" mat-button color="primary">
-                    <mat-icon>thumb_down</mat-icon> {{ comment.dislikesCount }}
-                  </button>
-                  <button (click)="removeComment(comment.id)" mat-button color="primary">DELETE</button>
-                </div>
-                <div class="comment-time">
-                  <p class="text-muted">{{ comment.timeAgo }}</p>
-                </div>
-              </mat-action-row>
-              <mat-expansion-panel-header>
-                <mat-panel-title>
-                  <p>{{ comment.username }}</p>
-                </mat-panel-title>
-                <mat-panel-description>
-                  <p>{{ comment.text }}</p>
-                </mat-panel-description>
-              </mat-expansion-panel-header>
-            </mat-expansion-panel>
+        <p class="product__price">
+          @if (hasDiscount) {
+            <span class="product__price-now">{{ finalPrice | currency }}</span>
+            <s class="product__price-was"><span class="visually-hidden">Was </span>{{ item.price | currency }}</s>
+          } @else {
+            {{ item.price | currency }}
           }
-        </mat-accordion>
-      }
-      @if (comments.length <= 0) {
-        <h3 class="info-text mat-body-3">NO COMMENTS...</h3>
-      }
+        </p>
+
+        @if (item.description) {
+          <p class="product__description">{{ item.description }}</p>
+        }
+
+        <dl class="product__facts">
+          <div><dt>Size</dt><dd>{{ item.size }}</dd></div>
+          <div><dt>Category</dt><dd>{{ item.category }}</dd></div>
+          <div><dt>For</dt><dd>{{ item.gender }}</dd></div>
+          <div><dt>Availability</dt><dd [class.is-out]="!item.isInStock">{{ item.isInStock ? 'In stock' : 'Out of stock' }}</dd></div>
+        </dl>
+
+        <div class="product__buy">
+          <div class="stepper" role="group" aria-label="Quantity">
+            <button mat-icon-button type="button" (click)="decrementQuantity()" [disabled]="quantity <= 1"
+                    aria-label="One less">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <output class="stepper__value" aria-live="polite">{{ quantity }}</output>
+            <button mat-icon-button type="button" (click)="incrementQuantity()" aria-label="One more">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+          <button mat-flat-button type="button" class="product__basket" (click)="updateBasket()"
+                  [disabled]="quantity === quantityInBasket || !item.isInStock">{{ buttonText }}</button>
+        </div>
+        @if (quantityInBasket > 0) {
+          <p class="product__in-basket">{{ quantityInBasket }} in your <a routerLink="/basket">basket</a></p>
+        }
+
+        <div class="product__rating">
+          <p class="product__rating-average">
+            @if (averageRating) {
+              Rated {{ averageRating | number: '1.1-1' }} out of 5
+            } @else {
+              Not rated yet
+            }
+          </p>
+          @if (user) {
+            <div class="product__rate">
+              <span>Your rating</span>
+              <app-rating [selectedRate]="userRating ?? 0" (onRating)="onRating($event)"/>
+            </div>
+          }
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+
+    <section class="comments" aria-labelledby="comments-title">
+      <h2 id="comments-title" class="comments__title">Comments <span class="comments__count">{{ comments.length }}</span></h2>
+
+      @if (user) {
+        <form class="comments__form" [formGroup]="commentForm" (ngSubmit)="addComment()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Share what you think of it</mat-label>
+            <textarea matInput rows="3" formControlName="text" maxlength="800"></textarea>
+          </mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="commentForm.invalid">Post comment</button>
+        </form>
+      } @else {
+        <p class="comments__signin"><a routerLink="/account/login">Sign in</a> to leave a comment.</p>
+      }
+
+      @if (comments.length > 0) {
+        <ul class="comments__list">
+          @for (comment of comments; track comment.id) {
+            <li class="comment">
+              <div class="comment__meta">
+                <span class="comment__author">{{ comment.username }}</span>
+                <span class="comment__time">{{ comment.timeAgo }}</span>
+              </div>
+              <p class="comment__text">{{ comment.text }}</p>
+              <div class="comment__actions">
+                <button mat-button type="button" (click)="likeComment(comment.id)" [disabled]="!user"
+                        [attr.aria-label]="'Helpful, ' + (comment.likesCount ?? 0)">
+                  <mat-icon>thumb_up</mat-icon>{{ comment.likesCount ?? 0 }}
+                </button>
+                <button mat-button type="button" (click)="dislikeComment(comment.id)" [disabled]="!user"
+                        [attr.aria-label]="'Not helpful, ' + (comment.dislikesCount ?? 0)">
+                  <mat-icon>thumb_down</mat-icon>{{ comment.dislikesCount ?? 0 }}
+                </button>
+                @if (isOwnComment(comment)) {
+                  <button mat-button type="button" class="comment__delete" (click)="removeComment(comment.id)">Delete</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="comments__empty">No comments yet.</p>
+      }
+    </section>
+  </article>
+}

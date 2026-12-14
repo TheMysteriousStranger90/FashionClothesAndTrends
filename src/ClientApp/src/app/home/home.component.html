@@ -1,3 +1,22 @@
-<mat-card>
-  <img mat-card-image src="assets/images/home.png" alt="Description" >
-</mat-card>
+<section class="hero">
+  <div class="hero__text">
+    <h1 class="hero__title">Clothes chosen with intent</h1>
+    <p class="hero__lede">Chanel, Dior, Gucci, Prada, Versace and Louis Vuitton in one edited collection, with honest prices and delivery to your door.</p>
+    <a mat-flat-button routerLink="/shop">Shop the collection</a>
+  </div>
+  <img class="hero__image" src="assets/images/home.png" alt="White dresses and heels on a black display" fetchpriority="high">
+</section>
+
+<section class="browse" aria-labelledby="browse-title">
+  <h2 id="browse-title" class="browse__title">Shop by</h2>
+  <ul class="browse__genders">
+    @for (gender of genders; track gender.value) {
+      <li><a [routerLink]="['/shop']" [queryParams]="{gender: gender.value}">{{ gender.label }}</a></li>
+    }
+  </ul>
+  <ul class="browse__categories" aria-label="Categories">
+    @for (category of categories; track category) {
+      <li><a [routerLink]="['/shop']" [queryParams]="{category}">{{ category }}</a></li>
+    }
+  </ul>
+</section>

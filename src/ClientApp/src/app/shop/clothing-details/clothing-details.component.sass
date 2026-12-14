@@ -1,146 +1,215 @@
-$secondary-color: #ffffff
-$accent-color: #ff4081
-$background-color: #222
-$border-color: #000
-$font-family: 'Roboto', sans-serif
+.product__back
+  display: inline-flex
+  gap: var(--fct-space-1)
+  align-items: center
+  margin-bottom: var(--fct-space-5)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+  text-decoration: none
 
-body
-  background-color: $background-color
-  color: $secondary-color
-  font-family: $font-family
+  &:hover
+    color: var(--fct-ink)
 
-.container
-  padding: 20px
-  max-width: 1200px
-  margin: 0 auto
+  mat-icon
+    font-size: 18px
+    width: 18px
+    height: 18px
 
-.product-section
+.product__layout
+  display: grid
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr)
+  gap: var(--fct-space-7)
+  align-items: start
+
+.product__media
+  position: relative
+  background: var(--fct-surface-sunken)
+
+  img
+    display: block
+    width: 100%
+    aspect-ratio: 3 / 4
+    object-fit: cover
+
+.product__badge
+  position: absolute
+  top: var(--fct-space-4)
+  left: var(--fct-space-4)
+  padding: 2px var(--fct-space-2)
+  border-radius: 4px
+  background: #7a1f2b
+  color: #fff
+  font-size: var(--fct-text-sm)
+  font-weight: 600
+
+.product__info
+  position: sticky
+  top: calc(var(--fct-header-height) + var(--fct-space-5))
+
+.product__brand
+  margin: 0 0 var(--fct-space-2)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+  letter-spacing: 0.04em
+
+.product__name
+  margin: 0 0 var(--fct-space-4)
+  font-family: var(--fct-font-display)
+  font-size: var(--fct-text-4xl)
+  font-variation-settings: 'opsz' 72
+  font-weight: 400
+  line-height: 1.1
+
+.product__price
+  display: flex
+  gap: var(--fct-space-3)
+  align-items: baseline
+  margin: 0 0 var(--fct-space-5)
+  font-size: var(--fct-text-xl)
+  font-variant-numeric: tabular-nums
+
+.product__price-now
+  color: var(--fct-oxblood)
+  font-weight: 600
+
+.product__price-was
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-base)
+
+.product__description
+  max-width: 60ch
+  margin: 0 0 var(--fct-space-5)
+  color: var(--fct-graphite)
+  line-height: 1.7
+
+.product__facts
+  display: grid
+  grid-template-columns: repeat(2, 1fr)
+  gap: var(--fct-space-3) var(--fct-space-5)
+  margin: 0 0 var(--fct-space-6)
+  padding-block: var(--fct-space-4)
+  border-block: 1px solid var(--fct-seam)
+
+  dt
+    color: var(--fct-graphite)
+    font-size: var(--fct-text-xs)
+
+  dd
+    margin: 0
+
+    &.is-out
+      color: var(--fct-danger)
+
+.product__buy
+  display: flex
+  gap: var(--fct-space-3)
+  align-items: center
+
+.stepper
+  display: inline-flex
+  align-items: center
+  border: 1px solid var(--fct-seam-strong)
+  border-radius: var(--fct-radius)
+
+.stepper__value
+  min-width: 2ch
   text-align: center
-  margin-bottom: 40px
+  font-variant-numeric: tabular-nums
 
-  .product-image
-    img
-      width: 100%
-      max-width: 400px
-      border: 2px solid $border-color
-      border-radius: 8px
-      margin-bottom: 20px
+.product__basket
+  flex: 1
+  height: 48px
 
-  .product-details
-    h2
-      font-size: 2.5em
-      margin-bottom: 10px
+.product__in-basket
+  margin: var(--fct-space-3) 0 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
 
-    .product-price
-      font-size: 2em
-      margin-bottom: 20px
+.product__rating
+  margin-top: var(--fct-space-6)
 
-    .product-price.strikethrough
-      text-decoration: line-through
-      color: red
-      font-size: 2em
-      margin-bottom: 20px
+.product__rating-average
+  margin: 0 0 var(--fct-space-2)
 
-    .description
-      font-size: 1.2em
-      margin-bottom: 20px
+.product__rate
+  display: flex
+  gap: var(--fct-space-3)
+  align-items: center
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
 
-  .rating-section
-    margin-bottom: 20px
+.comments
+  max-width: 48rem
+  margin-top: var(--fct-space-8)
+  padding-top: var(--fct-space-6)
+  border-top: 1px solid var(--fct-seam)
 
-  .quantity-controls
-    display: flex
-    justify-content: center
-    align-items: center
-    margin-top: 20px
+.comments__title
+  margin: 0 0 var(--fct-space-5)
+  font-size: var(--fct-text-2xl)
 
-    .quantity
-      font-size: 1.5em
-      margin: 0 10px
-      color: $border-color !important
+.comments__count
+  color: var(--fct-graphite)
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-base)
 
-    .add-to-basket
-      background-color: $accent-color
-      color: $secondary-color
-      margin-left: 10px
+.comments__form
+  display: flex
+  flex-direction: column
+  gap: var(--fct-space-3)
+  align-items: flex-start
+  margin-bottom: var(--fct-space-6)
 
-      &:disabled
-        background-color: black
+  mat-form-field
+    width: 100%
 
-.comments-section
-  max-width: 650px
-  margin: 0 auto
-  text-align: center
+.comments__signin,
+.comments__empty
+  color: var(--fct-graphite)
 
-  .comment-card
-    background-color: $background-color
-    border: 1px solid $border-color
-    border-radius: 8px
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1)
-    overflow: hidden
-    margin-bottom: 20px
+.comments__list
+  margin: 0
+  padding: 0
+  list-style: none
 
-    mat-card-content
-      background-color: $background-color
-      color: $secondary-color
-      padding: 20px
-      border-radius: 8px
+.comment
+  padding-block: var(--fct-space-4)
+  border-bottom: 1px solid var(--fct-seam)
 
+.comment__meta
+  display: flex
+  gap: var(--fct-space-3)
+  align-items: baseline
 
-    .full-width
-      width: 100%
+.comment__author
+  font-weight: 600
 
+.comment__time
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-xs)
 
-    .button-container
-      display: flex
-      justify-content: flex-end
-      margin-top: 10px
+.comment__text
+  margin: var(--fct-space-2) 0
+  white-space: pre-line
 
+.comment__actions
+  display: flex
+  gap: var(--fct-space-1)
+  margin-left: calc(-1 * var(--fct-space-3))
+  color: var(--fct-graphite)
 
-  .comments-list
-    mat-form-field,
-    textarea
-      width: 100%
+  mat-icon
+    font-size: 18px
+    width: 18px
+    height: 18px
 
-    .accordion
-      width: 100%
-      margin: 0 auto
-      padding: 16px 16px
-      background-color: $secondary-color
-      color: $secondary-color
+.comment__delete
+  margin-left: auto
 
-      mat-expansion-panel-header .mat-content
-        justify-content: flex-start
+@media (max-width: 900px)
+  .product__layout
+    grid-template-columns: 1fr
+    gap: var(--fct-space-5)
 
-      .action-buttons
-        display: flex
-        align-items: center
-
-      .comment-time
-        margin-left: auto
-        display: flex
-        align-items: center
-
-      .mat-action-row
-        display: flex
-        justify-content: space-between
-
-    .info-text
-      text-align: center
-
-@media (max-width: 768px)
-  .product-section
-    .product-image img
-      max-width: 100%
-
-    .product-details h2
-      font-size: 2em
-
-    .product-details .price
-      font-size: 1.5em
-
-    .quantity-controls .quantity
-      font-size: 1.2em
-
-  .comments-section
-    max-width: 100%
+  .product__info
+    position: static
