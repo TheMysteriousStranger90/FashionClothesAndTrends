@@ -1,5 +1,5 @@
 import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {Observable} from 'rxjs';
 import {environment} from '../../environments/environment';
 import {Wishlist, WishlistItem} from '../shared/models/wishlist';
@@ -8,11 +8,10 @@ import {Wishlist, WishlistItem} from '../shared/models/wishlist';
   providedIn: 'root'
 })
 export class WishlistService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) {
-  }
 
   createWishlist(wishlistName: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}wishlist/${wishlistName}`, {});

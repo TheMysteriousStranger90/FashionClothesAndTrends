@@ -1,16 +1,16 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import {BasketService} from '../../basket/basket.service';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { AsyncPipe, CurrencyPipe } from '@angular/common';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-order-totals',
-  templateUrl: './order-totals.component.html',
-  styleUrls: ['./order-totals.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-order-totals',
+    templateUrl: './order-totals.component.html',
+    styleUrls: ['./order-totals.component.sass'],
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, AsyncPipe, CurrencyPipe]
 })
 export class OrderTotalsComponent {
-
-  constructor(public basketService: BasketService) {
-  }
+  basketService = inject(BasketService);
 
 }

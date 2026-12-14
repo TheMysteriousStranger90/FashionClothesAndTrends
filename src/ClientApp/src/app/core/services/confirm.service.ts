@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -8,7 +8,8 @@ import { ConfirmDialogComponent } from '../modals/confirm-dialog/confirm-dialog.
   providedIn: 'root'
 })
 export class ConfirmService {
-  constructor(private dialog: MatDialog) { }
+  private dialog = inject(MatDialog);
+
 
   confirm(
     title = 'Confirmation',

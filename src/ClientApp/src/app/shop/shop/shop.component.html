@@ -5,9 +5,11 @@
         <mat-form-field appearance="fill" class="spacing">
           <mat-label>Sort</mat-label>
           <mat-select (selectionChange)="onSortSelected($event)">
-            <mat-option *ngFor="let sort of sortOptions" [value]="sort.value">
-              {{ sort.name }}
-            </mat-option>
+            @for (sort of sortOptions; track sort) {
+              <mat-option [value]="sort.value">
+                {{ sort.name }}
+              </mat-option>
+            }
           </mat-select>
         </mat-form-field>
       </div>
@@ -17,9 +19,11 @@
           <mat-label>Gender</mat-label>
           <mat-select (selectionChange)="onGenderSelected($event)" [(value)]="clothingParams.gender">
             <mat-option [value]="null">All</mat-option>
-            <mat-option *ngFor="let gender of genderOptions" [value]="gender">
-              {{ gender }}
-            </mat-option>
+            @for (gender of genderOptions; track gender) {
+              <mat-option [value]="gender">
+                {{ gender }}
+              </mat-option>
+            }
           </mat-select>
         </mat-form-field>
 
@@ -27,9 +31,11 @@
           <mat-label>Category</mat-label>
           <mat-select (selectionChange)="onCategorySelected($event)" [(value)]="clothingParams.category">
             <mat-option [value]="null">All</mat-option>
-            <mat-option *ngFor="let category of categoryOptions" [value]="category">
-              {{ category }}
-            </mat-option>
+            @for (category of categoryOptions; track category) {
+              <mat-option [value]="category">
+                {{ category }}
+              </mat-option>
+            }
           </mat-select>
         </mat-form-field>
 
@@ -37,9 +43,11 @@
           <mat-label>Size</mat-label>
           <mat-select (selectionChange)="onSizeSelected($event)" [(value)]="clothingParams.size">
             <mat-option [value]="null">All</mat-option>
-            <mat-option *ngFor="let size of sizeOptions" [value]="size">
-              {{ size }}
-            </mat-option>
+            @for (size of sizeOptions; track size) {
+              <mat-option [value]="size">
+                {{ size }}
+              </mat-option>
+            }
           </mat-select>
         </mat-form-field>
       </div>
@@ -58,28 +66,34 @@
         <section class="col-3">
           <h5 class="text ms-3 brands-header">BRANDS</h5>
           <mat-nav-list class="brand-list">
-            <mat-list-item my-3 *ngFor="let brand of brands" (click)="onBrandSelected(brand.id)"
-                           [class.active]="brand.id === clothingParams.clothingBrandId">
-              {{ brand.name }}
-            </mat-list-item>
+            @for (brand of brands; track brand) {
+              <mat-list-item my-3 (click)="onBrandSelected(brand.id)"
+                [class.active]="brand.id === clothingParams.clothingBrandId">
+                {{ brand.name }}
+              </mat-list-item>
+            }
           </mat-nav-list>
         </section>
       </div>
 
       <div class="product-list">
-        <div class="row" *ngIf="products.length > 0">
-          <div class="col-2" *ngFor="let product of products">
-            <app-clothing-item [product]="product"></app-clothing-item>
+        @if (products.length > 0) {
+          <div class="row">
+            @for (product of products; track product) {
+              <div class="col-2">
+                <app-clothing-item [product]="product"></app-clothing-item>
+              </div>
+            }
           </div>
-        </div>
+        }
       </div>
     </div>
   </mat-card-content>
 </mat-card>
 
 <mat-paginator [length]="totalCount"
-               [pageSize]="clothingParams.pageSize"
-               [pageIndex]="clothingParams.pageIndex - 1"
-               [pageSizeOptions]="[3, 6, 12]"
-               (page)="onPageChanged($event)">
+  [pageSize]="clothingParams.pageSize"
+  [pageIndex]="clothingParams.pageIndex - 1"
+  [pageSizeOptions]="[3, 6, 12]"
+  (page)="onPageChanged($event)">
 </mat-paginator>

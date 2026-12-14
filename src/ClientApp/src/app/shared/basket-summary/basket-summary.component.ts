@@ -1,23 +1,30 @@
-import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import {BasketItem} from '../models/basket';
 import {BasketService} from '../../basket/basket.service';
+import { AsyncPipe, CurrencyPipe } from '@angular/common';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-basket-summary',
-  templateUrl: './basket-summary.component.html',
-  styleUrls: ['./basket-summary.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-basket-summary',
+    templateUrl: './basket-summary.component.html',
+    styleUrls: ['./basket-summary.component.sass'],
+    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, RouterLink, MatIconButton, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, CurrencyPipe]
 })
 export class BasketSummaryComponent {
-  @Output() addItem = new EventEmitter<BasketItem>();
-  @Output() removeItem = new EventEmitter<{ id: string, quantity: number }>();
-  @Input() isBasket = true;
+  basketService = inject(BasketService);
+
+  readonly addItem = output<BasketItem>();
+  readonly removeItem = output<{
+    id: string;
+    quantity: number;
+}>();
+  readonly isBasket = input(true);
 
   displayedColumns: string[] = ['product', 'price', 'quantity', 'total', 'remove'];
-
-  constructor(public basketService: BasketService) {
-  }
 
   addBasketItem(item: BasketItem) {
     this.addItem.emit(item);

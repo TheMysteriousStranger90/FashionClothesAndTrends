@@ -9,17 +9,21 @@
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Discount Percentage</mat-label>
                 <input matInput formControlName="discountPercentage" type="number" min="1" max="100">
-                <mat-error *ngIf="couponForm.get('discountPercentage')?.invalid">
-                  Please enter a valid discount percentage (1-100).
-                </mat-error>
+                @if (couponForm.get('discountPercentage')?.invalid) {
+                  <mat-error>
+                    Please enter a valid discount percentage (1-100).
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Expiry Date</mat-label>
                 <input matInput formControlName="expiryDate" type="date">
-                <mat-error *ngIf="couponForm.get('expiryDate')?.invalid">
-                  Please enter a valid expiry date.
-                </mat-error>
+                @if (couponForm.get('expiryDate')?.invalid) {
+                  <mat-error>
+                    Please enter a valid expiry date.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <button mat-raised-button color="primary" type="submit" [disabled]="couponForm.invalid" class="form-element">
@@ -30,20 +34,22 @@
             <h2>Existing Coupons</h2>
             <table class="table">
               <thead>
-              <tr>
-                <th>Code</th>
-                <th>Discount</th>
-                <th>Expiry Date</th>
-                <th>Active</th>
-              </tr>
+                <tr>
+                  <th>Code</th>
+                  <th>Discount</th>
+                  <th>Expiry Date</th>
+                  <th>Active</th>
+                </tr>
               </thead>
               <tbody>
-              <tr *ngFor="let coupon of coupons">
-                <td>{{coupon.code}}</td>
-                <td>{{coupon.discountPercentage}}%</td>
-                <td>{{coupon.expiryDate | date}}</td>
-                <td>{{coupon.isActive ? 'Yes' : 'No'}}</td>
-              </tr>
+                @for (coupon of coupons(); track coupon.id) {
+                  <tr>
+                    <td>{{coupon.code}}</td>
+                    <td>{{coupon.discountPercentage}}%</td>
+                    <td>{{coupon.expiryDate | date}}</td>
+                    <td>{{coupon.isActive ? 'Yes' : 'No'}}</td>
+                  </tr>
+                }
               </tbody>
             </table>
           </mat-card-content>

@@ -1,5 +1,5 @@
 import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {Observable} from 'rxjs';
 import {ClothingPhoto} from '../../shared/models/clothing-photo';
 import {UserPhoto} from '../../shared/models/user-photo';
@@ -9,11 +9,10 @@ import {environment} from '../../../environments/environment';
   providedIn: 'root'
 })
 export class PhotosService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) {
-  }
 
   // User Photos
   getUserPhotoById(photoId: string): Observable<UserPhoto> {

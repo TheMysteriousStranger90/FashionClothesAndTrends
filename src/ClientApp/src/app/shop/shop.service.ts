@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ClothingItem } from '../shared/models/clothing-item';
 import { IPagination } from '../shared/models/pagination';
 import { ClothingParams } from '../shared/models/clothing-params';
@@ -13,6 +13,8 @@ import { CreateClothingItem } from '../shared/models/create-clothing-item';
   providedIn: 'root'
 })
 export class ShopService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
   products: ClothingItem[] = [];
@@ -20,8 +22,6 @@ export class ShopService {
   pagination?: IPagination<ClothingItem[]>;
   clothingParams = new ClothingParams();
   clothingCache = new Map<string, IPagination<ClothingItem[]>>();
-
-  constructor(private http: HttpClient) { }
 
   setShopParams(params: ClothingParams) {
     this.clothingParams = params;

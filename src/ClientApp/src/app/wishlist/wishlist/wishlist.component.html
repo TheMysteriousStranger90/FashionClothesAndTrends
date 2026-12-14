@@ -14,28 +14,32 @@
   </form>
 
   <mat-accordion>
-    <mat-expansion-panel *ngFor="let wishlist of wishlists">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          {{wishlist.name}}
-        </mat-panel-title>
-        <mat-panel-description>
-          <button mat-icon-button color="warn" (click)="deleteWishlist(wishlist.id)">
-            <mat-icon>delete</mat-icon>
-          </button>
-          <mat-checkbox [checked]="wishlist.id === defaultWishlistId" (change)="setDefaultWishlist(wishlist.id)"></mat-checkbox>
-        </mat-panel-description>
-      </mat-expansion-panel-header>
-      <mat-card>
-        <mat-list>
-          <mat-list-item *ngFor="let item of wishlist.items">
-            {{item.clothingItemName}}
-            <button mat-raised-button color="primary"  (click)="removeItemFromWishlist(wishlist.id, item.id)">
+    @for (wishlist of wishlists; track wishlist) {
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            {{wishlist.name}}
+          </mat-panel-title>
+          <mat-panel-description>
+            <button mat-icon-button color="warn" (click)="deleteWishlist(wishlist.id)">
               <mat-icon>delete</mat-icon>
             </button>
-          </mat-list-item>
-        </mat-list>
-      </mat-card>
-    </mat-expansion-panel>
+            <mat-checkbox [checked]="wishlist.id === defaultWishlistId" (change)="setDefaultWishlist(wishlist.id)" />
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <mat-card>
+          <mat-list>
+            @for (item of wishlist.items; track item) {
+              <mat-list-item>
+                {{item.clothingItemName}}
+                <button mat-raised-button color="primary"  (click)="removeItemFromWishlist(wishlist.id, item.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-list-item>
+            }
+          </mat-list>
+        </mat-card>
+      </mat-expansion-panel>
+    }
   </mat-accordion>
 </div>

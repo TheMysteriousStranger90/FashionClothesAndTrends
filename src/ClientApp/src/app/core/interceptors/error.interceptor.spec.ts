@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../shared/models/problem-details';
 import { ToastService } from '../services/toast.service';
-import { ErrorInterceptor } from './error.interceptor';
+import { errorInterceptor } from './error.interceptor';
 
-describe('ErrorInterceptor', () => {
+describe('errorInterceptor', () => {
   let http: HttpClient;
   let backend: HttpTestingController;
   const toast = { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn() };
@@ -15,9 +15,8 @@ describe('ErrorInterceptor', () => {
     toast.error.mockReset();
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
-        { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
         { provide: ToastService, useValue: toast }
       ]
     });

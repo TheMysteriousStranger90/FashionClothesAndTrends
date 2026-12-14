@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpTransportType, HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import {ToastService} from '../core/services/toast.service';
 import { environment } from '../../environments/environment';
@@ -10,14 +10,12 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class NotificationsService {
+  private http = inject(HttpClient);
+  private toast = inject(ToastService);
+
   baseUrl = environment.apiUrl;
   hubUrl = environment.hubUrl;
   private hubConnection?: HubConnection;
-
-  constructor(
-    private http: HttpClient,
-    private toast: ToastService
-  ) { }
 
   /**
    * Opens the notification hub as the signed-in user. The server addresses messages by the user id

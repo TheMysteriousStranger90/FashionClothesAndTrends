@@ -5,14 +5,14 @@
         <mat-step [stepControl]="addressForm" [completed]="addressForm.valid">
           <form [formGroup]="addressForm">
             <ng-template matStepLabel>Address</ng-template>
-            <app-checkout-address [checkoutForm]="checkoutForm"></app-checkout-address>
+            <app-checkout-address [checkoutForm]="checkoutForm" />
           </form>
         </mat-step>
 
         <mat-step [stepControl]="deliveryForm" [completed]="deliveryForm.valid">
           <form [formGroup]="deliveryForm">
             <ng-template matStepLabel>Delivery</ng-template>
-            <app-checkout-delivery [checkoutForm]="checkoutForm"></app-checkout-delivery>
+            <app-checkout-delivery [checkoutForm]="checkoutForm" />
             <div class="d-flex justify-content-between mt-3">
               <button mat-button matStepperPrevious>Back</button>
             </div>
@@ -21,7 +21,7 @@
 
         <mat-step>
           <ng-template matStepLabel>Review</ng-template>
-          <app-checkout-review [appStepper]="appStepper"></app-checkout-review>
+          <app-checkout-review [appStepper]="appStepper" />
           <div class="d-flex justify-content-between mt-3">
             <button mat-button matStepperPrevious>Back</button>
           </div>
@@ -30,7 +30,7 @@
         <mat-step [stepControl]="paymentForm" [completed]="paymentForm.valid">
           <form [formGroup]="paymentForm">
             <ng-template matStepLabel>Payment</ng-template>
-            <app-checkout-payment [checkoutForm]="checkoutForm"></app-checkout-payment>
+            <app-checkout-payment [checkoutForm]="checkoutForm" />
             <div class="d-flex justify-content-between mt-3">
               <button mat-button matStepperPrevious>Back</button>
             </div>
@@ -39,7 +39,7 @@
       </mat-horizontal-stepper>
     </div>
     <div class="col-4">
-      <app-order-totals></app-order-totals>
+      <app-order-totals />
     </div>
   </div>
 </div>

@@ -10,10 +10,10 @@ describe('RatingComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [RatingComponent]
-    });
+    imports: [RatingComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(RatingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

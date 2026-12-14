@@ -1,14 +1,13 @@
-import {Injectable} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {NgxSpinnerService} from 'ngx-spinner';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BusyService {
-  busyRequestCount = 0;
+  private spinnerService = inject(NgxSpinnerService);
 
-  constructor(private spinnerService: NgxSpinnerService) {
-  }
+  busyRequestCount = 0;
 
   busy() {
     this.busyRequestCount++;

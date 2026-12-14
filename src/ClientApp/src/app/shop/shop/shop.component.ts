@@ -1,21 +1,31 @@
-import {Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
+import { Component, ElementRef, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, viewChild } from '@angular/core';
 import {Category, ClothingParams, Gender, Size} from '../../shared/models/clothing-params';
 import {ShopService} from '../shop.service';
 import {Brand} from '../../shared/models/brand';
 import {ClothingItem} from '../../shared/models/clothing-item';
-import { MatSelectChange } from '@angular/material/select';
-import { PageEvent } from '@angular/material/paginator';
+import { MatSelectChange, MatSelect, MatOption } from '@angular/material/select';
+import { PageEvent, MatPaginator } from '@angular/material/paginator';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import { MatNavList, MatListItem } from '@angular/material/list';
+import { ClothingItemComponent } from '../clothing-item/clothing-item.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-shop',
-  templateUrl: './shop.component.html',
-  styleUrls: ['./shop.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-shop',
+    templateUrl: './shop.component.html',
+    styleUrls: ['./shop.component.sass'],
+    imports: [MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatButton, MatNavList, MatListItem, ClothingItemComponent, MatPaginator]
 })
 export class ShopComponent implements OnInit {
+  private shopService = inject(ShopService);
+  private cdr = inject(ChangeDetectorRef);
 
-  @ViewChild('search') searchTerm?: ElementRef;
+
+  readonly searchTerm = viewChild<ElementRef>('search');
   products: ClothingItem[] = [];
   brands: Brand[] = [];
   clothingParams = new ClothingParams();
@@ -29,7 +39,9 @@ export class ShopComponent implements OnInit {
   sizeOptions = [null, ...Object.values(Size)];
   totalCount = 0;
 
-  constructor(private shopService: ShopService, private cdr: ChangeDetectorRef) {
+  constructor() {
+    const shopService = this.shopService;
+
     this.clothingParams = shopService.getShopParams();
   }
 
@@ -44,8 +56,7 @@ export class ShopComponent implements OnInit {
         this.products = response.data;
         this.totalCount = response.count;
         this.cdr.markForCheck();
-      },
-      error: error => console.log(error)
+      }
     })
   }
 
@@ -54,8 +65,7 @@ export class ShopComponent implements OnInit {
       next: response => {
         this.brands = [{id: '', name: 'All', description: ''}, ...response]
         this.cdr.markForCheck();
-      },
-      error: error => console.log(error)
+      }
     })
   }
 
@@ -117,7 +127,7 @@ export class ShopComponent implements OnInit {
 
   onSearch() {
     const params = this.shopService.getShopParams();
-    params.search = this.searchTerm?.nativeElement.value;
+    params.search = this.searchTerm()?.nativeElement.value;
     params.pageIndex = 1;
     this.shopService.setShopParams(params);
     this.clothingParams = params;
@@ -125,7 +135,8 @@ export class ShopComponent implements OnInit {
   }
 
   onReset() {
-    if (this.searchTerm) this.searchTerm.nativeElement.value = '';
+    const searchTerm = this.searchTerm();
+    if (searchTerm) searchTerm.nativeElement.value = '';
     this.clothingParams = new ClothingParams();
     this.shopService.setShopParams(this.clothingParams);
     this.getProducts();

@@ -1,18 +1,23 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import {BasketService} from '../basket.service';
 import {BasketItem} from '../../shared/models/basket';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { AsyncPipe } from '@angular/common';
+import { BasketSummaryComponent } from '../../shared/basket-summary/basket-summary.component';
+import { OrderTotalsComponent } from '../../shared/order-totals/order-totals.component';
+import { MatButton } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-basket',
-  templateUrl: './basket.component.html',
-  styleUrls: ['./basket.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-basket',
+    templateUrl: './basket.component.html',
+    styleUrls: ['./basket.component.sass'],
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, BasketSummaryComponent, OrderTotalsComponent, MatButton, RouterLink, AsyncPipe]
 })
 export class BasketComponent {
+  basketService = inject(BasketService);
 
-  constructor(public basketService: BasketService) {
-  }
 
   incrementQuantity(item: BasketItem) {
     this.basketService.addItemToBasket(item);

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import {ToastService} from '../../core/services/toast.service';
 import { take } from 'rxjs';
 import { AccountService } from '../../account/account.service';
@@ -7,29 +7,33 @@ import { FavoritesService } from '../../favorites/favorites.service';
 import { ClothingItem } from '../../shared/models/clothing-item';
 import { SharedService } from '../../wishlist/shared.service';
 import { WishlistService } from '../../wishlist/wishlist.service';
+import { CurrencyPipe } from '@angular/common';
+import { MatCard, MatCardImage, MatCardContent } from '@angular/material/card';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-clothing-item',
-  templateUrl: './clothing-item.component.html',
-  styleUrls: ['./clothing-item.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-clothing-item',
+    templateUrl: './clothing-item.component.html',
+    styleUrls: ['./clothing-item.component.sass'],
+    imports: [MatCard, MatCardImage, MatIconButton, MatTooltip, MatIcon, MatButton, RouterLink, MatCardContent, CurrencyPipe]
 })
 export class ClothingItemComponent implements OnInit {
+  private accountService = inject(AccountService);
+  private basketService = inject(BasketService);
+  private favoritesService = inject(FavoritesService);
+  private wishlistService = inject(WishlistService);
+  private sharedService = inject(SharedService);
+  private toast = inject(ToastService);
+  private cdr = inject(ChangeDetectorRef);
+
 
   @Input() product?: ClothingItem;
   isFavorite: boolean = false;
   defaultWishlistId: string | null = null;
-
-  constructor(
-    private accountService: AccountService,
-    private basketService: BasketService,
-    private favoritesService: FavoritesService,
-    private wishlistService: WishlistService,
-    private sharedService: SharedService,
-    private toast: ToastService,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   ngOnInit(): void {
     // Favourites belong to a signed-in user; asking for them anonymously only produces 401s.

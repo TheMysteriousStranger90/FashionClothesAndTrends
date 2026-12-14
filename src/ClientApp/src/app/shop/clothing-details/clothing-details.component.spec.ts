@@ -10,10 +10,10 @@ describe('ClothingDetailsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [ClothingDetailsComponent]
-    });
+    imports: [ClothingDetailsComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(ClothingDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

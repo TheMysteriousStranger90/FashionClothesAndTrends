@@ -10,10 +10,10 @@ describe('AddPhotoToClothingItemComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [AddPhotoToClothingItemComponent]
-    });
+    imports: [AddPhotoToClothingItemComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(AddPhotoToClothingItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

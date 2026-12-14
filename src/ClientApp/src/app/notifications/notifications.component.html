@@ -8,17 +8,23 @@
         <mat-card>
           <mat-card-content>
             <h2>Unread Notifications</h2>
-            <div *ngIf="unreadNotifications.length === 0">
-              <p>You have no unread notifications.</p>
-            </div>
-            <div *ngIf="unreadNotifications.length > 0">
-              <ul>
-                <li *ngFor="let notification of unreadNotifications">
-                  {{ notification.text }}
-                  <button mat-button color="primary" (click)="markAsRead(notification.id)">Mark as Read</button>
-                </li>
-              </ul>
-            </div>
+            @if (unreadNotifications().length === 0) {
+              <div>
+                <p>You have no unread notifications.</p>
+              </div>
+            }
+            @if (unreadNotifications().length > 0) {
+              <div>
+                <ul>
+                  @for (notification of unreadNotifications(); track notification.id) {
+                    <li>
+                      {{ notification.text }}
+                      <button mat-button color="primary" (click)="markAsRead(notification.id)">Mark as Read</button>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
           </mat-card-content>
         </mat-card>
       </div>

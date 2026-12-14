@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { FavoriteItemDto } from '../shared/models/favorite-item';
@@ -8,10 +8,10 @@ import { FavoriteItemDto } from '../shared/models/favorite-item';
   providedIn: 'root'
 })
 export class FavoritesService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) { }
 
   addFavorite(clothingItemId: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}favorites/${clothingItemId}`, {});

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { Rating } from '../models/rating';
@@ -8,10 +8,9 @@ import { Rating } from '../models/rating';
   providedIn: 'root'
 })
 export class RatingService {
-  baseUrl = environment.apiUrl;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {
-  }
+  baseUrl = environment.apiUrl;
 
   addRating(rating: Rating): Observable<Rating> {
     return this.http.post<Rating>(`${this.baseUrl}rating`, rating);

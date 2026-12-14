@@ -1,28 +1,28 @@
-import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormGroup} from '@angular/forms';
+import {Component, ChangeDetectionStrategy, inject, input} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {DeliveryMethod} from '../../shared/models/delivery-method';
 import {CheckoutService} from '../checkout.service';
 import {BasketService} from '../../basket/basket.service';
+import { CurrencyPipe } from '@angular/common';
+import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
+import { MatButton } from '@angular/material/button';
+import { MatStepperNext } from '@angular/material/stepper';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-checkout-delivery',
-  templateUrl: './checkout-delivery.component.html',
-  styleUrls: ['./checkout-delivery.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-checkout-delivery',
+    templateUrl: './checkout-delivery.component.html',
+    styleUrls: ['./checkout-delivery.component.sass'],
+    imports: [ReactiveFormsModule, MatRadioGroup, MatRadioButton, MatButton, MatStepperNext, MatIcon, CurrencyPipe]
 })
-export class CheckoutDeliveryComponent implements OnInit {
-  @Input() checkoutForm?: FormGroup;
-  deliveryMethods: DeliveryMethod[] = [];
+export class CheckoutDeliveryComponent {
+  private checkoutService = inject(CheckoutService);
+  private basketService = inject(BasketService);
 
-  constructor(private checkoutService: CheckoutService, private basketService: BasketService) {
-  }
-
-  ngOnInit(): void {
-    this.checkoutService.getDeliveryMethods().subscribe({
-      next: dm => this.deliveryMethods = dm
-    })
-  }
+  readonly checkoutForm = input.required<FormGroup>();
+  readonly deliveryMethods = toSignal(this.checkoutService.getDeliveryMethods(), {initialValue: [] as DeliveryMethod[]});
 
   setShippingPrice(deliveryMethod: DeliveryMethod) {
     this.basketService.setShippingPrice(deliveryMethod);

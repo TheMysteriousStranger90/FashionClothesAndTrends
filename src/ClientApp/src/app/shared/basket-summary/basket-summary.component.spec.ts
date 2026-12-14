@@ -10,10 +10,10 @@ describe('BasketSummaryComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [BasketSummaryComponent]
-    });
+    imports: [BasketSummaryComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(BasketSummaryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

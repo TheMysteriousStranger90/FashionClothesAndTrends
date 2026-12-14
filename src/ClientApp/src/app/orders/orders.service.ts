@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Order, OrderUpdate } from '../shared/models/order';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
@@ -9,10 +9,10 @@ import { OrderToReturn } from '../shared/models/order-to-return';
   providedIn: 'root'
 })
 export class OrdersService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) { }
 
   getOrdersForUser(): Observable<OrderToReturn[]> {
     return this.http.get<OrderToReturn[]>(this.baseUrl + 'orders');

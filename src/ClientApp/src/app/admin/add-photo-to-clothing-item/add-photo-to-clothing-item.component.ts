@@ -1,5 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { FileUploader } from 'ng2-file-upload';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { FileUploader, FileDropDirective, FileSelectDirective } from 'ng2-file-upload';
 import { take } from 'rxjs';
 import { AccountService } from '../../account/account.service';
 import { PhotosService } from '../../core/services/photos.service';
@@ -8,15 +8,26 @@ import { ClothingPhoto } from '../../shared/models/clothing-photo';
 import { User } from '../../shared/models/user';
 import { ShopService } from '../../shop/shop.service';
 import { environment } from '../../../environments/environment';
+import { MatCard, MatCardContent, MatCardImage, MatCardActions } from '@angular/material/card';
+import { DecimalPipe } from '@angular/common';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatProgressBar } from '@angular/material/progress-bar';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-add-photo-to-clothing-item',
-  templateUrl: './add-photo-to-clothing-item.component.html',
-  styleUrls: ['./add-photo-to-clothing-item.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-add-photo-to-clothing-item',
+    templateUrl: './add-photo-to-clothing-item.component.html',
+    styleUrls: ['./add-photo-to-clothing-item.component.sass'],
+    imports: [MatCard, MatCardContent, MatIcon, MatButton, MatCardImage, MatCardActions, FileDropDirective, FileSelectDirective, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatProgressBar, DecimalPipe]
 })
 export class AddPhotoToClothingItemComponent implements OnInit {
+  private shopService = inject(ShopService);
+  private photosService = inject(PhotosService);
+  private accountService = inject(AccountService);
+  private cdr = inject(ChangeDetectorRef);
+
   clothingItems: ClothingItem[] = [];
   selectedClothingItem: ClothingItem | null = null;
   uploader: FileUploader;
@@ -24,12 +35,9 @@ export class AddPhotoToClothingItemComponent implements OnInit {
   baseUrl = environment.apiUrl;
   user: User | undefined;
 
-  constructor(private shopService: ShopService, private photosService: PhotosService, private accountService: AccountService, private cdr: ChangeDetectorRef) {
-    this.accountService.currentUser$.pipe(take(1)).subscribe({
-      next: user => {
-        if (user) this.user = user
-      }
-    });
+  constructor() {
+    const user = this.accountService.currentUser();
+    if (user) this.user = user;
 
     this.uploader = new FileUploader({
       url: this.baseUrl + 'photos/clothing-item/' + (this.selectedClothingItem?.id ?? ''),

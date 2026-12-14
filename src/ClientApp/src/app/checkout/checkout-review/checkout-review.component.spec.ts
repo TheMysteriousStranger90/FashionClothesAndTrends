@@ -10,10 +10,10 @@ describe('CheckoutReviewComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [CheckoutReviewComponent]
-    });
+    imports: [CheckoutReviewComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(CheckoutReviewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

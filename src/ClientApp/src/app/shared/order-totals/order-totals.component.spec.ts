@@ -10,10 +10,10 @@ describe('OrderTotalsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [OrderTotalsComponent]
-    });
+    imports: [OrderTotalsComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(OrderTotalsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

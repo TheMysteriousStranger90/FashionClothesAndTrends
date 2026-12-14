@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { User } from '../shared/models/user';
 import { HttpClient } from '@angular/common/http';
@@ -11,20 +11,18 @@ import { UserPhoto } from '../shared/models/user-photo';
   providedIn: 'root'
 })
 export class UsersService {
+  private http = inject(HttpClient);
+  private accountService = inject(AccountService);
+
 
   baseUrl = environment.apiUrl;
   users: User[] = [];
   memberCache = new Map();
   user: User | undefined;
 
-  constructor(private http: HttpClient, private accountService: AccountService) {
-    this.accountService.currentUser$.pipe(take(1)).subscribe({
-      next: user => {
-        if (user) {
-          this.user = user;
-        }
-      }
-    })
+  constructor() {
+    const user = this.accountService.currentUser();
+    if (user) this.user = user;
   }
 
   getUser(username: string) {

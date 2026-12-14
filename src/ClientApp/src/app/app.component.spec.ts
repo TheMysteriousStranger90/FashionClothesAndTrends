@@ -7,10 +7,10 @@ import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(() => TestBed.configureTestingModule({
+    imports: [AppComponent],
     providers: [...testProviders],
-    schemas: [NO_ERRORS_SCHEMA],
-    declarations: [AppComponent]
-  }));
+    schemas: [NO_ERRORS_SCHEMA]
+}));
 
   it('creates the app shell', () => {
     const fixture = TestBed.createComponent(AppComponent);
@@ -21,7 +21,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const account = TestBed.inject(AccountService);
     const basket = TestBed.inject(BasketService);
-    const loadUser = vi.spyOn(account, 'loadCurrentUser');
+    const loadUser = vi.spyOn(account, 'connectRealtime');
     const loadBasket = vi.spyOn(basket, 'loadFromStorage');
 
     fixture.detectChanges();

@@ -1,18 +1,21 @@
-import { Component, OnInit , ChangeDetectionStrategy} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { NotificationsService } from './notifications.service';
 import { Notification } from '../shared/models/notification';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-notifications',
-  templateUrl: './notifications.component.html',
-  styleUrls: ['./notifications.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-notifications',
+    templateUrl: './notifications.component.html',
+    styleUrls: ['./notifications.component.sass'],
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatButton]
 })
 export class NotificationsComponent implements OnInit {
-  unreadNotifications: Notification[] = [];
+  private notificationsService = inject(NotificationsService);
 
-  constructor(private notificationsService: NotificationsService) {}
+  readonly unreadNotifications = signal<Notification[]>([]);
 
   ngOnInit(): void {
     this.loadUnreadNotifications();
@@ -20,17 +23,13 @@ export class NotificationsComponent implements OnInit {
 
   loadUnreadNotifications(): void {
     this.notificationsService.getUnreadNotificationsByUserId().subscribe({
-      next: notifications => this.unreadNotifications = notifications,
-      error: error => console.error('Error fetching unread notifications', error)
+      next: notifications => this.unreadNotifications.set(notifications)
     });
   }
 
   markAsRead(notificationId: string): void {
     this.notificationsService.markNotificationAsRead(notificationId).subscribe({
-      next: () => {
-        this.unreadNotifications = this.unreadNotifications.filter(n => n.id !== notificationId);
-      },
-      error: error => console.error('Error marking notification as read', error)
+      next: () => this.unreadNotifications.update(list => list.filter(n => n.id !== notificationId))
     });
   }
 }

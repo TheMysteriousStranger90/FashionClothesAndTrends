@@ -1,6 +1,23 @@
-.checked
-  color: orange
+.rating
+  display: inline-flex
+  gap: 2px
 
-
-mat-icon 
+.rating__star
+  display: inline-flex
+  padding: 2px
+  border: 0
+  border-radius: 4px
+  background: none
+  color: #b0b0b0
   cursor: pointer
+  transition: color 120ms ease, transform 120ms ease
+
+  &.checked
+    color: #f5a623
+
+  &:hover
+    transform: scale(1.1)
+
+  &:focus-visible
+    outline: 2px solid currentColor
+    outline-offset: 2px

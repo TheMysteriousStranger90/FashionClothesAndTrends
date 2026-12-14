@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApplyCoupon } from '../../shared/models/apply-coupon';
 import { Coupon } from '../../shared/models/coupon';
@@ -10,9 +10,9 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class CouponService {
-  baseUrl = environment.apiUrl;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  baseUrl = environment.apiUrl;
 
   getAllCoupons(): Observable<Coupon[]> {
     return this.http.get<Coupon[]>(`${this.baseUrl}coupon/all`);

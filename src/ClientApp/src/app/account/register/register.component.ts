@@ -1,30 +1,37 @@
 import { ApiError } from '../../shared/models/problem-details';
-import { Component, EventEmitter, OnInit, Output , ChangeDetectionStrategy} from '@angular/core';
-import { FormBuilder, FormGroup, Validators, AbstractControl, ValidatorFn, AsyncValidatorFn } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, AbstractControl, ValidatorFn, AsyncValidatorFn, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {ToastService} from '../../core/services/toast.service';
-import { AccountService } from '../account.service';
+import { AccountService, RegisterRequest } from '../account.service';
 import { debounceTime, finalize, map, switchMap, take } from 'rxjs/operators';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel, MatError, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+
+import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-register',
-  templateUrl: './register.component.html',
-  styleUrls: ['./register.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-register',
+    templateUrl: './register.component.html',
+    styleUrls: ['./register.component.sass'],
+    imports: [MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatSelect, MatOption, MatButton]
 })
 export class RegisterComponent implements OnInit {
+  private accountService = inject(AccountService);
+  private toast = inject(ToastService);
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+
 
   hide = true;
-  @Output() cancelRegister = new EventEmitter();
   registerForm: FormGroup = new FormGroup({});
   maxDate: Date = new Date();
-  validationErrors: string[] | undefined;
+  readonly validationErrors = signal<string[]>([]);
   complexPassword = "(?=^.{6,10}$)(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+}{\":;'?/<>.,])(?!.*\\s).*$";
-
-  constructor(private accountService: AccountService, private toast: ToastService,
-              private fb: FormBuilder, private router: Router) {
-  }
 
   ngOnInit(): void {
     this.initializeForm();
@@ -48,14 +55,14 @@ export class RegisterComponent implements OnInit {
 
   register() {
     const dob = this.getDateOnly(this.registerForm.controls['dateOfBirth'].value);
-    const values = { ...this.registerForm.value, dateOfBirth: dob };
+    const values: RegisterRequest = { ...this.registerForm.value, dateOfBirth: dob ?? '' };
     this.accountService.register(values).subscribe({
       next: () => {
-        this.router.navigateByUrl('/shop');
+        void this.router.navigateByUrl('/shop');
       },
       error: (error: ApiError) => {
         // Non-validation errors are already shown as a toast by the error interceptor.
-        this.validationErrors = error.allMessages;
+        this.validationErrors.set(error.allMessages);
       }
     });
   }
@@ -90,6 +97,5 @@ export class RegisterComponent implements OnInit {
 
   cancel() {
     this.registerForm.reset();
-    this.cancelRegister.emit(false);
   }
 }

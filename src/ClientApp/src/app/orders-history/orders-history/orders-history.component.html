@@ -4,20 +4,24 @@
   </mat-card-header>
   <mat-card-content class="orders-history-content">
     <div class="container mt-5">
-      <div class="row" *ngIf="orderHistories.length > 0">
-        <div class="col-2" *ngFor="let orderHistory of orderHistories">
-          <mat-card class="order-history-item">
-            <mat-card-header>
-              <mat-card-title>Order #{{ orderHistory.id }}</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <p><strong>Date:</strong> {{ orderHistory.orderDate | date: 'medium' }}</p>
-              <p><strong>Total:</strong> {{ orderHistory.totalAmount | currency }}</p>
-              <p><strong>Status:</strong> {{ orderHistory.status }}</p>
-            </mat-card-content>
-          </mat-card>
+      @if (orderHistories.length > 0) {
+        <div class="row">
+          @for (orderHistory of orderHistories; track orderHistory) {
+            <div class="col-2">
+              <mat-card class="order-history-item">
+                <mat-card-header>
+                  <mat-card-title>Order #{{ orderHistory.id }}</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <p><strong>Date:</strong> {{ orderHistory.orderDate | date: 'medium' }}</p>
+                  <p><strong>Total:</strong> {{ orderHistory.totalAmount | currency }}</p>
+                  <p><strong>Status:</strong> {{ orderHistory.status }}</p>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          }
         </div>
-      </div>
+      }
     </div>
   </mat-card-content>
 </mat-card>

@@ -1,25 +1,26 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { OrdersService } from '../orders.service';
 import { ActivatedRoute } from '@angular/router';
 import { OrderToReturn } from '../../shared/models/order-to-return';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-order-detailed',
-  templateUrl: './order-detailed.component.html',
-  styleUrls: ['./order-detailed.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-order-detailed',
+    templateUrl: './order-detailed.component.html',
+    styleUrls: ['./order-detailed.component.sass'],
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatButton, CurrencyPipe, DatePipe]
 })
 export class OrderDetailedComponent implements OnInit {
+  private ordersService = inject(OrdersService);
+  private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
+
   order?: OrderToReturn;
   displayedColumns: string[] = ['product', 'price', 'quantity', 'total'];
-
-  constructor(
-    private ordersService: OrdersService,
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef
-  ) {
-  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

@@ -10,10 +10,10 @@ describe('CreateCouponComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [CreateCouponComponent]
-    });
+    imports: [CreateCouponComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(CreateCouponComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

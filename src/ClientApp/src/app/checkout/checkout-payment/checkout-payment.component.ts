@@ -1,5 +1,5 @@
-import {Component, ElementRef, Input, OnInit, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {FormGroup} from '@angular/forms';
+import { Component, ElementRef, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, input, viewChild } from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {NavigationExtras, Router} from '@angular/router';
 import {Address} from '../../shared/models/address';
 import {Basket} from '../../shared/models/basket';
@@ -15,19 +15,30 @@ import {firstValueFrom} from 'rxjs';
 import {BasketService} from '../../basket/basket.service';
 import {ToastService} from '../../core/services/toast.service';
 import {CheckoutService} from '../checkout.service';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+
+import { MatError } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-checkout-payment',
-  templateUrl: './checkout-payment.component.html',
-  styleUrls: ['./checkout-payment.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-checkout-payment',
+    templateUrl: './checkout-payment.component.html',
+    styleUrls: ['./checkout-payment.component.sass'],
+    imports: [ReactiveFormsModule, MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatError, MatIcon, MatButton]
 })
 export class CheckoutPaymentComponent implements OnInit {
-  @Input() checkoutForm: FormGroup = new FormGroup({});
-  @ViewChild('cardNumber') cardNumberElement?: ElementRef;
-  @ViewChild('cardExpiry') cardExpiryElement?: ElementRef;
-  @ViewChild('cardCvc') cardCvcElement?: ElementRef;
+  private basketService = inject(BasketService);
+  private checkoutService = inject(CheckoutService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
+  readonly checkoutForm = input<FormGroup>(new FormGroup({}));
+  readonly cardNumberElement = viewChild<ElementRef>('cardNumber');
+  readonly cardExpiryElement = viewChild<ElementRef>('cardExpiry');
+  readonly cardCvcElement = viewChild<ElementRef>('cardCvc');
   stripe: Stripe | null = null;
   cardNumber?: StripeCardNumberElement;
   cardExpiry?: StripeCardExpiryElement;
@@ -38,21 +49,13 @@ export class CheckoutPaymentComponent implements OnInit {
   cardErrors: any;
   loading = false;
 
-  constructor(
-    private basketService: BasketService,
-    private checkoutService: CheckoutService,
-    private toast: ToastService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {}
-
   ngOnInit(): void {
     loadStripe('pk_test_51MTi62FcLOHghxDePnGLffsIETFm4xnE3xUi6t6HwtMKBH5zAnBVkib1nAJ4Y2ZfLo0TRIwCCtYBInc9vTO4E65w00fj0HuSwg').then(stripe => {
       this.stripe = stripe;
       const elements = stripe?.elements();
       if (elements) {
         this.cardNumber = elements.create('cardNumber');
-        this.cardNumber.mount(this.cardNumberElement?.nativeElement);
+        this.cardNumber.mount(this.cardNumberElement()?.nativeElement);
         this.cardNumber.on('change', event => {
           this.cardNumberComplete = event.complete;
           this.cardErrors = event.error ? event.error.message : null;
@@ -60,7 +63,7 @@ export class CheckoutPaymentComponent implements OnInit {
         });
 
         this.cardExpiry = elements.create('cardExpiry');
-        this.cardExpiry.mount(this.cardExpiryElement?.nativeElement);
+        this.cardExpiry.mount(this.cardExpiryElement()?.nativeElement);
         this.cardExpiry.on('change', event => {
           this.cardExpiryComplete = event.complete;
           this.cardErrors = event.error ? event.error.message : null;
@@ -68,7 +71,7 @@ export class CheckoutPaymentComponent implements OnInit {
         });
 
         this.cardCvc = elements.create('cardCvc');
-        this.cardCvc.mount(this.cardCvcElement?.nativeElement);
+        this.cardCvc.mount(this.cardCvcElement()?.nativeElement);
         this.cardCvc.on('change', event => {
           this.cardCvcComplete = event.complete;
           this.cardErrors = event.error ? event.error.message : null;
@@ -99,7 +102,6 @@ export class CheckoutPaymentComponent implements OnInit {
         this.toast.error(paymentResult.error.message ?? 'The payment could not be completed.');
       }
     } catch (error: any) {
-      console.log(error);
       this.toast.error(error.message);
     } finally {
       this.loading = false;
@@ -112,7 +114,7 @@ export class CheckoutPaymentComponent implements OnInit {
       payment_method: {
         card: this.cardNumber!,
         billing_details: {
-          name: this.checkoutForm?.get('paymentForm')?.get('nameOnCard')?.value
+          name: this.checkoutForm()?.get('paymentForm')?.get('nameOnCard')?.value
         }
       }
     });
@@ -127,8 +129,9 @@ export class CheckoutPaymentComponent implements OnInit {
   }
 
   private getOrderToCreate(basket: Basket): OrderToCreate {
-    const deliveryMethodId = this.checkoutForm?.get('deliveryForm')?.get('deliveryMethod')?.value;
-    const shipToAddress = this.checkoutForm?.get('addressForm')?.value as Address;
+    const checkoutForm = this.checkoutForm();
+    const deliveryMethodId = checkoutForm?.get('deliveryForm')?.get('deliveryMethod')?.value;
+    const shipToAddress = checkoutForm?.get('addressForm')?.value as Address;
     if (!deliveryMethodId || !shipToAddress) throw new Error('Problem with basket');
     return {
       basketId: basket.id,

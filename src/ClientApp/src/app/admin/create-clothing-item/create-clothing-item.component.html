@@ -9,65 +9,87 @@
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Name</mat-label>
                 <input matInput formControlName="name" type="text">
-                <mat-error *ngIf="clothingItemForm.get('name')?.invalid">
-                  Please enter a valid name.
-                </mat-error>
+                @if (clothingItemForm.get('name')?.invalid) {
+                  <mat-error>
+                    Please enter a valid name.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Description</mat-label>
                 <input matInput formControlName="description" type="text">
-                <mat-error *ngIf="clothingItemForm.get('description')?.invalid">
-                  Please enter a valid description.
-                </mat-error>
+                @if (clothingItemForm.get('description')?.invalid) {
+                  <mat-error>
+                    Please enter a valid description.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Price</mat-label>
                 <input matInput formControlName="price" type="number">
-                <mat-error *ngIf="clothingItemForm.get('price')?.invalid">
-                  Please enter a valid price.
-                </mat-error>
+                @if (clothingItemForm.get('price')?.invalid) {
+                  <mat-error>
+                    Please enter a valid price.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Gender</mat-label>
                 <mat-select formControlName="gender">
-                  <mat-option *ngFor="let gender of genders" [value]="gender">{{ gender }}</mat-option>
+                  @for (gender of genders; track gender) {
+                    <mat-option [value]="gender">{{ gender }}</mat-option>
+                  }
                 </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('gender')?.invalid">
-                  Please select a gender.
-                </mat-error>
+                @if (clothingItemForm.get('gender')?.invalid) {
+                  <mat-error>
+                    Please select a gender.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Size</mat-label>
                 <mat-select formControlName="size">
-                  <mat-option *ngFor="let size of sizes" [value]="size">{{ size }}</mat-option>
+                  @for (size of sizes; track size) {
+                    <mat-option [value]="size">{{ size }}</mat-option>
+                  }
                 </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('size')?.invalid">
-                  Please select a size.
-                </mat-error>
+                @if (clothingItemForm.get('size')?.invalid) {
+                  <mat-error>
+                    Please select a size.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Category</mat-label>
                 <mat-select formControlName="category">
-                  <mat-option *ngFor="let category of categories" [value]="category">{{ category }}</mat-option>
+                  @for (category of categories; track category) {
+                    <mat-option [value]="category">{{ category }}</mat-option>
+                  }
                 </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('category')?.invalid">
-                  Please select a category.
-                </mat-error>
+                @if (clothingItemForm.get('category')?.invalid) {
+                  <mat-error>
+                    Please select a category.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="fill" class="form-element">
                 <mat-label>Brand</mat-label>
                 <mat-select formControlName="brand">
-                  <mat-option *ngFor="let brand of brands" [value]="brand.id">{{ brand.name }}</mat-option>
+                  @for (brand of brands; track brand) {
+                    <mat-option [value]="brand.id">{{ brand.name }}</mat-option>
+                  }
                 </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('brand')?.invalid">
-                  Please select a brand.
-                </mat-error>
+                @if (clothingItemForm.get('brand')?.invalid) {
+                  <mat-error>
+                    Please select a brand.
+                  </mat-error>
+                }
               </mat-form-field>
 
               <button mat-raised-button color="primary" type="submit" [disabled]="clothingItemForm.invalid" class="form-element">
@@ -78,22 +100,24 @@
             <h2>Existing Clothing Items</h2>
             <table class="table">
               <thead>
-              <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
-                <th>Actions</th>
-              </tr>
+                <tr>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
               </thead>
               <tbody>
-              <tr *ngFor="let item of clothingItems">
-                <td>{{item.name}}</td>
-                <td>{{item.description}}</td>
-                <td>{{item.price}}</td>
-                <td>
-                  <button mat-button color="warn" (click)="deleteClothingItem(item.id)">Delete</button>
-                </td>
-              </tr>
+                @for (item of clothingItems; track item) {
+                  <tr>
+                    <td>{{item.name}}</td>
+                    <td>{{item.description}}</td>
+                    <td>{{item.price}}</td>
+                    <td>
+                      <button mat-button color="warn" (click)="deleteClothingItem(item.id)">Delete</button>
+                    </td>
+                  </tr>
+                }
               </tbody>
             </table>
           </mat-card-content>

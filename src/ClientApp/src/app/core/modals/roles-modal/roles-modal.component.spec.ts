@@ -9,17 +9,16 @@ import { RolesModalComponent } from './roles-modal.component';
 describe('RolesModalComponent', () => {
   function create(selectedRoles: string[]) {
     TestBed.configureTestingModule({
-      imports: [FormsModule, MatCheckboxModule],
-      declarations: [RolesModalComponent],
-      schemas: [NO_ERRORS_SCHEMA],
-      providers: [
+    imports: [FormsModule, MatCheckboxModule, RolesModalComponent],
+    schemas: [NO_ERRORS_SCHEMA],
+    providers: [
         ...testProviders,
         {
-          provide: MAT_DIALOG_DATA,
-          useValue: { username: 'bob', availableRoles: ['Administrator', 'Buyer'], selectedRoles }
+            provide: MAT_DIALOG_DATA,
+            useValue: { username: 'bob', availableRoles: ['Administrator', 'Buyer'], selectedRoles }
         }
-      ]
-    });
+    ]
+});
     const fixture = TestBed.createComponent(RolesModalComponent);
     fixture.detectChanges();
     return fixture.componentInstance;

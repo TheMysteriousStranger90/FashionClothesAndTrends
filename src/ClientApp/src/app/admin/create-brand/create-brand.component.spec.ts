@@ -10,10 +10,10 @@ describe('CreateBrandComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...testProviders],
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [CreateBrandComponent]
-    });
+    imports: [CreateBrandComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(CreateBrandComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

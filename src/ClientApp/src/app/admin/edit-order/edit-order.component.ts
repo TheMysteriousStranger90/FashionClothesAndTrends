@@ -1,19 +1,33 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import {ToastService} from '../../core/services/toast.service';
 import {CheckoutService} from '../../checkout/checkout.service';
 import {OrdersService} from '../../orders/orders.service';
 import {DeliveryMethod} from '../../shared/models/delivery-method';
 import {Order, OrderItem, OrderUpdate} from '../../shared/models/order';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
+import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
+import { MatButton } from '@angular/material/button';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-edit-order',
-  templateUrl: './edit-order.component.html',
-  styleUrls: ['./edit-order.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-edit-order',
+    templateUrl: './edit-order.component.html',
+    styleUrls: ['./edit-order.component.sass'],
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatRadioGroup, MatRadioButton, CurrencyPipe, DatePipe]
 })
 export class EditOrderComponent implements OnInit {
+  private ordersService = inject(OrdersService);
+  private fb = inject(FormBuilder);
+  private checkoutService = inject(CheckoutService);
+  private toast = inject(ToastService);
+  // Rewritten with signals in the admin redesign; until then async results must mark the view dirty.
+  private cdr = inject(ChangeDetectorRef);
+
   orders: Order[] = [];
   selectedOrder: Order | null = null;
   editOrderForm: FormGroup;
@@ -21,12 +35,7 @@ export class EditOrderComponent implements OnInit {
   deliveryMethods: DeliveryMethod[] = [];
   initialSubtotal: number = 0
 
-  constructor(
-    private ordersService: OrdersService,
-    private fb: FormBuilder,
-    private checkoutService: CheckoutService,
-    private toast: ToastService
-  ) {
+  constructor() {
     this.editOrderForm = this.fb.group({
       deliveryMethodId: ['', Validators.required],
       shipToAddress: this.fb.group({
@@ -51,8 +60,10 @@ export class EditOrderComponent implements OnInit {
 
   loadAllOrders(): void {
     this.ordersService.getAllOrders().subscribe({
-      next: (orders) => this.orders = orders,
-      error: (err) => console.error('Error loading all orders', err)
+      next: (orders) => {
+        this.orders = orders;
+        this.cdr.markForCheck();
+      }
     });
 
     this.editOrderForm.get('deliveryMethodId')!.valueChanges.subscribe(() => {
@@ -90,8 +101,10 @@ export class EditOrderComponent implements OnInit {
 
   loadDeliveryMethods(): void {
     this.checkoutService.getDeliveryMethods().subscribe({
-      next: (methods) => this.deliveryMethods = methods,
-      error: (err) => console.error('Error loading delivery methods', err)
+      next: (methods) => {
+        this.deliveryMethods = methods;
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -135,17 +148,12 @@ export class EditOrderComponent implements OnInit {
     if (this.selectedOrder && this.editOrderForm.valid) {
       const updatedOrder: OrderUpdate = this.editOrderForm.value;
 
-      console.log('Updated Order:', updatedOrder);
-
       this.ordersService.updateUserOrder(this.selectedOrder.id, updatedOrder).subscribe({
         next: (order) => {
           this.toast.success('Order updated successfully');
           this.loadAllOrders();
           this.selectedOrder = null;
-        },
-        error: (err) => {
-          this.toast.error('Error updating order');
-          console.error('Error updating order', err);
+          this.cdr.markForCheck();
         }
       });
     }

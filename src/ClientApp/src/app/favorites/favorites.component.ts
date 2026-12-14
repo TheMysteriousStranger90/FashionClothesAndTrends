@@ -1,19 +1,22 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import {FavoriteItemDto} from '../shared/models/favorite-item';
 import {FavoritesService} from './favorites.service';
+import { MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardSubtitle, MatCardActions } from '@angular/material/card';
+import { CurrencyPipe } from '@angular/common';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-favorites',
-  templateUrl: './favorites.component.html',
-  styleUrls: ['./favorites.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-favorites',
+    templateUrl: './favorites.component.html',
+    styleUrls: ['./favorites.component.sass'],
+    imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardSubtitle, MatCardActions, MatButton, CurrencyPipe]
 })
 export class FavoritesComponent implements OnInit {
-  favoriteItems: FavoriteItemDto[] = [];
+  private favoritesService = inject(FavoritesService);
+  private cdr = inject(ChangeDetectorRef);
 
-  constructor(private favoritesService: FavoritesService, private cdr: ChangeDetectorRef) {
-  }
+  favoriteItems: FavoriteItemDto[] = [];
 
   ngOnInit(): void {
     this.loadFavorites();
