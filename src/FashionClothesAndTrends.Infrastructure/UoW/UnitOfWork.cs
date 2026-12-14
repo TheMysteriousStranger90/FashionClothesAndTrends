@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace FashionClothesAndTrends.Infrastructure.UoW;
 
+// The DbContext is owned by the DI scope, which disposes it; the unit of work only borrows it.
 public class UnitOfWork : IUnitOfWork
 {
     private readonly ApplicationDbContext _context;
@@ -97,23 +98,5 @@ public class UnitOfWork : IUnitOfWork
     public async Task<int> SaveAsync()
     {
         return await _context.SaveChangesAsync();
-    }
-
-    private bool _disposed;
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (!_disposed && disposing)
-        {
-            _context.Dispose();
-        }
-
-        _disposed = true;
-    }
-
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this);
     }
 }

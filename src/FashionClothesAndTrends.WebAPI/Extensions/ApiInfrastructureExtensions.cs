@@ -1,8 +1,12 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Threading.RateLimiting;
 using Asp.Versioning;
-using FashionClothesAndTrends.WebAPI.Filters;
+using FashionClothesAndTrends.Application.Exceptions;
+using FashionClothesAndTrends.WebAPI.Errors;
 using Hangfire;
 using Hangfire.SqlServer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
 
 namespace FashionClothesAndTrends.WebAPI.Extensions;
@@ -16,8 +20,8 @@ public static class ApiInfrastructureExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
+        services.AddConfiguredProblemDetails();
         services.AddHttpContextAccessor();
-        services.AddScoped<HangfireAuthorizationFilter>();
 
         services.AddConfiguredCors(configuration, environment);
         services.AddConfiguredRateLimiting(configuration);
@@ -25,6 +29,26 @@ public static class ApiInfrastructureExtensions
         services.AddConfiguredApiVersioning();
         services.AddConfiguredHangfire(configuration);
         services.AddResponseCaching();
+
+        return services;
+    }
+
+    public static IServiceCollection AddConfiguredProblemDetails(this IServiceCollection services)
+    {
+        // Every error body is RFC 9457 ProblemDetails with a stable "code" and the "traceId"
+        // that ties it to the server logs; [ApiController] validation and empty 4xx/5xx
+        // responses (via UseStatusCodePages) pass through the same customization.
+        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+        {
+            var problem = context.ProblemDetails;
+            var isValidation = problem is ValidationProblemDetails or HttpValidationProblemDetails;
+
+            problem.Extensions.TryAdd("code",
+                isValidation ? ErrorCodes.ValidationFailed : ErrorCodes.ForStatus(problem.Status ?? 500));
+            problem.Extensions["traceId"] = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
+            problem.Instance ??= context.HttpContext.Request.Path;
+        });
+        services.AddExceptionHandler<ApplicationExceptionHandler>();
 
         return services;
     }
@@ -83,10 +107,22 @@ public static class ApiInfrastructureExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            // Tell clients when to retry; the empty 429 body becomes ProblemDetails via UseStatusCodePages.
+            options.OnRejected = (context, _) =>
+            {
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                {
+                    context.HttpContext.Response.Headers.RetryAfter =
+                        ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                }
+
+                return ValueTask.CompletedTask;
+            };
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 RateLimitPartition.GetFixedWindowLimiter(
-                    partitionKey: context.User.Identity?.Name ??
-                                  context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                    partitionKey: context.User.Identity?.Name is { Length: > 0 } userName
+                        ? $"user:{userName}"
+                        : $"ip:{context.Connection.RemoteIpAddress}",
                     factory: _ => new FixedWindowRateLimiterOptions
                     {
                         AutoReplenishment = true,
@@ -137,7 +173,12 @@ public static class ApiInfrastructureExtensions
             options.DefaultApiVersion = new ApiVersion(1, 0);
             options.AssumeDefaultVersionWhenUnspecified = true;
             options.ReportApiVersions = true;
-        });
+            options.ApiVersionReader = new QueryStringApiVersionReader();
+        })
+            // Without AddMvc() the [ApiVersion] attributes on controllers are ignored.
+            .AddMvc()
+            // Group name "v1" matches the Swagger document registered in SwaggerServiceExtensions.
+            .AddApiExplorer(options => options.GroupNameFormat = "'v'VVV");
 
         return services;
     }

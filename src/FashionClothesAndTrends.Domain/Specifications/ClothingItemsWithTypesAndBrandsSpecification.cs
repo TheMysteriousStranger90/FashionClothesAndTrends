@@ -1,4 +1,5 @@
-﻿using FashionClothesAndTrends.Domain.Entities;
+using System.Diagnostics.CodeAnalysis;
+using FashionClothesAndTrends.Domain.Entities;
 
 namespace FashionClothesAndTrends.Domain.Specifications
 {
@@ -9,8 +10,12 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(x => x.ClothingItemPhotos);
             AddInclude(x => x.ClothingBrand);
+            AsReadOnly();
         }
 
+        [SuppressMessage("Globalization", "CA1304", Justification = "Expression is translated to SQL LOWER(); .NET culture rules do not apply.")]
+        [SuppressMessage("Globalization", "CA1311", Justification = "Expression is translated to SQL LOWER(); .NET culture rules do not apply.")]
+        [SuppressMessage("Performance", "CA1862", Justification = "StringComparison overloads are not translatable by EF Core.")]
         public ClothingItemsWithTypesAndBrandsSpecification(ClothingSpecParams clothingSpecParams)
             : base(x =>
                 (string.IsNullOrEmpty(clothingSpecParams.Search) ||
@@ -24,6 +29,7 @@ namespace FashionClothesAndTrends.Domain.Specifications
         {
             AddInclude(x => x.ClothingItemPhotos);
             AddInclude(x => x.ClothingBrand);
+            AsReadOnly();
             ApplyPaging(clothingSpecParams.PageSize * (clothingSpecParams.PageIndex - 1), clothingSpecParams.PageSize);
 
             if (!string.IsNullOrEmpty(clothingSpecParams.Sort))

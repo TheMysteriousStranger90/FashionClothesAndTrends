@@ -1,30 +1,28 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { OrdersService } from '../orders.service';
-import { ActivatedRoute } from '@angular/router';
-import { BreadcrumbService } from 'xng-breadcrumb';
-import { OrderToReturn } from 'src/app/shared/models/order-to-return';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
+import { OrderStatusComponent } from '../order-status.component';
+import { PRODUCT_IMAGE_FALLBACK, useFallbackImage } from '../../shop/product-image';
+import { OrderToReturn } from '../../shared/models/order-to-return';
+import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-order-detailed',
-  templateUrl: './order-detailed.component.html',
-  styleUrls: ['./order-detailed.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-order-detailed',
+    templateUrl: './order-detailed.component.html',
+    styleUrl: './order-detailed.component.sass',
+    imports: [RouterLink, MatButton, MatIcon, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
 })
 export class OrderDetailedComponent implements OnInit {
-  order?: OrderToReturn;
-  displayedColumns: string[] = ['product', 'price', 'quantity', 'total'];
+  private ordersService = inject(OrdersService);
+  private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
-  constructor(
-    private ordersService: OrdersService,
-    private route: ActivatedRoute,
-    private bcService: BreadcrumbService,
-    private cdr: ChangeDetectorRef
-  ) {
-    this.bcService.set('@OrderDetailed', ' ');
-  }
+  order?: OrderToReturn;
+  protected readonly fallbackImage = PRODUCT_IMAGE_FALLBACK;
+  protected readonly useFallbackImage = useFallbackImage;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -32,35 +30,32 @@ export class OrderDetailedComponent implements OnInit {
       this.ordersService.getOrderDetailed(id).subscribe({
         next: order => {
           this.order = order;
-          this.bcService.set('@OrderDetailed', `Order# ${order.id} - ${order.status}`);
           this.cdr.markForCheck();
         }
       });
     }
   }
 
-  saveAsPDF(): void {
+  /** Exports the order as a PDF. The PDF libraries are loaded on demand, so they cost nothing until used. */
+  async saveAsPDF(): Promise<void> {
     const data = document.getElementById('order-details');
-    const button = document.querySelector('.search-button') as HTMLElement;
-    if (data && button) {
-      button.style.display = 'none';
-      this.cdr.detectChanges();
-      html2canvas(data, { useCORS: true, scale: 2 }).then(canvas => {
-        const imgWidth = 208;
-        const imgHeight = canvas.height * imgWidth / canvas.width;
-        const contentDataURL = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        pdf.addImage(contentDataURL, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save('order-details.pdf');
-        button.style.display = 'block';
-        this.cdr.markForCheck();
-      }).catch(error => {
-        console.error('Error creating canvas:', error);
-        button.style.display = 'block';
-        this.cdr.markForCheck();
-      });
-    } else {
-      console.error('Element not found');
+    if (!data) return;
+
+    data.classList.add('is-exporting');
+    try {
+      const [{default: html2canvas}, {default: jsPDF}] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf')
+      ]);
+      const canvas = await html2canvas(data, {useCORS: true, scale: 2});
+      const imgWidth = 208;
+      const imgHeight = canvas.height * imgWidth / canvas.width;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, imgWidth, imgHeight);
+      pdf.save(`order-${this.order?.id ?? 'details'}.pdf`);
+    } finally {
+      data.classList.remove('is-exporting');
+      this.cdr.markForCheck();
     }
   }
 }

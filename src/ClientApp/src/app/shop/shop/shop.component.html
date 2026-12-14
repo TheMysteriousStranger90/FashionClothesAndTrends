@@ -1,85 +1,105 @@
-<mat-card class="mat-elevation-z8">
-  <mat-card-content>
-    <div class="header">
-      <div class="sort-section">
-        <mat-form-field appearance="fill" class="spacing">
-          <mat-label>Sort</mat-label>
-          <mat-select (selectionChange)="onSortSelected($event)">
-            <mat-option *ngFor="let sort of sortOptions" [value]="sort.value">
-              {{ sort.name }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
+@let p = params();
+<section class="page shop">
+  <header class="shop__head">
+    <h1 class="page-title">Shop</h1>
+    <p class="shop__count" aria-live="polite">
+      @if (!loading()) {
+        {{ totalCount() }} {{ totalCount() === 1 ? 'piece' : 'pieces' }}
+      }
+    </p>
+  </header>
 
-      <div class="filter-section">
-        <mat-form-field appearance="fill" class="spacing">
-          <mat-label>Gender</mat-label>
-          <mat-select (selectionChange)="onGenderSelected($event)" [(value)]="clothingParams.gender">
-            <mat-option [value]="null">All</mat-option>
-            <mat-option *ngFor="let gender of genderOptions" [value]="gender">
-              {{ gender }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+  <div class="shop__toolbar">
+    <div class="shop__filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Sort by</mat-label>
+        <mat-select [value]="p.sort" (selectionChange)="filter({sort: $event.value})">
+          @for (option of sortOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-        <mat-form-field appearance="fill" class="spacing">
-          <mat-label>Category</mat-label>
-          <mat-select (selectionChange)="onCategorySelected($event)" [(value)]="clothingParams.category">
-            <mat-option [value]="null">All</mat-option>
-            <mat-option *ngFor="let category of categoryOptions" [value]="category">
-              {{ category }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Gender</mat-label>
+        <mat-select [value]="p.gender ?? null" (selectionChange)="filter({gender: $event.value ?? undefined})">
+          <mat-option [value]="null">All</mat-option>
+          @for (gender of genderOptions; track gender) {
+            <mat-option [value]="gender">{{ gender }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-        <mat-form-field appearance="fill" class="mb-4">
-          <mat-label>Size</mat-label>
-          <mat-select (selectionChange)="onSizeSelected($event)" [(value)]="clothingParams.size">
-            <mat-option [value]="null">All</mat-option>
-            <mat-option *ngFor="let size of sizeOptions" [value]="size">
-              {{ size }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Category</mat-label>
+        <mat-select [value]="p.category ?? null" (selectionChange)="filter({category: $event.value ?? undefined})">
+          <mat-option [value]="null">All</mat-option>
+          @for (category of categoryOptions; track category) {
+            <mat-option [value]="category">{{ category }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-      <div class="search-section">
-        <mat-form-field class="spacing">
-          <input matInput (keyup.enter)="onSearch()" placeholder="Search" #search>
-        </mat-form-field>
-        <button mat-raised-button color="primary" (click)="onSearch()" class="search-button">Search</button>
-        <button mat-raised-button color="accent" (click)="onReset()">Reset</button>
-      </div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Size</mat-label>
+        <mat-select [value]="p.size ?? null" (selectionChange)="filter({size: $event.value ?? undefined})">
+          <mat-option [value]="null">All</mat-option>
+          @for (size of sizeOptions; track size) {
+            <mat-option [value]="size">{{ size }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     </div>
 
-    <div class="main-content">
-      <div class="sidebar">
-        <section class="col-3">
-          <h5 class="text ms-3 brands-header">BRANDS</h5>
-          <mat-nav-list class="brand-list">
-            <mat-list-item my-3 *ngFor="let brand of brands" (click)="onBrandSelected(brand.id)"
-                           [class.active]="brand.id === clothingParams.clothingBrandId">
+    <form class="shop__search" role="search" (submit)="$event.preventDefault(); onSearch(search.value)">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <mat-label>Search</mat-label>
+        <input matInput #search type="search" [value]="p.search" autocomplete="off">
+      </mat-form-field>
+      <button mat-flat-button type="submit">Search</button>
+      <button mat-button type="button" (click)="onReset(search)">Reset</button>
+    </form>
+  </div>
+
+  <div class="shop__body">
+    <nav class="shop__brands" aria-label="Brands">
+      <h2 class="shop__brands-title">Brands</h2>
+      <ul class="shop__brand-list">
+        @for (brand of brands(); track brand.id) {
+          <li>
+            <button type="button" class="brand" [class.is-active]="isBrandSelected(brand)"
+                    [attr.aria-pressed]="isBrandSelected(brand)"
+                    (click)="filter({clothingBrandId: brand.id || undefined})">
               {{ brand.name }}
-            </mat-list-item>
-          </mat-nav-list>
-        </section>
-      </div>
+            </button>
+          </li>
+        }
+      </ul>
+    </nav>
 
-      <div class="product-list">
-        <div class="row" *ngIf="products.length > 0">
-          <div class="col-2" *ngFor="let product of products">
-            <app-clothing-item [product]="product"></app-clothing-item>
-          </div>
+    <div class="shop__results" [class.is-loading]="loading()">
+      @if (products().length > 0) {
+        <ul class="shop__grid">
+          @for (product of products(); track product.id) {
+            <li><app-clothing-item [product]="product"/></li>
+          }
+        </ul>
+
+        <mat-paginator class="shop__pager"
+                       [length]="totalCount()"
+                       [pageSize]="p.pageSize"
+                       [pageIndex]="p.pageIndex - 1"
+                       [pageSizeOptions]="pageSizeOptions"
+                       (page)="onPageChanged($event)"
+                       aria-label="Choose a page of products"/>
+      } @else if (!loading()) {
+        <div class="shop__empty">
+          <h2 class="shop__empty-title">Nothing matches these filters</h2>
+          <p>Try another size or category, or clear the filters to see the whole collection.</p>
+          <button mat-flat-button type="button" (click)="onReset(search)">Clear filters</button>
         </div>
-      </div>
+      }
     </div>
-  </mat-card-content>
-</mat-card>
-
-<mat-paginator [length]="totalCount"
-               [pageSize]="clothingParams.pageSize"
-               [pageIndex]="clothingParams.pageIndex - 1"
-               [pageSizeOptions]="[3, 6, 12]"
-               (page)="onPageChanged($event)">
-</mat-paginator>
+  </div>
+</section>

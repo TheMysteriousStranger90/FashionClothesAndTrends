@@ -1,8 +1,45 @@
-.orders-card
-  background-color: #222
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1.5rem
+.orders
+  margin: 0
+  padding: 0
+  list-style: none
+  border-top: 1px solid var(--fct-seam)
 
-.orders-content
-  padding: 1rem
+.order
+  display: grid
+  grid-template-columns: minmax(0, 1fr) auto 7rem auto
+  gap: var(--fct-space-5)
+  align-items: center
+  padding: var(--fct-space-4) var(--fct-space-2)
+  border-bottom: 1px solid var(--fct-seam)
+  color: var(--fct-ink)
+  text-decoration: none
+  transition: background-color var(--fct-duration) var(--fct-ease)
+
+  &:hover
+    background: var(--fct-surface-sunken)
+
+.order__main
+  display: flex
+  flex-direction: column
+
+.order__date
+  font-weight: 600
+
+.order__meta
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+
+.order__total
+  text-align: right
+  font-variant-numeric: tabular-nums
+
+.order__chevron
+  color: var(--fct-graphite)
+
+@media (max-width: 560px)
+  .order
+    grid-template-columns: minmax(0, 1fr) auto
+    row-gap: var(--fct-space-2)
+
+  .order__chevron
+    display: none

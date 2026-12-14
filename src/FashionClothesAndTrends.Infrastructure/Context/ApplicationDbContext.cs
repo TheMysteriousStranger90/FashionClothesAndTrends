@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using FashionClothesAndTrends.Infrastructure.Configurations;
 using FashionClothesAndTrends.Infrastructure.SeedData;
@@ -34,27 +34,26 @@ public class ApplicationDbContext : IdentityDbContext<User, AppRole, string,
     public DbSet<ClothingItemPhoto> ClothingItemPhotos { get; set; }
     public DbSet<Coupon> Coupons { get; set; }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(modelBuilder);
+        base.OnModelCreating(builder);
 
-        modelBuilder.ApplyConfiguration(new UserConfiguration());
-        modelBuilder.ApplyConfiguration(new AppRoleConfiguration());
-        modelBuilder.ApplyConfiguration(new ClothingItemConfiguration());
-        modelBuilder.ApplyConfiguration(new CommentConfiguration());
-        modelBuilder.ApplyConfiguration(new RatingConfiguration());
-        modelBuilder.ApplyConfiguration(new FavoriteConfiguration());
-        modelBuilder.ApplyConfiguration(new LikeDislikeConfiguration());
-        modelBuilder.ApplyConfiguration(new DeliveryMethodConfiguration());
-        modelBuilder.ApplyConfiguration(new OrderItemConfiguration());
-        modelBuilder.ApplyConfiguration(new OrderConfiguration());
-        modelBuilder.ApplyConfiguration(new WishlistConfiguration());
-        modelBuilder.ApplyConfiguration(new WishlistItemConfiguration());
-        modelBuilder.ApplyConfiguration(new OrderHistoryConfiguration());
-        modelBuilder.ApplyConfiguration(new OrderItemHistoryConfiguration());
-        modelBuilder.ApplyConfiguration(new UserPhotoConfiguration());
-        modelBuilder.ApplyConfiguration(new ClothingItemConfiguration());
+        builder.ApplyConfiguration(new UserConfiguration());
+        builder.ApplyConfiguration(new AppRoleConfiguration());
+        builder.ApplyConfiguration(new ClothingItemConfiguration());
+        builder.ApplyConfiguration(new CommentConfiguration());
+        builder.ApplyConfiguration(new RatingConfiguration());
+        builder.ApplyConfiguration(new FavoriteConfiguration());
+        builder.ApplyConfiguration(new LikeDislikeConfiguration());
+        builder.ApplyConfiguration(new DeliveryMethodConfiguration());
+        builder.ApplyConfiguration(new OrderItemConfiguration());
+        builder.ApplyConfiguration(new OrderConfiguration());
+        builder.ApplyConfiguration(new WishlistConfiguration());
+        builder.ApplyConfiguration(new WishlistItemConfiguration());
+        builder.ApplyConfiguration(new OrderHistoryConfiguration());
+        builder.ApplyConfiguration(new OrderItemHistoryConfiguration());
+        builder.ApplyConfiguration(new UserPhotoConfiguration());
 
-        SeedDataInitializer.ContextSeed(modelBuilder);
+        SeedDataInitializer.ContextSeed(builder);
     }
 }

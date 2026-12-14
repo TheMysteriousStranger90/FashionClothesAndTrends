@@ -1,14 +1,14 @@
-<mat-dialog-content class="mat-typography">
-  <h2 mat-dialog-title>Edit Roles for {{username}}</h2>
-  <form #rolesForm="ngForm" id="rolesForm">
-    <mat-checkbox *ngFor="let role of availableRoles"
-                  [(ngModel)]="roleSelections[role]"
-                  [ngModelOptions]="{standalone: true}"
-                  (ngModelChange)="updateChecked(role)">
-      {{role}}
-    </mat-checkbox>
-  </form>
+<h2 mat-dialog-title>Roles for {{ username }}</h2>
+<mat-dialog-content>
+  <div class="roles" role="group" [attr.aria-label]="'Roles for ' + username">
+    @for (role of availableRoles; track role) {
+      <mat-checkbox [(ngModel)]="roleSelections[role]" [ngModelOptions]="{standalone: true}" (ngModelChange)="updateChecked(role)">
+        {{ role }}
+      </mat-checkbox>
+    }
+  </div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button (click)="dialogRef.close(selectedRoles)">Submit</button>
+  <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
+  <button mat-flat-button type="button" (click)="dialogRef.close(selectedRoles)">Save roles</button>
 </mat-dialog-actions>

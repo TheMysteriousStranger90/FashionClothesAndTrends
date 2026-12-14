@@ -78,7 +78,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().HaveCount(2);
@@ -95,7 +95,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().HaveCount(1);
@@ -113,7 +113,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().HaveCount(2);
@@ -130,7 +130,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().HaveCount(1);
@@ -146,7 +146,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().BeInAscendingOrder(i => i.Price);
@@ -163,7 +163,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().BeInDescendingOrder(i => i.Price);
@@ -178,7 +178,7 @@ public class SpecificationEvaluatorTests : IDisposable
         var spec = new ClothingItemsWithTypesAndBrandsSpecification(existingItem.Id);
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().HaveCount(1);
@@ -195,7 +195,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert - at least our 3 seeded items
         result.Count.Should().BeGreaterThanOrEqualTo(3);
@@ -211,7 +211,7 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().OnlyContain(i => i.Size == Size.S);
@@ -228,12 +228,31 @@ public class SpecificationEvaluatorTests : IDisposable
         });
 
         // Act
-        var result = SpecificationEvaluator<ClothingItem>.GetQuery(_context.ClothingItems, spec).ToList();
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems, spec).ToList();
 
         // Assert
         result.Should().HaveCount(3);
         result.Should().OnlyContain(i => i.ClothingBrandId == _brandId);
     }
 
-    public void Dispose() => _context.Dispose();
+    [Fact]
+    public void GetQuery_WithReadOnlySpecification_DoesNotTrackResults()
+    {
+        // Arrange
+        _context.ChangeTracker.Clear();
+        var spec = new ClothingItemsWithTypesAndBrandsSpecification(new ClothingSpecParams());
+
+        // Act
+        var result = SpecificationEvaluator.GetQuery(_context.ClothingItems.AsQueryable(), spec).ToList();
+
+        // Assert
+        result.Should().NotBeEmpty();
+        _context.ChangeTracker.Entries().Should().BeEmpty();
+    }
+
+    public void Dispose()
+    {
+        _context.Dispose();
+        GC.SuppressFinalize(this);
+    }
 }

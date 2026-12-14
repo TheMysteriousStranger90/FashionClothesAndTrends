@@ -1,0 +1,53 @@
+@use '@angular/material' as mat;
+@use './theme-colors' as palette;
+
+// Material 3 theme generated from the oxblood accent. `theme-type: color-scheme` emits
+// light-dark() system tokens, so the same CSS serves both schemes.
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      primary: palette.$primary-palette,
+      tertiary: palette.$tertiary-palette,
+      theme-type: color-scheme
+    ),
+    typography: (
+      plain-family: 'Hanken Grotesk Variable',
+      brand-family: 'Hanken Grotesk Variable'
+    ),
+    density: 0
+  ));
+
+  // Pin the system roles Material components read to our own palette, so Material
+  // widgets and hand-written styles share exactly the same paper, ink and accent.
+  @include mat.theme-overrides((
+    background: var(--fct-paper),
+    on-background: var(--fct-ink),
+    surface: var(--fct-paper),
+    on-surface: var(--fct-ink),
+    on-surface-variant: var(--fct-graphite),
+    surface-container-lowest: var(--fct-surface),
+    surface-container-low: var(--fct-surface),
+    surface-container: var(--fct-surface),
+    surface-container-high: var(--fct-surface),
+    surface-container-highest: var(--fct-surface-sunken),
+    outline: var(--fct-seam-strong),
+    outline-variant: var(--fct-seam),
+    primary: var(--fct-oxblood),
+    error: var(--fct-danger)
+  ));
+
+  // Buttons follow the 6px control radius instead of Material's pill shape.
+  @include mat.button-overrides((
+    filled-container-shape: var(--fct-radius),
+    outlined-container-shape: var(--fct-radius),
+    protected-container-shape: var(--fct-radius),
+    text-container-shape: var(--fct-radius),
+    tonal-container-shape: var(--fct-radius)
+  ));
+}
+
+html.theme-dark {
+  color-scheme: dark;
+}

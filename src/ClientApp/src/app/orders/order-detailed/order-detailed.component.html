@@ -1,76 +1,48 @@
-<mat-card class="order-detailed-card">
-  <mat-card-header class="order-detailed-header">
-    <mat-card-title>Order Details</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="order-detailed-content" id="order-details">
-    <div class="container mt-5" *ngIf="order">
-      <div class="row">
-        <div class="col-8">
-          <mat-card>
-            <mat-card-content>
-              <table mat-table [dataSource]="order.orderItems" class="mat-elevation-z8" style="color: whitesmoke;">
-                <ng-container matColumnDef="product">
-                  <th mat-header-cell *matHeaderCellDef>Product</th>
-                  <td mat-cell *matCellDef="let item">
-                    <div class="p-2">
-                      <div class="ml-3 d-inline-block align-middle">
-                        <h5 class="mb-0">{{ item.clothingItemName }}</h5>
-                      </div>
-                    </div>
-                  </td>
-                </ng-container>
+<section class="page">
+  <a class="back" routerLink="/orders"><mat-icon aria-hidden="true">arrow_back</mat-icon>All orders</a>
 
-                <ng-container matColumnDef="price">
-                  <th mat-header-cell *matHeaderCellDef>Price</th>
-                  <td mat-cell *matCellDef="let item"><strong>{{ item.price | currency }}</strong></td>
-                </ng-container>
-
-                <ng-container matColumnDef="quantity">
-                  <th mat-header-cell *matHeaderCellDef>Quantity</th>
-                  <td mat-cell *matCellDef="let item"><span class="font-weight-bold px-2">{{ item.quantity }}</span>
-                  </td>
-                </ng-container>
-
-                <ng-container matColumnDef="total">
-                  <th mat-header-cell *matHeaderCellDef>Total</th>
-                  <td mat-cell *matCellDef="let item"><strong>{{ item.price * item.quantity | currency }}</strong></td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-              </table>
-            </mat-card-content>
-          </mat-card>
+  @if (order; as o) {
+    <div id="order-details" class="detail">
+      <header class="detail__head">
+        <div>
+          <h1 class="page-title">Order {{ o.id | slice: 0 : 8 }}</h1>
+          <p class="detail__date">Placed on {{ o.orderDate | date: 'd MMMM y, HH:mm' }}</p>
         </div>
-        <div class="col-4" style="margin-top: 0.5rem; padding: 0.5rem;">
-          <mat-card>
-            <mat-card-header>
-              <mat-card-title>Order Summary</mat-card-title>
-            </mat-card-header>
-            <mat-card-content style="color: whitesmoke;">
-              <ul class="list-unstyled mb-1">
-                <li class="d-flex justify-content-between py-3 border-bottom">
-                  <strong class="text">Order subtotal: </strong>
-                  <strong>{{ order.subtotal | currency }}</strong>
-                </li>
-                <li class="d-flex justify-content-between py-3 border-bottom">
-                  <strong class="text">Shipping and handling: </strong>
-                  <strong>{{ order.shippingPrice | currency }}</strong>
-                </li>
-                <li class="d-flex justify-content-between py-3 border-bottom">
-                  <strong class="text">Total: </strong>
-                  <strong>{{ order.total | currency }}</strong>
-                </li>
-                <li class="d-flex justify-content-between py-3 border-bottom">
-                  <strong class="text">Date: </strong>
-                  <strong>{{ order.orderDate | date: 'medium' }}</strong>
-                </li>
-              </ul>
-            </mat-card-content>
-          </mat-card>
-        </div>
+        <app-order-status [status]="o.status"/>
+      </header>
+
+      <div class="detail__layout">
+        <ul class="items">
+          @for (item of o.orderItems; track item.clothingItemId) {
+            <li class="item">
+              <img class="item__image" [src]="item.pictureUrl || fallbackImage" (error)="useFallbackImage($event)" alt="">
+              <div class="item__info">
+                <a class="item__name" [routerLink]="['/shop', item.clothingItemId]">{{ item.clothingItemName }}</a>
+                <span class="item__unit">{{ item.quantity }} × {{ item.price | currency }}</span>
+              </div>
+              <span class="item__total">{{ item.price * item.quantity | currency }}</span>
+            </li>
+          }
+        </ul>
+
+        <aside class="detail__aside">
+          <dl class="sums">
+            <div><dt>Subtotal</dt><dd>{{ o.subtotal | currency }}</dd></div>
+            <div><dt>Delivery ({{ o.deliveryMethod }})</dt><dd>{{ o.shippingPrice | currency }}</dd></div>
+            <div class="sums__total"><dt>Total</dt><dd>{{ o.total | currency }}</dd></div>
+          </dl>
+
+          <h2 class="detail__label">Delivering to</h2>
+          <address class="detail__address">
+            {{ o.shipToAddress.firstName }} {{ o.shipToAddress.lastName }}<br>
+            {{ o.shipToAddress.addressLine }}<br>
+            {{ o.shipToAddress.city }}, {{ o.shipToAddress.state }} {{ o.shipToAddress.postalCode }}<br>
+            {{ o.shipToAddress.country }}
+          </address>
+        </aside>
       </div>
     </div>
-    <button mat-raised-button color="primary" (click)="saveAsPDF()" class="search-button">Save to PDF</button>
-  </mat-card-content>
-</mat-card>
+
+    <button mat-stroked-button type="button" class="detail__pdf" (click)="saveAsPDF()">Download as PDF</button>
+  }
+</section>

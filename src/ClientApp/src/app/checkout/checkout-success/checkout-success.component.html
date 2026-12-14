@@ -1,22 +1,17 @@
-<div class="vh-100 gradient-custom">
-  <div class="container py-2 h-25">
-    <div class="row d-flex justify-content-center align-items-center h-100">
-      <div class="col-4 col-md-8 col-lg-6 col-xl-5">
-        <mat-card class="bg-primary mb-3" style="border-radius: 1rem;">
-          <mat-card-content class="p-3 text-center" style="color: #FFF;">
-            <div class="d-flex justify-content-center mb-3">
-              <mat-icon style="color: whitesmoke; font-size: 100px;">celebration</mat-icon>
-            </div>
-            <h2 class="fw-bold mb-2 text-uppercase" style="color: #FFF; text-align: center;">Thank you. Your order is confirmed</h2>
-            <p class="text-50 mb-5" style="color: #FFF; text-align: center;">Your order has not shipped yet!</p>
-            <div class="d-flex justify-content-center">
-              <button *ngIf="!order" mat-raised-button color="accent" routerLink="/orders" class="mt-3">
-                View your orders
-              </button>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
+<section class="page success">
+  <mat-icon class="success__icon" aria-hidden="true">check_circle</mat-icon>
+  <h1 class="page-title">Thank you, your order is placed</h1>
+  @if (order; as placed) {
+    <p class="page-lede">Order {{ placed.id | slice: 0 : 8 }} for {{ placed.total | currency }} is confirmed. We'll let you know when it ships.</p>
+  } @else {
+    <p class="page-lede">Your payment went through and the order is confirmed. We'll let you know when it ships.</p>
+  }
+  <div class="success__actions">
+    @if (order; as placed) {
+      <a mat-flat-button [routerLink]="['/orders', placed.id]">View this order</a>
+    } @else {
+      <a mat-flat-button routerLink="/orders">View your orders</a>
+    }
+    <a mat-button routerLink="/shop">Continue shopping</a>
   </div>
-</div>
+</section>

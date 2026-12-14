@@ -1,32 +1,29 @@
-.order-summary-card
-  background-color: #222
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1.5rem
-
-
-.order-summary-content
-  padding: 1rem
-
-.order-summary-note
-  font-style: italic
-  margin-bottom: 1rem
-  color: #ffffff
-
-.order-summary-list
-  list-style-type: none
-  padding: 0
+.totals
   margin: 0
 
-.order-summary-item
+.totals__row
   display: flex
   justify-content: space-between
-  padding: 1rem 0
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1)
+  gap: var(--fct-space-4)
+  padding-block: var(--fct-space-2)
 
-.order-summary-label
-  font-weight: bold
-  color: #ffffff
+  dt
+    color: var(--fct-graphite)
 
-.order-summary-value
-  color: #ffffff
+  dd
+    margin: 0
+    font-variant-numeric: tabular-nums
+
+.totals__row--total
+  margin-top: var(--fct-space-2)
+  padding-top: var(--fct-space-3)
+  border-top: 1px solid var(--fct-seam)
+  font-size: var(--fct-text-lg)
+  font-weight: 600
+
+  dt
+    color: var(--fct-ink)
+
+.totals__muted
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)

@@ -3,7 +3,7 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <NoWarn>`$(NoWarn);CS8600;CS8602;CS8620;CS8625;CS0219;xUnit2020</NoWarn>
+    <NoWarn>$(NoWarn);CS8600;CS8602;CS8620;CS8625;CS0219;xUnit2020</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

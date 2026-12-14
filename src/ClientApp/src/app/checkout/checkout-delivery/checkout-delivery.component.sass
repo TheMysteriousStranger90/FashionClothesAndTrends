@@ -1,0 +1,44 @@
+.methods
+  display: flex
+  flex-direction: column
+  gap: var(--fct-space-3)
+
+.method
+  display: block
+  padding: var(--fct-space-3) var(--fct-space-4) var(--fct-space-3) var(--fct-space-2)
+  border: 1px solid var(--fct-seam-strong)
+  border-radius: var(--fct-radius)
+  transition: border-color var(--fct-duration) var(--fct-ease)
+
+  &.mat-mdc-radio-checked
+    border-color: var(--fct-oxblood)
+
+  ::ng-deep .mdc-form-field
+    display: flex
+    width: 100%
+    cursor: pointer
+
+  // Material wraps the projected content in its own label span; let it take the row so the price sits on the right.
+  ::ng-deep .mdc-label
+    flex: 1
+
+.method__body
+  display: flex
+  flex-direction: column
+
+.method__top
+  display: flex
+  gap: var(--fct-space-4)
+  justify-content: space-between
+
+.method__name
+  font-weight: 600
+
+.method__description
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+
+.method__price
+  font-weight: 600
+  white-space: nowrap
+  font-variant-numeric: tabular-nums

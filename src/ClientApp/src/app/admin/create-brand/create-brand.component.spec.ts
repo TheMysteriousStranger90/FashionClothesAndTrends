@@ -1,3 +1,5 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateBrandComponent } from './create-brand.component';
@@ -8,8 +10,10 @@ describe('CreateBrandComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CreateBrandComponent]
-    });
+    imports: [CreateBrandComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(CreateBrandComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

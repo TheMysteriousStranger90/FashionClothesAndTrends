@@ -1,28 +1,32 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { CouponService } from 'src/app/core/services/coupon.service';
-import { ApplyCoupon } from 'src/app/shared/models/apply-coupon';
-import { ClothingItem } from 'src/app/shared/models/clothing-item';
-import { Coupon } from 'src/app/shared/models/coupon';
-import { ShopService } from 'src/app/shop/shop.service';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { CouponService } from '../../core/services/coupon.service';
+import { ToastService } from '../../core/services/toast.service';
+import { ApplyCoupon } from '../../shared/models/apply-coupon';
+import { ClothingItem } from '../../shared/models/clothing-item';
+import { Coupon } from '../../shared/models/coupon';
+import { ShopService } from '../../shop/shop.service';
+
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-apply-coupon',
-  templateUrl: './apply-coupon.component.html',
-  styleUrls: ['./apply-coupon.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-apply-coupon',
+    templateUrl: './apply-coupon.component.html',
+    styleUrls: ['./apply-coupon.component.sass'],
+    imports: [MatFormField, MatLabel, MatSelect, MatOption, MatButton]
 })
 export class ApplyCouponComponent implements OnInit {
+  private couponService = inject(CouponService);
+  private shopService = inject(ShopService);
+  private cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastService);
+
   clothingItems: ClothingItem[] = [];
   coupons: Coupon[] = [];
   selectedClothingItem: ClothingItem | null = null;
   selectedCoupon: Coupon | null = null;
-
-  constructor(
-    private couponService: CouponService,
-    private shopService: ShopService,
-    private cdr: ChangeDetectorRef
-  ) {}
 
   ngOnInit(): void {
     this.loadClothingItems();
@@ -74,7 +78,7 @@ export class ApplyCouponComponent implements OnInit {
           error: (error) => console.error('Error updating cache', error)
         });
       }).subscribe({
-        next: () => console.log('Coupon applied successfully'),
+        next: () => this.toast.success('Coupon applied'),
         error: (error) => console.error('Error applying coupon', error)
       });
     }

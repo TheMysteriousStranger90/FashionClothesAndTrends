@@ -16,4 +16,7 @@ public interface IClothingItemRepository : IGenericRepository<ClothingItem>
         Category? category = null);
 
     Task<IReadOnlyList<ClothingItem>> GetAllClothingItemsAsync();
+
+    /// <summary>Loads the given items with their photos in a single query (no tracking).</summary>
+    Task<IReadOnlyList<ClothingItem>> GetClothingItemsByIdsAsync(IReadOnlyCollection<Guid> ids);
 }

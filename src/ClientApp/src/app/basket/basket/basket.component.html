@@ -1,31 +1,24 @@
-<mat-card class="basket-card">
-  <mat-card-header class="basket-header">
-    <mat-card-title>Basket</mat-card-title>
-  </mat-card-header>
-  <mat-card-content class="basket-content">
-<div class="container mt-5 basket-container">
-  <div *ngIf="(basketService.basketSource$ | async) === null">
-    <p class="no-items-message">There are no items in your basket</p>
-  </div>
+<section class="page">
+  <h1 class="page-title">Basket</h1>
 
-  <ng-container *ngIf="(basketService.basketSource$ | async) as basket">
-    <div class="container">
-      <div class="row">
-        <app-basket-summary
-          (addItem)="incrementQuantity($event)"
-          (removeItem)="removeItem({ id: $event.id.toString(), quantity: $event.quantity })"
-        ></app-basket-summary>
+  @if (basketService.itemCount() > 0) {
+    <div class="basket">
+      <div class="basket__lines">
+        <app-basket-summary (addItem)="incrementQuantity($event)" (removeItem)="removeItem($event)"/>
+        <a class="basket__continue" routerLink="/shop">Continue shopping</a>
       </div>
-      <div class="row m-sm-5">
-        <div class="col-6 offset-6" style="margin-top: 0.5rem; padding: 0.5rem;">
-          <app-order-totals></app-order-totals>
-        </div>
-      </div>
+
+      <aside class="basket__summary" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="basket__summary-title">Order summary</h2>
+        <app-order-totals/>
+        <a mat-flat-button class="basket__checkout" routerLink="/checkout">Go to checkout</a>
+        <p class="basket__note">Card payments are processed securely by Stripe.</p>
+      </aside>
     </div>
-  </ng-container>
-</div>
-    <div class="d-grid">
-      <button mat-raised-button color="primary" routerLink="/checkout" [disabled]="isBasketEmpty()">Proceed to checkout</button>
+  } @else {
+    <div class="empty">
+      <p class="page-lede">Your basket is empty. Everything you add from the shop will wait here until you check out.</p>
+      <a mat-flat-button routerLink="/shop">Browse the shop</a>
     </div>
-  </mat-card-content>
-</mat-card>
+  }
+</section>

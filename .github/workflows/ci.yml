@@ -8,17 +8,17 @@ on:
 
 jobs:
   build-and-test:
-    name: Build & Test (.NET 9)
+    name: Build & Test (.NET 10)
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          global-json-file: global.json
 
       - name: Restore
         run: dotnet restore FashionClothesAndTrends.sln
@@ -63,3 +63,30 @@ jobs:
           echo "* **Project**: FashionClothesAndTrends" >> $GITHUB_STEP_SUMMARY
           echo "* **Build Number**: ${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
           echo "* **Status**: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+
+  client-build:
+    name: Build Angular client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/ClientApp
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/ClientApp/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests (Vitest)
+        run: npm run test:ci
+
+      - name: Build (production)
+        run: npm run build -- --configuration production

@@ -35,7 +35,7 @@ public static class EnvironmentBootstrapExtensions
         }
     }
 
-    private static string ResolveProfile(IReadOnlyDictionary<string, string> values)
+    private static string ResolveProfile(Dictionary<string, string> values)
     {
         return values.TryGetValue("Database__ConnectionProfile", out var profile)
             ? profile

@@ -1,4 +1,4 @@
-﻿namespace FashionClothesAndTrends.Application.Helpers;
+namespace FashionClothesAndTrends.Application.Helpers;
 
 public class Pagination<T> where T : class
 {

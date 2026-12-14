@@ -13,7 +13,7 @@ public class RatingRepository : GenericRepository<Rating>, IRatingRepository
 
     public async Task AddRatingToClothingItemAsync(Rating rating)
     {
-        var existingRating = await _context.Ratings
+        var existingRating = await Context.Ratings
             .FirstOrDefaultAsync(r => r.UserId == rating.UserId && r.ClothingItemId == rating.ClothingItemId);
 
         if (existingRating != null)
@@ -30,13 +30,13 @@ public class RatingRepository : GenericRepository<Rating>, IRatingRepository
                 Score = rating.Score,
                 CreatedAt = DateTime.UtcNow
             };
-            _context.Ratings.Add(newRating);
+            Context.Ratings.Add(newRating);
         }
     }
 
     public async Task UpdateRatingAsync(string userId, Guid clothingItemId, int value)
     {
-        var rating = await _context.Ratings
+        var rating = await Context.Ratings
             .FirstOrDefaultAsync(r => r.UserId == userId && r.ClothingItemId == clothingItemId);
 
         if (rating != null)
@@ -48,28 +48,28 @@ public class RatingRepository : GenericRepository<Rating>, IRatingRepository
 
     public async Task<IEnumerable<Rating>> GetRatingsByUserIdAsync(string userId)
     {
-        return await _context.Ratings
+        return await Context.Ratings
             .Where(r => r.UserId == userId)
             .ToListAsync();
     }
 
     public async Task<IEnumerable<Rating>> GetRatingsByClothingItemIdAsync(Guid clothingItemId)
     {
-        return await _context.Ratings
+        return await Context.Ratings
             .Where(r => r.ClothingItemId == clothingItemId)
             .ToListAsync();
     }
 
     public async Task<double?> GetAverageRatingByClothingItemIdAsync(Guid clothingItemId)
     {
-        return await _context.Ratings
+        return await Context.Ratings
             .Where(r => r.ClothingItemId == clothingItemId)
             .AverageAsync(r => (double?)r.Score) ?? 0;
     }
 
     public async Task<Rating?> GetUserRatingAsync(string userId, Guid clothingItemId)
     {
-        return await _context.Ratings
+        return await Context.Ratings
             .FirstOrDefaultAsync(r => r.UserId == userId && r.ClothingItemId == clothingItemId);
     }
 }

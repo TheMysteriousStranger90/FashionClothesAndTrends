@@ -1,143 +1,143 @@
-import {Injectable} from '@angular/core';
-import {environment} from 'src/environments/environment';
-import {User} from '../shared/models/user';
-import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {ReplaySubject} from 'rxjs';
-import {map, catchError} from 'rxjs/operators';
+import {Injectable, computed, inject, signal} from '@angular/core';
+import {toObservable} from '@angular/core/rxjs-interop';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {Router} from '@angular/router';
-import { BasketService } from '../basket/basket.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import {Observable, map, tap} from 'rxjs';
+import {environment} from '../../environments/environment';
+import {User} from '../shared/models/user';
+import {BasketService} from '../basket/basket.service';
+import {NotificationsService} from '../notifications/notifications.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  firstName: string;
+  lastName: string;
+  gender: string;
+  dateOfBirth: string;
+  email: string;
+  password: string;
+}
+
+interface JwtPayload {
+  exp?: number;
+  role?: string | string[];
+}
+
+const USER_STORAGE_KEY = 'user';
+
+@Injectable({providedIn: 'root'})
 export class AccountService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly basketService = inject(BasketService);
+  private readonly notificationsService = inject(NotificationsService);
+  private readonly baseUrl = environment.apiUrl;
 
-  baseUrl = environment.apiUrl;
-  private currentUserSource = new ReplaySubject<User | null>(1);
-  currentUser$ = this.currentUserSource.asObservable();
+  // Restored synchronously, so route guards already know the user on a page refresh.
+  private readonly currentUserState = signal<User | null>(this.restoreUser());
 
-  constructor(private http: HttpClient, private router: Router, private basketService: BasketService, private notificationsService: NotificationsService) {}
+  readonly currentUser = this.currentUserState.asReadonly();
+  readonly isAuthenticated = computed(() => this.currentUser() !== null);
+  readonly isAdmin = computed(() => this.currentUser()?.roles.includes('Administrator') ?? false);
+  /** Observable view of {@link currentUser} for templates and code that still use the async pipe. */
+  readonly currentUser$ = toObservable(this.currentUser);
 
-  login(model: any) {
-    return this.http.post<User>(this.baseUrl + 'account/login', model).pipe(
-      map((response: User) => {
-        const user = response;
-        if (user) {
-          this.setCurrentUser(user);
-          this.router.navigateByUrl('/shop');
-        }
-      }),
-      catchError(error => {
-        console.error('Login error', error);
-        throw error;
-      })
+  login(credentials: LoginRequest): Observable<User> {
+    return this.http.post<User>(this.baseUrl + 'account/login', credentials).pipe(
+      tap(user => this.signIn(user))
     );
   }
 
-  register(model: any) {
-    return this.http.post<User>(this.baseUrl + 'account/register', model).pipe(
-      map(user => {
-        if (user) {
-          this.setCurrentUser(user);
-          this.router.navigateByUrl('/shop');
-        }
-      }),
-      catchError(error => {
-        console.error('Register error', error);
-        throw error;
-      })
+  register(request: RegisterRequest): Observable<User> {
+    return this.http.post<User>(this.baseUrl + 'account/register', request).pipe(
+      tap(user => this.signIn(user))
     );
   }
 
-  logout() {
-    localStorage.removeItem('user');
-    this.currentUserSource.next(null);
+  logout(): void {
+    localStorage.removeItem(USER_STORAGE_KEY);
+    this.currentUserState.set(null);
     this.basketService.deleteLocalBasket();
     this.notificationsService.stopConnection();
-    this.router.navigateByUrl('/shop');
+    void this.router.navigateByUrl('/shop');
   }
 
-  confirmEmail(userName: string) {
-    const token = this.getTokenFromLocalStorage();
-    return this.http.post<boolean>(this.baseUrl + 'account/confirm-email', {userName, token}).pipe(
-      catchError(error => {
-        console.error('Confirm email error', error);
-        throw error;
-      })
+  /** Opens the real-time connection for a user restored from storage. */
+  connectRealtime(): void {
+    const user = this.currentUser();
+    if (user) this.notificationsService.startConnection(user.token);
+  }
+
+  confirmEmail(email: string, token: string): Observable<void> {
+    return this.http.post<void>(this.baseUrl + 'account/confirm-email', {email, token});
+  }
+
+  resetPassword(email: string, token: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(this.baseUrl + 'account/reset-password', {email, token, newPassword});
+  }
+
+  /** Changes the signed-in user's password; the account is taken from the access token. */
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(this.baseUrl + 'account/change-password', {currentPassword, newPassword});
+  }
+
+  checkEmailExists(email: string): Observable<boolean> {
+    return this.http.get<boolean>(this.baseUrl + 'account/check-email-exists', {params: new HttpParams().set('email', email)});
+  }
+
+  checkUsernameExists(userName: string): Observable<boolean> {
+    return this.http.get<boolean>(this.baseUrl + 'account/check-username-exists', {params: new HttpParams().set('userName', userName)});
+  }
+
+  /** Re-reads the profile (e.g. after a photo change) while keeping the session token. */
+  refreshCurrentUser(): Observable<User> {
+    return this.http.get<User>(this.baseUrl + 'account').pipe(
+      map(user => this.withRoles(user)),
+      tap(user => this.store(user))
     );
   }
 
-  resetPassword(userName: string, newPassword: string) {
-    const token = this.getTokenFromLocalStorage();
-    return this.http.post<boolean>(this.baseUrl + 'account/reset-password', {userName, token, newPassword}).pipe(
-      catchError(error => {
-        console.error('Reset password error', error);
-        throw error;
-      })
-    );
+  private signIn(user: User): void {
+    const signedIn = this.withRoles(user);
+    this.store(signedIn);
+    this.notificationsService.startConnection(signedIn.token);
   }
 
-  changePassword(userName: string, currentPassword: string, newPassword: string) {
-    const token = this.getTokenFromLocalStorage();
-    return this.http.post<boolean>(this.baseUrl + 'account/change-password', {
-      userName,
-      currentPassword,
-      newPassword,
-      token
-    }).pipe(
-      catchError(error => {
-        console.error('Change password error', error);
-        throw error;
-      })
-    );
+  private store(user: User): void {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    this.currentUserState.set(user);
   }
 
-  checkEmailExists(email: string) {
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${this.getTokenFromLocalStorage()}`);
-    return this.http.get<boolean>(this.baseUrl + 'account/check-email-exists?email=' + email, { headers }).pipe(
-      catchError(error => {
-        console.error('Check email exists error', error);
-        throw error;
-      })
-    );
-  }
+  private restoreUser(): User | null {
+    const stored = localStorage.getItem(USER_STORAGE_KEY);
+    if (!stored) return null;
 
-  checkUsernameExists(username: string) {
-    return this.http.get<boolean>(this.baseUrl + 'account/check-username-exists?username=' + username).pipe(
-      catchError(error => {
-        console.error('Check username exists error', error);
-        throw error;
-      })
-    );
-  }
-
-
-  loadCurrentUser(): void {
-    const userString = localStorage.getItem('user');
-    if (!userString) {
-      this.currentUserSource.next(null);
-      return;
+    try {
+      const user = JSON.parse(stored) as User;
+      const payload = decodeToken(user.token);
+      // An expired token would only produce 401s; start signed out instead.
+      if (payload.exp && payload.exp * 1000 <= Date.now()) {
+        localStorage.removeItem(USER_STORAGE_KEY);
+        return null;
+      }
+      return this.withRoles(user);
+    } catch {
+      localStorage.removeItem(USER_STORAGE_KEY);
+      return null;
     }
-    const user: User = JSON.parse(userString);
-    this.setCurrentUser(user);
-  }
-  setCurrentUser(user: User) {
-    user.roles = [];
-    const roles = this.getDecodedToken(user.token).role;
-    Array.isArray(roles) ? user.roles = roles : user.roles.push(roles);
-    localStorage.setItem('user', JSON.stringify(user));
-    this.currentUserSource.next(user);
-
-    this.notificationsService.startConnection(user.id);
   }
 
-  getDecodedToken(token: string) {
-    return JSON.parse(atob(token.split('.')[1]));
+  private withRoles(user: User): User {
+    const role = decodeToken(user.token).role;
+    return {...user, roles: role === undefined ? [] : Array.isArray(role) ? role : [role]};
   }
+}
 
-  private getTokenFromLocalStorage() {
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    return user.token;
-  }
+function decodeToken(token: string): JwtPayload {
+  const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  return JSON.parse(atob(payload)) as JwtPayload;
 }

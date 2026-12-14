@@ -1,7 +1,11 @@
-<mat-icon
-  *ngFor="let item of maxRatingArr; let i = index;"
-  (mouseenter)="handleMouseEnter(i)"
-  (mouseleave)="handleMouseLeave(i)"
-  (click)="rate(i)"
-  [ngClass]="{checked: selectedRate > i}"
->star</mat-icon> 
+<div class="rating" role="group" aria-label="Rate this product" (mouseleave)="preview(null)">
+  @for (index of stars(); track index) {
+    <button type="button" class="rating__star" [class.checked]="shownRate() > index"
+            [attr.aria-label]="'Rate ' + (index + 1) + ' out of ' + maxRating()"
+            [attr.aria-pressed]="shownRate() === index + 1"
+            (mouseenter)="preview(index)" (focus)="preview(index)" (blur)="preview(null)"
+            (click)="rate(index)">
+      <mat-icon>star</mat-icon>
+    </button>
+  }
+</div>

@@ -1,188 +1,118 @@
-// Variables
-$secondary-color: #ffffff
-$accent-color: #ff4081
-$background-color: #222
-$border-color: #000
-$font-family: 'Roboto', sans-serif
+:host
+  display: block
 
-// Mixins
-@mixin flex-center
-  display: flex
-  justify-content: center
-  align-items: center
-
-body
-  background-color: $background-color
-  color: $secondary-color
-  font-family: $font-family
-
-.container
-  padding: 20px
-  max-width: 1200px
-  margin: 0 auto
-
-.row
-  display: flex
-  flex-wrap: wrap
-  margin: -10px
-
-  & > div
-    padding: 10px
-
-.left-column
-  display: flex
-  flex-direction: column
-  align-items: flex-start
-
-.right-column
-  display: flex
-  flex-direction: column
-  align-items: flex-start
-
-mat-card
-  background-color: $background-color
-  border: 1px solid $border-color
-  border-radius: 8px
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1)
+.card__frame
+  position: relative
   overflow: hidden
+  background: var(--fct-surface-sunken)
+
+.card__media
+  display: block
+  aspect-ratio: 3 / 4
 
   img
-    border-radius: 8px
+    width: 100%
+    height: 100%
+    object-fit: cover
+    transition: transform 600ms var(--fct-ease)
 
-.rating-section
-  margin-top: 20px
+.card__frame:hover .card__media img
+  transform: scale(1.03)
 
-h2
-  font-size: 2.5em
-  margin-bottom: 10px
+.card__badge
+  position: absolute
+  top: var(--fct-space-3)
+  left: var(--fct-space-3)
+  padding: 2px var(--fct-space-2)
+  border-radius: 4px
+  background: #7a1f2b
+  color: #fff
+  font-size: var(--fct-text-xs)
+  font-weight: 600
 
-p
-  font-size: 1.2em
-  margin-bottom: 20px
+.card__fav
+  position: absolute
+  top: var(--fct-space-2)
+  right: var(--fct-space-2)
+  background: color-mix(in srgb, var(--fct-paper) 85%, transparent)
+  color: var(--fct-ink)
 
-h4
-  font-size: 1.8em
-  margin-bottom: 10px
+  .icon-filled
+    color: var(--fct-oxblood)
 
-h5
-  font-size: 1.5em
-  margin-bottom: 10px
-
-button
-  &.mat-icon-button
-    color: $secondary-color
-
-  &.mat-raised-button
-    background-color: $accent-color
-    color: $secondary-color
-    margin-left: 10px
-
-    &:disabled
-      background-color: black
-
-app-rating
+// Buy actions slide up on hover or keyboard focus; on touch screens they are always shown.
+.card__actions
+  position: absolute
+  inset: auto var(--fct-space-3) var(--fct-space-3)
   display: flex
-  align-items: center
+  gap: var(--fct-space-2)
+  opacity: 0
+  transform: translateY(8px)
+  transition: opacity var(--fct-duration) var(--fct-ease), transform var(--fct-duration) var(--fct-ease)
 
-  mat-icon
-    cursor: pointer
-    color: $accent-color
-
-    &.checked
-      color: $accent-color
-
-// Quantity Controls
-.d-flex
-  @include flex-center
-  margin-top: 20px
-
-  .font-weight-bold
-    font-size: 1.5em
-    color: $secondary-color
-    margin: 0 10px
-
-mat-card-content
-  background-color: #222
-  color: #ffffff
-  padding: 20px
-  border-radius: 8px
-
-// Fixed Size Card
-.fixed-size-card
-  width: 100%
-  height: 300px
-
-// Responsive Styles
-@media (max-width: 768px)
-  .col-6
-    flex: 0 0 100%
-    max-width: 100%
-
-  h2
-    font-size: 2em
-
-  p
-    font-size: 1em
-
-  h4
-    font-size: 1.5em
-
-  h5
-    font-size: 1.2em
-
-  .font-weight-bold
-    font-size: 1.2em
-
-// Product Card
-.product-card
-  height: 100%
-  background-color: #222
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1)
-  border-radius: 15px
-
-.product-image
-  position: relative
-  cursor: pointer
-
-.product-img
-  display: block
-  margin-left: auto
-  margin-right: auto
-  width: 320px
-  height: 300px
-  object-fit: cover
-  border: 1px solid black
-
-.cart-button
-  margin-right: 10px
-  background-color: #ffffff
-  color: #222
-
-.view-button
-  margin-right: 10px
-  background-color: #ffffff
-  color: #222
-
-.product-name
-  color: #ffffff
-  padding: 10px
-
-.product-price
-  color: #ffffff
-
-.product-discount
-  color: #ffffff
-  padding: 10px
-  margin-right: initial
-
-
-.image:hover
+.card__frame:hover .card__actions,
+.card__frame:focus-within .card__actions
   opacity: 1
+  transform: none
 
-  & button
-    transform: none
+@media (hover: none)
+  .card__actions
     opacity: 1
+    transform: none
 
-.product-price.strikethrough
-  text-decoration: line-through
-  color: red
+.card__add
+  flex: 1
+
+.card__wish
+  background: var(--fct-paper)
+  color: var(--fct-ink)
+
+.card__info
+  padding-top: var(--fct-space-3)
+
+.card__brand
+  margin: 0
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-xs)
+  letter-spacing: 0.04em
+
+.card__name
+  margin: var(--fct-space-1) 0
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-base)
+  font-weight: 500
+  line-height: 1.35
+
+  a
+    color: var(--fct-ink)
+    text-decoration: none
+
+    &:hover
+      text-decoration: underline
+
+.card__price
+  display: flex
+  gap: var(--fct-space-2)
+  align-items: baseline
+  margin: 0
+  color: var(--fct-ink)
+  font-variant-numeric: tabular-nums
+
+.card__price-now
+  color: var(--fct-oxblood)
+  font-weight: 600
+
+.card__price-was
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+// Two cards per row on phones leave no room for the label, so the basket button shows only its icon.
+.card__add-icon
+  display: none
+
+@media (max-width: 480px)
+  .card__add-icon
+    display: inline-block
+    margin: 0
+
+  .card__add-label
+    display: none

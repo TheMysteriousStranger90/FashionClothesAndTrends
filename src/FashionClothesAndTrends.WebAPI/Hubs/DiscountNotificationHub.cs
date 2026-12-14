@@ -1,30 +1,16 @@
 using FashionClothesAndTrends.Application.Hubs.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace FashionClothesAndTrends.WebAPI.Hubs;
 
+/// <summary>
+/// Pushes discount notifications to signed-in users. Messages are addressed with
+/// <c>Clients.User(userId)</c>, which SignalR resolves from the connection's NameIdentifier claim,
+/// so a client can never subscribe to another user's notifications.
+/// </summary>
+[Authorize]
 public class DiscountNotificationHub : Hub<INotificationHub>
 {
-    public override async Task OnConnectedAsync()
-    {
-        Console.WriteLine($"Client connected: {Context.ConnectionId}");
-        await base.OnConnectedAsync();
-    }
-
-    public override async Task OnDisconnectedAsync(Exception? exception)
-    {
-        Console.WriteLine($"Client disconnected: {Context.ConnectionId}");
-        if (exception != null)
-        {
-            Console.WriteLine($"Error: {exception.Message}");
-        }
-
-        await base.OnDisconnectedAsync(exception);
-    }
-
-    public Task SubscribeToUser(string userId)
-    {
-        Console.WriteLine($"Subscribing client {Context.ConnectionId} to group {userId}");
-        return Groups.AddToGroupAsync(Context.ConnectionId, userId);
-    }
+    public const string Path = "/notify";
 }

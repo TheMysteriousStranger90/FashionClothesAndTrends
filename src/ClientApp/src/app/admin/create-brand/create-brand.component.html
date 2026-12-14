@@ -1,50 +1,35 @@
-<div class="vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <mat-card>
-          <mat-card-content>
-            <h2>Create Brand</h2>
-            <form [formGroup]="brandForm" (ngSubmit)="createBrand()">
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Name</mat-label>
-                <input matInput formControlName="name" type="text">
-                <mat-error *ngIf="brandForm.get('name')?.invalid">
-                  Please enter a valid name.
-                </mat-error>
-              </mat-form-field>
+<h1 class="admin-title">Brands</h1>
+<p class="admin-lede">Every product belongs to a brand. Add the brand first, then its products.</p>
 
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Description</mat-label>
-                <input matInput formControlName="description" type="text">
-                <mat-error *ngIf="brandForm.get('description')?.invalid">
-                  Please enter a valid description.
-                </mat-error>
-              </mat-form-field>
-
-              <button mat-raised-button color="primary" type="submit" [disabled]="brandForm.invalid" class="form-element">
-                Create
-              </button>
-            </form>
-
-            <h2>Existing Brands</h2>
-            <table class="table">
-              <thead>
-              <tr>
-                <th>Name</th>
-                <th>Description</th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr *ngFor="let brand of brands">
-                <td>{{brand.name}}</td>
-                <td>{{brand.description}}</td>
-              </tr>
-              </tbody>
-            </table>
-          </mat-card-content>
-        </mat-card>
-      </div>
+<section class="admin-section" aria-labelledby="new-brand">
+  <h2 id="new-brand" class="admin-section__title">New brand</h2>
+  <form class="admin-form" [formGroup]="brandForm" (ngSubmit)="createBrand()">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name">
+      <mat-error>Enter the brand name</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="admin-form__wide">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description">
+      <mat-error>Enter a short description</mat-error>
+    </mat-form-field>
+    <div class="admin-form__actions">
+      <button mat-flat-button type="submit" [disabled]="brandForm.invalid">Add brand</button>
     </div>
+  </form>
+</section>
+
+<section class="admin-section" aria-labelledby="brand-list">
+  <h2 id="brand-list" class="admin-section__title">Existing brands</h2>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+        @for (brand of brands; track brand.id) {
+          <tr><td>{{ brand.name }}</td><td>{{ brand.description }}</td></tr>
+        }
+      </tbody>
+    </table>
   </div>
-</div>
+</section>

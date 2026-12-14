@@ -11,4 +11,7 @@ public interface ISpecification<T>
     int Take { get; }
     int Skip { get; }
     bool IsPagingEnabled { get; }
+
+    /// <summary>Results are only read, so EF Core can skip change tracking.</summary>
+    bool IsReadOnly { get; }
 }

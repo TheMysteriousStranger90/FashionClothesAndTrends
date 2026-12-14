@@ -1,21 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { CheckoutAddressComponent } from './checkout-address.component';
+import {TestBed} from '@angular/core/testing';
+import {FormBuilder} from '@angular/forms';
+import {CdkStepper} from '@angular/cdk/stepper';
+import {testProviders} from '../../../testing/test-providers';
+import {createCheckoutForm} from '../checkout-form';
+import {CheckoutAddressComponent} from './checkout-address.component';
 
 describe('CheckoutAddressComponent', () => {
-  let component: CheckoutAddressComponent;
-  let fixture: ComponentFixture<CheckoutAddressComponent>;
-
-  beforeEach(() => {
+  it('renders inside the checkout form', () => {
     TestBed.configureTestingModule({
-      declarations: [CheckoutAddressComponent]
+      imports: [CheckoutAddressComponent],
+      // Step buttons (matStepperNext/Previous) need the parent stepper.
+      providers: [...testProviders, {provide: CdkStepper, useValue: {next: () => undefined, previous: () => undefined}}]
     });
-    fixture = TestBed.createComponent(CheckoutAddressComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    const fixture = TestBed.createComponent(CheckoutAddressComponent);
+    fixture.componentRef.setInput('checkoutForm', createCheckoutForm(TestBed.inject(FormBuilder)));
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

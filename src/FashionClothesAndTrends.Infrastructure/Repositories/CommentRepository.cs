@@ -14,19 +14,19 @@ public class CommentRepository : GenericRepository<Comment>, ICommentRepository
     public Task AddCommentToClothingItemAsync(Comment comment)
     {
         comment.CreatedAt = DateTime.UtcNow;
-        _context.Comments.Add(comment);
+        Context.Comments.Add(comment);
         return Task.CompletedTask;
     }
 
     public Task RemoveCommentAsync(Comment comment)
     {
-        _context.Comments.Remove(comment);
+        Context.Comments.Remove(comment);
         return Task.CompletedTask;
     }
 
     public async Task<IEnumerable<Comment>> GetCommentsForClothingItemIdAsync(Guid clothingItemId)
     {
-        return await _context.Comments
+        return await Context.Comments
             .Include(c => c.User)
             .Where(c => c.ClothingItemId == clothingItemId)
             .ToListAsync();
@@ -34,7 +34,7 @@ public class CommentRepository : GenericRepository<Comment>, ICommentRepository
 
     public async Task<IEnumerable<Comment>> GetCommentsByUserIdAsync(string userId)
     {
-        return await _context.Comments
+        return await Context.Comments
             .Include(c => c.User)
             .Where(c => c.UserId == userId)
             .ToListAsync();

@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
+using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

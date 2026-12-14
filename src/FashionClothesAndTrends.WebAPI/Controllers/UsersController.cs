@@ -3,7 +3,6 @@ using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using FashionClothesAndTrends.WebAPI.Errors;
 
 namespace FashionClothesAndTrends.WebAPI.Controllers;
 
@@ -17,125 +16,51 @@ public class UsersController : BaseApiController
         _userService = userService;
     }
 
+    // Looking up other users returns their email and profile, so it is an admin tool.
+    [Authorize(Policy = "RequireAdminRole")]
     [HttpGet("{id}")]
     public async Task<ActionResult<UserDto>> GetUserById(string id)
     {
-        try
-        {
-            var user = await _userService.GetUserByIdAsync(id);
-            return Ok(user);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.GetUserByIdAsync(id));
     }
 
+    [Authorize(Policy = "RequireAdminRole")]
     [HttpGet("username/{username}")]
     public async Task<ActionResult<UserDto>> GetUserByUsername(string username)
     {
-        try
-        {
-            var user = await _userService.GetUserByUsernameAsync(username);
-            return Ok(user);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.GetUserByUsernameAsync(username));
     }
 
+    [Authorize(Policy = "RequireAdminRole")]
     [HttpGet("email/{email}")]
     public async Task<ActionResult<UserDto>> GetUserByEmail(string email)
     {
-        try
-        {
-            var user = await _userService.GetUserByEmailAsync(email);
-            return Ok(user);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.GetUserByEmailAsync(email));
     }
 
+    [Authorize(Policy = "RequireAdminRole")]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<UserDto>>> GetAllUsers()
     {
-        try
-        {
-            var users = await _userService.GetAllUsersAsync();
-            return Ok(users);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.GetAllUsersAsync());
     }
 
+    [Authorize(Policy = "RequireAdminRole")]
     [HttpGet("search/{name}")]
     public async Task<ActionResult<IReadOnlyList<UserDto>>> SearchUsersByName(string name)
     {
-        try
-        {
-            var users = await _userService.SearchUsersByNameAsync(name);
-            return Ok(users);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.SearchUsersByNameAsync(name));
     }
 
-    [Authorize]
     [HttpGet("address")]
     public async Task<ActionResult<AddressDto>> GetUserAddress()
     {
-        try
-        {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
-
-            var userName = User.GetUserName();
-            if (string.IsNullOrEmpty(userName))
-            {
-                return Unauthorized("Authenticated user name is missing.");
-            }
-
-            var adressDto = await _userService.GetUserAddress(userName);
-            return Ok(adressDto);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.GetUserAddress(User.GetRequiredUserName()));
     }
 
-    [Authorize]
     [HttpPut("address")]
     public async Task<ActionResult<AddressDto>> UpdateUserAddress(AddressDto address)
     {
-        try
-        {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
-
-            var userName = User.GetUserName();
-            if (string.IsNullOrEmpty(userName))
-            {
-                return Unauthorized("Authenticated user name is missing.");
-            }
-
-            var adressDto = await _userService.UpdateUserAddress(address, userName);
-            return Ok(adressDto);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        return Ok(await _userService.UpdateUserAddress(address, User.GetRequiredUserName()));
     }
 }

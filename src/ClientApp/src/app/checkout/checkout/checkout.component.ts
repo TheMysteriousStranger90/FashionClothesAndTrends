@@ -1,43 +1,36 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {AccountService} from 'src/app/account/account.service';
-import {BasketService} from 'src/app/basket/basket.service';
-import {UsersService} from 'src/app/users/users.service';
+import {createCheckoutForm} from '../checkout-form';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import {AccountService} from '../../account/account.service';
+import {BasketService} from '../../basket/basket.service';
+import {UsersService} from '../../users/users.service';
+import { MatStepper, MatStep, MatStepLabel } from '@angular/material/stepper';
+import { CheckoutAddressComponent } from '../checkout-address/checkout-address.component';
+import { CheckoutDeliveryComponent } from '../checkout-delivery/checkout-delivery.component';
+import { CheckoutReviewComponent } from '../checkout-review/checkout-review.component';
+import { CheckoutPaymentComponent } from '../checkout-payment/checkout-payment.component';
+import { OrderTotalsComponent } from '../../shared/order-totals/order-totals.component';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-checkout',
-  templateUrl: './checkout.component.html',
-  styleUrls: ['./checkout.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-checkout',
+    templateUrl: './checkout.component.html',
+    styleUrl: './checkout.component.sass',
+    imports: [MatStepper, MatStep, ReactiveFormsModule, MatStepLabel, CheckoutAddressComponent, CheckoutDeliveryComponent, CheckoutReviewComponent, CheckoutPaymentComponent, OrderTotalsComponent]
 })
 export class CheckoutComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private accountService = inject(AccountService);
+  private usersService = inject(UsersService);
+  private basketService = inject(BasketService);
 
-  constructor(private fb: FormBuilder, private accountService: AccountService, private usersService: UsersService,
-              private basketService: BasketService) { }
 
   ngOnInit(): void {
     this.getAddressFormValues();
     this.getDeliveryMethodValue();
   }
 
-  checkoutForm = this.fb.group({
-    addressForm: this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      country: ['', Validators.required],
-      city: ['', Validators.required],
-      state: ['', Validators.required],
-      addressLine: ['', Validators.required],
-      postalCode: ['', Validators.required],
-    }),
-    deliveryForm: this.fb.group({
-      deliveryMethod: ['', Validators.required]
-    }),
-    paymentForm: this.fb.group({
-
-    })
-  });
+  checkoutForm = createCheckoutForm(this.fb);
 
   getAddressFormValues() {
     this.usersService.getUserAddress().subscribe({

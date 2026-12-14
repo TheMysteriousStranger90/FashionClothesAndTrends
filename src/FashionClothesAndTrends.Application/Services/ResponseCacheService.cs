@@ -6,6 +6,8 @@ namespace FashionClothesAndTrends.Application.Services;
 
 public class ResponseCacheService : IResponseCacheService
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
+
     private readonly IDatabase _database;
 
     public ResponseCacheService(IConnectionMultiplexer redis)
@@ -17,12 +19,7 @@ public class ResponseCacheService : IResponseCacheService
     {
         if (response == null) return;
 
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-
-        var serialisedResponse = JsonSerializer.Serialize(response, options);
+        var serialisedResponse = JsonSerializer.Serialize(response, SerializerOptions);
 
         await _database.StringSetAsync(cacheKey, serialisedResponse, timeToLive);
     }

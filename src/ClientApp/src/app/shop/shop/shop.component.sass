@@ -1,74 +1,152 @@
-.spacing
-  margin-right: 10px
-
-.header
-  display: flex
-  justify-content: space-between
-  align-items: center
-  margin-bottom: 20px
-
-.sort-section
-  display: flex
-  align-items: center
-  margin-right: 20px
-
-
-.search-section
-  display: flex
-  align-items: center
-  margin-right: 10px
-
-.main-content
-  display: flex
-  align-items: flex-start
-
-.sidebar
-  width: 20%
-
-.product-list
-  flex: 1
-  margin-left: 20px
-
-mat-list-item
-  cursor: pointer
-  padding: 0.5rem 1rem
-  border-radius: 15px
-  transition: background-color 0.3s ease
-  background-color: #000000
-  color: #ffffff
-
-  &.active
-    background-color: #ff0000
-    color: #ffffff
-
-.brand-list
-  padding: 5px
-  list-style: none
-
-.row
+.shop__head
   display: flex
   flex-wrap: wrap
-  margin: 20px
+  gap: var(--fct-space-2) var(--fct-space-5)
+  align-items: baseline
+  margin-bottom: var(--fct-space-5)
 
-.col-2
-  flex: 0 0 auto
-  width: 30%
-  margin: 10px
+  .page-title
+    margin: 0
 
-mat-label
+.shop__count
+  margin: 0
+  color: var(--fct-graphite)
+
+// Sort and the three filters sit in one row; search takes the rest of the line.
+.shop__toolbar
+  display: flex
+  flex-wrap: wrap
+  gap: var(--fct-space-3) var(--fct-space-5)
+  align-items: center
+  justify-content: space-between
+  padding-block: var(--fct-space-4)
+  border-block: 1px solid var(--fct-seam)
+
+.shop__filters
+  display: grid
+  grid-template-columns: repeat(4, minmax(9rem, 11rem))
+  gap: var(--fct-space-3)
+
+.shop__search
+  display: flex
+  flex: 1 1 22rem
+  gap: var(--fct-space-2)
+  align-items: center
+  justify-content: flex-end
+
+  mat-form-field
+    flex: 1
+    min-width: 0
+    max-width: 22rem
+
+.shop__body
+  display: grid
+  grid-template-columns: 12rem minmax(0, 1fr)
+  gap: var(--fct-space-6)
+  margin-top: var(--fct-space-6)
+
+.shop__brands-title
+  margin: 0 0 var(--fct-space-3)
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-sm)
+  font-weight: 600
+
+.shop__brand-list
+  display: flex
+  flex-direction: column
+  gap: var(--fct-space-2)
+  margin: 0
+  padding: 0
+  list-style: none
+
+// Brand pills are always dark with white text, in both themes.
+.brand
+  width: 100%
+  padding: var(--fct-space-2) var(--fct-space-4)
+  border: 1px solid transparent
+  border-radius: var(--fct-radius)
+  background: #1b1d22
   color: #ffffff
+  font: inherit
+  font-size: var(--fct-text-sm)
+  text-align: left
+  cursor: pointer
+  transition: background-color var(--fct-duration) var(--fct-ease)
 
-mat-option
-  background-color: #000000
-  color: #ffffff
+  &:hover
+    background: #3a3d45
 
-mat-paginator
-  margin-top: 70px
-  background-color: #222
-  color: #ffffff
+  &.is-active
+    background: #7a1f2b
 
-.mat-elevation-z8
-  background-color: #ffffff
+:host-context(.theme-dark) .brand
+  border-color: var(--fct-seam-strong)
 
-  .search-button
-    margin-right: 5px
+.shop__results
+  min-width: 0
+  transition: opacity var(--fct-duration) var(--fct-ease)
+
+  &.is-loading
+    opacity: 0.55
+
+.shop__grid
+  display: grid
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr))
+  gap: var(--fct-space-6) var(--fct-space-5)
+  margin: 0
+  padding: 0
+  list-style: none
+
+.shop__pager
+  margin-top: var(--fct-space-6)
+  border-top: 1px solid var(--fct-seam)
+  background: transparent
+
+.shop__empty
+  max-width: 32rem
+  padding-block: var(--fct-space-7)
+
+  p
+    color: var(--fct-graphite)
+
+.shop__empty-title
+  font-size: var(--fct-text-2xl)
+
+@media (max-width: 1100px)
+  .shop__filters
+    grid-template-columns: repeat(4, minmax(7.5rem, 1fr))
+    flex: 1 1 100%
+
+  .shop__search
+    justify-content: flex-start
+
+    mat-form-field
+      max-width: none
+
+@media (max-width: 768px)
+  .shop__filters
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+
+  .shop__search
+    flex-wrap: wrap
+
+    mat-form-field
+      flex-basis: 100%
+
+  .shop__body
+    grid-template-columns: minmax(0, 1fr)
+    gap: var(--fct-space-5)
+
+  // Brands become a single scrolling row above the products.
+  .shop__brand-list
+    flex-direction: row
+    overflow-x: auto
+    padding-bottom: var(--fct-space-2)
+
+  .brand
+    width: auto
+    white-space: nowrap
+
+  .shop__grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: var(--fct-space-5) var(--fct-space-3)

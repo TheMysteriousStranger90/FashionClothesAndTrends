@@ -1,21 +1,28 @@
-import { Component, OnInit , ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CouponService } from 'src/app/core/services/coupon.service';
-import { Coupon } from 'src/app/shared/models/coupon';
-import { CreateCoupon } from 'src/app/shared/models/create-coupon';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CouponService } from '../../core/services/coupon.service';
+import { Coupon } from '../../shared/models/coupon';
+import { CreateCoupon } from '../../shared/models/create-coupon';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { DatePipe } from '@angular/common';
+import { MatButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-create-coupon',
-  templateUrl: './create-coupon.component.html',
-  styleUrls: ['./create-coupon.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-create-coupon',
+    templateUrl: './create-coupon.component.html',
+    styleUrls: ['./create-coupon.component.sass'],
+    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatError, MatButton, DatePipe]
 })
 export class CreateCouponComponent implements OnInit {
-  couponForm: FormGroup;
-  coupons: Coupon[] = [];
+  private fb = inject(FormBuilder);
+  private couponService = inject(CouponService);
 
-  constructor(private fb: FormBuilder, private couponService: CouponService) {
+  couponForm: FormGroup;
+  readonly coupons = signal<Coupon[]>([]);
+
+  constructor() {
     this.couponForm = this.fb.group({
       discountPercentage: ['', [Validators.required, Validators.min(1), Validators.max(100)]],
       expiryDate: ['', Validators.required]
@@ -28,8 +35,7 @@ export class CreateCouponComponent implements OnInit {
 
   loadCoupons(): void {
     this.couponService.getAllCoupons().subscribe({
-      next: (coupons) => this.coupons = coupons,
-      error: (err) => console.error(err)
+      next: coupons => this.coupons.set(coupons)
     });
   }
 
@@ -40,8 +46,7 @@ export class CreateCouponComponent implements OnInit {
         next: () => {
           this.loadCoupons();
           this.couponForm.reset();
-        },
-        error: (err) => console.error(err)
+        }
       });
     }
   }

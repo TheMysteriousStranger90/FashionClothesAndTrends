@@ -17,14 +17,13 @@ public class RatingService : IRatingService
         _mapper = mapper;
     }
 
-    public async Task AddRatingAsync(RatingDto ratingDto)
+    public async Task AddRatingAsync(RatingDto ratingDto, string userId)
     {
-        if (ratingDto == null)
-        {
-            throw new ArgumentNullException(nameof(ratingDto));
-        }
+        ArgumentNullException.ThrowIfNull(ratingDto);
 
         var rating = _mapper.Map<Rating>(ratingDto);
+        // The rater comes from the access token, never from the request body.
+        rating.UserId = userId;
         await _unitOfWork.RatingRepository.AddRatingToClothingItemAsync(rating);
         await _unitOfWork.SaveAsync();
     }

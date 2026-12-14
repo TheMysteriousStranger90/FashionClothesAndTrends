@@ -1,32 +1,53 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {ToastrService} from 'ngx-toastr';
-import {CheckoutService} from 'src/app/checkout/checkout.service';
-import {OrdersService} from 'src/app/orders/orders.service';
-import {DeliveryMethod} from 'src/app/shared/models/delivery-method';
-import {Order, OrderItem, OrderUpdate} from 'src/app/shared/models/order';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import {ToastService} from '../../core/services/toast.service';
+import {CheckoutService} from '../../checkout/checkout.service';
+import {OrdersService} from '../../orders/orders.service';
+import {DeliveryMethod} from '../../shared/models/delivery-method';
+import {Order, OrderItem, OrderUpdate} from '../../shared/models/order';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { OrderStatusComponent } from '../../orders/order-status.component';
+import { MatButton } from '@angular/material/button';
+import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-edit-order',
-  templateUrl: './edit-order.component.html',
-  styleUrls: ['./edit-order.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-edit-order',
+    templateUrl: './edit-order.component.html',
+    styleUrls: ['./edit-order.component.sass'],
+    imports: [ReactiveFormsModule, MatButton, MatFormField, MatLabel, MatError, MatInput, MatSelect, MatOption, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
 })
 export class EditOrderComponent implements OnInit {
+  private ordersService = inject(OrdersService);
+  private fb = inject(FormBuilder);
+  private checkoutService = inject(CheckoutService);
+  private toast = inject(ToastService);
+  // Rewritten with signals in the admin redesign; until then async results must mark the view dirty.
+  private cdr = inject(ChangeDetectorRef);
+
   orders: Order[] = [];
   selectedOrder: Order | null = null;
   editOrderForm: FormGroup;
-  displayedColumns: string[] = ['order', 'email', 'date', 'total', 'status', 'actions'];
+  protected readonly statuses = [
+    {value: 'Pending', label: 'Awaiting payment'},
+    {value: 'PaymentReceived', label: 'Paid'},
+    {value: 'PaymentFailed', label: 'Payment failed'}
+  ];
+  protected readonly addressFields = [
+    {name: 'firstName', label: 'First name', wide: false},
+    {name: 'lastName', label: 'Last name', wide: false},
+    {name: 'addressLine', label: 'Street address', wide: true},
+    {name: 'city', label: 'City', wide: false},
+    {name: 'state', label: 'State or region', wide: false},
+    {name: 'postalCode', label: 'Postal code', wide: false},
+    {name: 'country', label: 'Country', wide: false}
+  ];
   deliveryMethods: DeliveryMethod[] = [];
   initialSubtotal: number = 0
 
-  constructor(
-    private ordersService: OrdersService,
-    private fb: FormBuilder,
-    private checkoutService: CheckoutService,
-    private toastr: ToastrService
-  ) {
+  constructor() {
     this.editOrderForm = this.fb.group({
       deliveryMethodId: ['', Validators.required],
       shipToAddress: this.fb.group({
@@ -51,8 +72,10 @@ export class EditOrderComponent implements OnInit {
 
   loadAllOrders(): void {
     this.ordersService.getAllOrders().subscribe({
-      next: (orders) => this.orders = orders,
-      error: (err) => console.error('Error loading all orders', err)
+      next: (orders) => {
+        this.orders = orders;
+        this.cdr.markForCheck();
+      }
     });
 
     this.editOrderForm.get('deliveryMethodId')!.valueChanges.subscribe(() => {
@@ -90,8 +113,10 @@ export class EditOrderComponent implements OnInit {
 
   loadDeliveryMethods(): void {
     this.checkoutService.getDeliveryMethods().subscribe({
-      next: (methods) => this.deliveryMethods = methods,
-      error: (err) => console.error('Error loading delivery methods', err)
+      next: (methods) => {
+        this.deliveryMethods = methods;
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -135,17 +160,12 @@ export class EditOrderComponent implements OnInit {
     if (this.selectedOrder && this.editOrderForm.valid) {
       const updatedOrder: OrderUpdate = this.editOrderForm.value;
 
-      console.log('Updated Order:', updatedOrder);
-
       this.ordersService.updateUserOrder(this.selectedOrder.id, updatedOrder).subscribe({
         next: (order) => {
-          this.toastr.success('Order updated successfully');
+          this.toast.success('Order updated successfully');
           this.loadAllOrders();
           this.selectedOrder = null;
-        },
-        error: (err) => {
-          this.toastr.error('Error updating order');
-          console.error('Error updating order', err);
+          this.cdr.markForCheck();
         }
       });
     }

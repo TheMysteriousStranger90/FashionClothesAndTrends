@@ -14,7 +14,7 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
 
     public async Task<ClothingItem?> GetClothingByIdAsync(Guid id)
     {
-        return await _context.ClothingItems
+        return await Context.ClothingItems
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
             .Include(c => c.Ratings)
@@ -25,7 +25,7 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
 
     public async Task<IReadOnlyList<ClothingItem>> GetClothingAsync()
     {
-        return await _context.ClothingItems
+        return await Context.ClothingItems
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
             .ToListAsync();
@@ -33,12 +33,12 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
 
     public async Task<IReadOnlyList<ClothingBrand>> GetClothingBrandsAsync()
     {
-        return await _context.ClothingBrands.ToListAsync();
+        return await Context.ClothingBrands.ToListAsync();
     }
 
     public async Task<IReadOnlyList<ClothingItem>> GetClothingByGenderAsync(Gender gender)
     {
-        return await _context.ClothingItems
+        return await Context.ClothingItems
             .Where(c => c.Gender == gender)
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
@@ -47,7 +47,7 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
 
     public async Task<IReadOnlyList<ClothingItem>> GetClothingBySizeAsync(Size size)
     {
-        return await _context.ClothingItems
+        return await Context.ClothingItems
             .Where(c => c.Size == size)
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
@@ -56,7 +56,7 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
 
     public async Task<IReadOnlyList<ClothingItem>> GetClothingByCategoryAsync(Category category)
     {
-        return await _context.ClothingItems
+        return await Context.ClothingItems
             .Where(c => c.Category == category)
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
@@ -66,7 +66,7 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
     public async Task<IReadOnlyList<ClothingItem>> GetClothingByFiltersAsync(Gender? gender = null, Size? size = null,
         Category? category = null)
     {
-        var query = _context.ClothingItems.AsQueryable();
+        var query = Context.ClothingItems.AsQueryable();
 
         if (gender.HasValue)
         {
@@ -91,9 +91,18 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
 
     public async Task<IReadOnlyList<ClothingItem>> GetAllClothingItemsAsync()
     {
-        return await _context.ClothingItems
+        return await Context.ClothingItems
             .Include(ci => ci.ClothingBrand)
             .Include(ci => ci.ClothingItemPhotos)
+            .ToListAsync();
+    }
+
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingItemsByIdsAsync(IReadOnlyCollection<Guid> ids)
+    {
+        return await Context.ClothingItems
+            .AsNoTracking()
+            .Include(ci => ci.ClothingItemPhotos)
+            .Where(ci => ids.Contains(ci.Id))
             .ToListAsync();
     }
 }

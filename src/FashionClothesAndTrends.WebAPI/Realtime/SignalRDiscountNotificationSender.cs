@@ -17,6 +17,6 @@ public class SignalRDiscountNotificationSender : IDiscountNotificationSender
 
     public async Task SendDiscountNotificationAsync(string userId, Notification notification)
     {
-        await _hubContext.Clients.Group(userId).SendMessage(notification);
+        await _hubContext.Clients.User(userId).SendMessage(notification);
     }
 }

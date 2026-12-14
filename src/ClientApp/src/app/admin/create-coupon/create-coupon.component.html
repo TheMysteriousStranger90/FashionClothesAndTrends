@@ -1,54 +1,40 @@
-<div class="vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <mat-card>
-          <mat-card-content>
-            <h2>Create Coupon</h2>
-            <form [formGroup]="couponForm" (ngSubmit)="createCoupon()">
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Discount Percentage</mat-label>
-                <input matInput formControlName="discountPercentage" type="number" min="1" max="100">
-                <mat-error *ngIf="couponForm.get('discountPercentage')?.invalid">
-                  Please enter a valid discount percentage (1-100).
-                </mat-error>
-              </mat-form-field>
+<h1 class="admin-title">Coupons</h1>
+<p class="admin-lede">A coupon is a percentage discount with an expiry date. Apply it to products on the “Apply a discount” page.</p>
 
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Expiry Date</mat-label>
-                <input matInput formControlName="expiryDate" type="date">
-                <mat-error *ngIf="couponForm.get('expiryDate')?.invalid">
-                  Please enter a valid expiry date.
-                </mat-error>
-              </mat-form-field>
-
-              <button mat-raised-button color="primary" type="submit" [disabled]="couponForm.invalid" class="form-element">
-                Create
-              </button>
-            </form>
-
-            <h2>Existing Coupons</h2>
-            <table class="table">
-              <thead>
-              <tr>
-                <th>Code</th>
-                <th>Discount</th>
-                <th>Expiry Date</th>
-                <th>Active</th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr *ngFor="let coupon of coupons">
-                <td>{{coupon.code}}</td>
-                <td>{{coupon.discountPercentage}}%</td>
-                <td>{{coupon.expiryDate | date}}</td>
-                <td>{{coupon.isActive ? 'Yes' : 'No'}}</td>
-              </tr>
-              </tbody>
-            </table>
-          </mat-card-content>
-        </mat-card>
-      </div>
+<section class="admin-section" aria-labelledby="new-coupon">
+  <h2 id="new-coupon" class="admin-section__title">New coupon</h2>
+  <form class="admin-form" [formGroup]="couponForm" (ngSubmit)="createCoupon()">
+    <mat-form-field appearance="outline">
+      <mat-label>Discount, %</mat-label>
+      <input matInput formControlName="discountPercentage" type="number" min="1" max="100">
+      <mat-error>Enter a whole number from 1 to 100</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Expires on</mat-label>
+      <input matInput formControlName="expiryDate" type="date">
+      <mat-error>Choose an expiry date</mat-error>
+    </mat-form-field>
+    <div class="admin-form__actions">
+      <button mat-flat-button type="submit" [disabled]="couponForm.invalid">Create coupon</button>
     </div>
+  </form>
+</section>
+
+<section class="admin-section" aria-labelledby="coupon-list">
+  <h2 id="coupon-list" class="admin-section__title">Existing coupons</h2>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Code</th><th scope="col" class="num">Discount</th><th scope="col">Expires</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        @for (coupon of coupons(); track coupon.id) {
+          <tr>
+            <td><code>{{ coupon.code }}</code></td>
+            <td class="num">{{ coupon.discountPercentage }}%</td>
+            <td>{{ coupon.expiryDate | date: 'd MMM y' }}</td>
+            <td>{{ coupon.isActive ? 'Active' : 'Inactive' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
   </div>
-</div>
+</section>

@@ -1,25 +1,17 @@
-import {Injectable} from '@angular/core';
-import {NgxSpinnerService} from 'ngx-spinner';
+import {Injectable, computed, signal} from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** Counts HTTP requests in flight; the shell shows a thin progress bar while any are running. */
+@Injectable({providedIn: 'root'})
 export class BusyService {
-  busyRequestCount = 0;
+  private readonly requestCount = signal(0);
 
-  constructor(private spinnerService: NgxSpinnerService) {
+  readonly isBusy = computed(() => this.requestCount() > 0);
+
+  busy(): void {
+    this.requestCount.update(count => count + 1);
   }
 
-  busy() {
-    this.busyRequestCount++;
-    this.spinnerService.show(undefined, {});
-  }
-
-  idle() {
-    this.busyRequestCount--;
-    if (this.busyRequestCount <= 0) {
-      this.busyRequestCount = 0;
-      this.spinnerService.hide();
-    }
+  idle(): void {
+    this.requestCount.update(count => Math.max(0, count - 1));
   }
 }

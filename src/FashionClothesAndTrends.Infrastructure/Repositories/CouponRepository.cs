@@ -13,12 +13,12 @@ public class CouponRepository : GenericRepository<Coupon>, ICouponRepository
 
     public async Task<IReadOnlyList<Coupon>> GetAllCouponsAsync()
     {
-        return await _context.Coupons.ToListAsync();
+        return await Context.Coupons.ToListAsync();
     }
 
     public Task CreateCouponAsync(Coupon coupon)
     {
-        _context.Coupons.Add(coupon);
+        Context.Coupons.Add(coupon);
         return Task.CompletedTask;
     }
 }

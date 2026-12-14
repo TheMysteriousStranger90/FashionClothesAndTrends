@@ -1,9 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -19,7 +18,7 @@ public class BasketControllerTests
     {
         _basketServiceMock = new Mock<IBasketService>();
         _mapperMock = new Mock<IMapper>();
-        _controller = new BasketController(_basketServiceMock.Object, _mapperMock.Object);
+        _controller = new BasketController(_basketServiceMock.Object, _mapperMock.Object).WithUser("user-1");
     }
 
     [Fact]
@@ -28,7 +27,7 @@ public class BasketControllerTests
         // Arrange
         var basketId = "test_basket";
         var basket = new CustomerBasket(basketId);
-        _basketServiceMock.Setup(service => service.GetBasketAsync(basketId))
+        _basketServiceMock.Setup(service => service.GetBasketAsync("user-1", basketId))
             .ReturnsAsync(basket);
 
         // Act
@@ -45,7 +44,7 @@ public class BasketControllerTests
     {
         // Arrange
         var basketId = "test_basket";
-        _basketServiceMock.Setup(service => service.GetBasketAsync(basketId))
+        _basketServiceMock.Setup(service => service.GetBasketAsync("user-1", basketId))
             .ReturnsAsync((CustomerBasket)null);
 
         // Act
@@ -55,25 +54,6 @@ public class BasketControllerTests
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var returnedBasket = Assert.IsType<CustomerBasket>(okResult.Value);
         Assert.Equal(basketId, returnedBasket.Id);
-    }
-
-    [Fact]
-    public async Task GetBasketById_ReturnsInternalServerError_OnException()
-    {
-        // Arrange
-        var basketId = "test_basket";
-        _basketServiceMock.Setup(service => service.GetBasketAsync(basketId))
-            .ThrowsAsync(new Exception("Test exception"));
-
-        // Act
-        var result = await _controller.GetBasketById(basketId);
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result.Result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
     }
 
     [Fact]
@@ -88,7 +68,7 @@ public class BasketControllerTests
         };
 
         _mapperMock.Setup(mapper => mapper.Map<CustomerBasket>(basketDto)).Returns(basket);
-        _basketServiceMock.Setup(service => service.UpdateBasketAsync(basket)).ReturnsAsync(updatedBasket);
+        _basketServiceMock.Setup(service => service.UpdateBasketAsync("user-1", basket)).ReturnsAsync(updatedBasket);
 
         // Act
         var result = await _controller.UpdateBasket(basketDto);
@@ -101,33 +81,11 @@ public class BasketControllerTests
     }
 
     [Fact]
-    public async Task UpdateBasket_ReturnsInternalServerError_OnException()
-    {
-        // Arrange
-        var basketDto = new CustomerBasketDto { Id = "test_basket" };
-        var basket = new CustomerBasket(basketDto.Id);
-
-        _mapperMock.Setup(mapper => mapper.Map<CustomerBasket>(basketDto)).Returns(basket);
-        _basketServiceMock.Setup(service => service.UpdateBasketAsync(basket))
-            .ThrowsAsync(new Exception("Test exception"));
-
-        // Act
-        var result = await _controller.UpdateBasket(basketDto);
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result.Result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
-    }
-
-    [Fact]
     public async Task DeleteBasketAsync_ReturnsNoContentResult()
     {
         // Arrange
         var basketId = "test_basket";
-        _basketServiceMock.Setup(service => service.DeleteBasketAsync(basketId))
+        _basketServiceMock.Setup(service => service.DeleteBasketAsync("user-1", basketId))
             .ReturnsAsync(true);
 
         // Act
@@ -137,22 +95,4 @@ public class BasketControllerTests
         Assert.IsType<NoContentResult>(result);
     }
 
-    [Fact]
-    public async Task DeleteBasketAsync_ReturnsInternalServerError_OnException()
-    {
-        // Arrange
-        var basketId = "test_basket";
-        _basketServiceMock.Setup(service => service.DeleteBasketAsync(basketId))
-            .ThrowsAsync(new Exception("Test exception"));
-
-        // Act
-        var result = await _controller.DeleteBasketAsync(basketId);
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
-    }
 }

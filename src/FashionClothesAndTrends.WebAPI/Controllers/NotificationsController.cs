@@ -1,10 +1,8 @@
 using FashionClothesAndTrends.Application.DTOs;
-using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using FashionClothesAndTrends.WebAPI.Errors;
 
 namespace FashionClothesAndTrends.WebAPI.Controllers;
 
@@ -21,45 +19,19 @@ public class NotificationsController : BaseApiController
     [HttpGet("user/notifications")]
     public async Task<ActionResult<IEnumerable<NotificationDto>>> GetNotificationsByUserId()
     {
-        try
-        {
-            var userId = User.GetUserId();
-            var notifications = await _notificationService.GetNotificationsByUserIdAsync(userId);
-            return Ok(notifications);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(new ApiResponse(404, ex.Message));
-        }
+        return Ok(await _notificationService.GetNotificationsByUserIdAsync(User.GetUserId()));
     }
 
     [HttpGet("user/notifications/unread")]
     public async Task<ActionResult<IEnumerable<NotificationDto>>> GetUnreadNotificationsByUserId()
     {
-        try
-        {
-            var userId = User.GetUserId();
-            var notifications = await _notificationService.GetUnreadNotificationsByUserIdAsync(userId);
-            return Ok(notifications);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(new ApiResponse(404, ex.Message));
-        }
+        return Ok(await _notificationService.GetUnreadNotificationsByUserIdAsync(User.GetUserId()));
     }
 
     [HttpPost("mark-as-read")]
     public async Task<ActionResult> MarkNotificationAsRead([FromBody] Guid notificationId)
     {
-        try
-        {
-            var userId = User.GetUserId();
-            await _notificationService.MarkNotificationAsReadAsync(userId, notificationId);
-            return Ok();
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new ApiResponse(400, ex.Message));
-        }
+        await _notificationService.MarkNotificationAsReadAsync(User.GetUserId(), notificationId);
+        return Ok();
     }
 }

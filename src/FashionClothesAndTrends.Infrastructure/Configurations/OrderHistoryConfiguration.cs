@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities.Enums;
+using FashionClothesAndTrends.Domain.Entities.Enums;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -15,7 +15,7 @@ public class OrderHistoryConfiguration : IEntityTypeConfiguration<OrderHistory>
         builder.Property(o => o.Status)
             .HasConversion(
                 s => s.ToString(),
-                s => (OrderStatus)Enum.Parse(typeof(OrderStatus), s)
+                s => Enum.Parse<OrderStatus>(s)
             );
 
         builder.HasMany(o => o.OrderItems)

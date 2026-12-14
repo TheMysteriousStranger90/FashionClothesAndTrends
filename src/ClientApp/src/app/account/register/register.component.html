@@ -1,69 +1,81 @@
-<div class="vh-100 gradient-custom">
-  <div class="container py-2 h-25">
-    <div class="row d-flex justify-content-center align-items-center h-100">
-      <div class="col-4 col-md-8 col-lg-6 col-xl-5">
-        <mat-card class="bg-primary mb-3" style="border-radius: 1rem;">
-          <mat-card-content class="p-3 text-center">
-            <form [formGroup]="registerForm" (ngSubmit)="register()" style="color: #FFF">
-              <div class="mb-md-5 mt-md-4 pb-5">
-                <h2 class="fw-bold mb-2 text-uppercase" style="color: #FFF">Register</h2>
-                <p class="text-50 mb-5" style="color:#FFF">Please fill in the form to create an account!</p>
-                <mat-form-field appearance="fill">
-                  <mat-label>First Name</mat-label>
-                  <input matInput formControlName="firstName" type="text">
-                  <mat-error *ngIf="registerForm.get('firstName')?.hasError('required')">First Name is required</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Last Name</mat-label>
-                  <input matInput formControlName="lastName" type="text">
-                  <mat-error *ngIf="registerForm.get('lastName')?.hasError('required')">Last Name is required</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Email Address</mat-label>
-                  <input matInput formControlName="email" type="email">
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('required')">Email is required</mat-error>
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('email')">Invalid email address</mat-error>
-                  <mat-error *ngIf="registerForm.get('email')?.hasError('emailExists')">Email already exists</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Password</mat-label>
-                  <input matInput formControlName="password" type="password">
-                  <mat-error *ngIf="registerForm.get('password')?.hasError('required')">Password is required</mat-error>
-                  <mat-error *ngIf="registerForm.get('password')?.hasError('pattern')">Password must have 1 Uppercase, 1 Lowercase, 1 number, 1 non alphanumeric and at least 6 characters</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Confirm Password</mat-label>
-                  <input matInput formControlName="confirmPassword" type="password">
-                  <mat-error *ngIf="registerForm.get('confirmPassword')?.hasError('required')">Confirm Password is required</mat-error>
-                  <mat-error *ngIf="registerForm.get('confirmPassword')?.hasError('notMatching')">Passwords must match</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Date of Birth</mat-label>
-                  <input matInput formControlName="dateOfBirth" [matDatepicker]="picker" type="text">
-                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-                  <mat-datepicker #picker></mat-datepicker>
-                  <mat-error *ngIf="registerForm.get('dateOfBirth')?.hasError('required')">Date of Birth is required</mat-error>
-                </mat-form-field>
-                <mat-form-field appearance="fill">
-                  <mat-label>Gender</mat-label>
-                  <mat-select formControlName="gender">
-                    <mat-option value="male">Male</mat-option>
-                    <mat-option value="female">Female</mat-option>
-                  </mat-select>
-                </mat-form-field>
-                <div class="d-grid">
-                  <button mat-raised-button color="accent" [disabled]="registerForm.invalid" class="mt-3" style="margin-right: 10px" type="submit">Register</button>
-                </div>
-                <div *ngIf="validationErrors" class="alert alert-danger mt-3">
-                  <ul>
-                    <li *ngFor="let error of validationErrors">{{ error }}</li>
-                  </ul>
-                </div>
-              </div>
-            </form>
-          </mat-card-content>
-        </mat-card>
-      </div>
+<section class="auth">
+  <h1 class="auth__title">Create account</h1>
+  <p class="auth__lede">Save favorites, keep wishlists and hear when something you want goes on sale.</p>
+
+  <form class="auth__form" [formGroup]="registerForm" (ngSubmit)="register()">
+    <div class="auth__pair">
+      <mat-form-field appearance="outline">
+        <mat-label>First name</mat-label>
+        <input matInput formControlName="firstName" autocomplete="given-name">
+        <mat-error>Enter your first name</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Last name</mat-label>
+        <input matInput formControlName="lastName" autocomplete="family-name">
+        <mat-error>Enter your last name</mat-error>
+      </mat-form-field>
     </div>
-  </div>
-</div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput formControlName="email" type="email" autocomplete="email">
+      @if (registerForm.get('email')?.hasError('required')) {
+        <mat-error>Enter your email</mat-error>
+      } @else if (registerForm.get('email')?.hasError('email')) {
+        <mat-error>Enter an email like name&#64;example.com</mat-error>
+      } @else if (registerForm.get('email')?.hasError('emailExists')) {
+        <mat-error>An account with this email already exists</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input matInput formControlName="password" type="password" autocomplete="new-password">
+      <mat-hint>6–10 characters with an uppercase letter, a lowercase letter, a number and a symbol</mat-hint>
+      @if (registerForm.get('password')?.hasError('required')) {
+        <mat-error>Choose a password</mat-error>
+      } @else if (registerForm.get('password')?.hasError('pattern')) {
+        <mat-error>Use 6–10 characters with an uppercase letter, a lowercase letter, a number and a symbol</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Confirm password</mat-label>
+      <input matInput formControlName="confirmPassword" type="password" autocomplete="new-password">
+      @if (registerForm.get('confirmPassword')?.hasError('notMatching')) {
+        <mat-error>The passwords don't match</mat-error>
+      } @else {
+        <mat-error>Repeat your password</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="auth__pair">
+      <mat-form-field appearance="outline">
+        <mat-label>Date of birth</mat-label>
+        <input matInput formControlName="dateOfBirth" [matDatepicker]="picker" [max]="maxDate" autocomplete="bday">
+        <mat-datepicker-toggle matSuffix [for]="picker"/>
+        <mat-datepicker #picker startView="multi-year"/>
+        <mat-error>Enter your date of birth (you must be 18 or over)</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Gender</mat-label>
+        <mat-select formControlName="gender">
+          <mat-option value="male">Male</mat-option>
+          <mat-option value="female">Female</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (validationErrors().length) {
+      <ul class="auth__error" role="alert">
+        @for (error of validationErrors(); track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    }
+
+    <button mat-flat-button class="auth__submit" type="submit" [disabled]="registerForm.invalid">Create account</button>
+  </form>
+
+  <p class="auth__switch">Already have an account? <a routerLink="/account/login">Sign in</a></p>
+</section>

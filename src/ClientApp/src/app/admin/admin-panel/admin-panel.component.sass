@@ -1,36 +1,29 @@
-.vh-100
+.sections
+  display: grid
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr))
+  gap: var(--fct-space-4)
+  margin: 0
+  padding: 0
+  list-style: none
+
+.section
+  display: flex
+  flex-direction: column
+  gap: var(--fct-space-1)
   height: 100%
-  background-color: #222
-  max-width: 600px
-  margin: 60px auto
-  padding: 60px
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1)
-  border-radius: 5px
+  padding: var(--fct-space-5)
+  border: 1px solid var(--fct-seam)
+  border-radius: var(--fct-radius)
+  color: var(--fct-ink)
+  text-decoration: none
+  transition: border-color var(--fct-duration) var(--fct-ease)
 
-  .container
-    .row
-      .col-4, .col-md-8, .col-lg-6, .col-xl-5
-        mat-card
-          background-color: #2b2b2b
+  &:hover
+    border-color: var(--fct-ink)
 
-          mat-card-content
-            color: #FFF
+.section__label
+  font-weight: 600
 
-            h2
-              color: #FFF
-
-
-            p
-              color: #FFF
-
-
-            mat-form-field
-              mat-label
-                color: #FFF
-
-
-
-            button
-              background-color: #FFF
-              color: #222
-              margin: 10px 0
+.section__description
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)

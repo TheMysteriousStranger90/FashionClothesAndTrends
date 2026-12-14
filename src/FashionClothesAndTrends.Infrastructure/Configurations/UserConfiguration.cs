@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Application.Helpers;
+using FashionClothesAndTrends.Application.Helpers;
 using FashionClothesAndTrends.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

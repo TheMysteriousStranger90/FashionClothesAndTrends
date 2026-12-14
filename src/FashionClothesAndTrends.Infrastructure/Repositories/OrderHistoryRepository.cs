@@ -13,23 +13,30 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
 
     public async Task<IEnumerable<OrderHistory>> GetOrderHistoryByUserIdAsync(string userId)
     {
-        return await _context.OrderHistories
+        return await Context.OrderHistories
             .Include(f => f.OrderItems)
             .Include(f => f.User)
             .Where(f => f.UserId == userId)
             .ToListAsync();
     }
 
+    public async Task<OrderHistory?> GetOrderHistoryForUserAsync(Guid id, string userId)
+    {
+        return await Context.OrderHistories
+            .Include(f => f.OrderItems)
+            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId);
+    }
+
     public override async Task<OrderHistory?> GetByIdAsync(Guid id)
     {
-        return await _context.OrderHistories
+        return await Context.OrderHistories
             .Include(f => f.OrderItems)
             .FirstOrDefaultAsync(f => f.Id == id);
     }
 
     public override async Task<IReadOnlyList<OrderHistory>> ListAllAsync()
     {
-        return await _context.OrderHistories
+        return await Context.OrderHistories
             .Include(f => f.OrderItems)
             .ToListAsync();
     }

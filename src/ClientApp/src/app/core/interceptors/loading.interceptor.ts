@@ -1,26 +1,12 @@
-import {Injectable} from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor
-} from '@angular/common/http';
-import {finalize, Observable} from 'rxjs';
+import {HttpInterceptorFn} from '@angular/common/http';
+import {inject} from '@angular/core';
+import {finalize} from 'rxjs';
 import {BusyService} from '../services/busy.service';
 
-@Injectable()
-export class LoadingInterceptor implements HttpInterceptor {
+/** Counts requests in flight so the app can show one global loading indicator. */
+export const loadingInterceptor: HttpInterceptorFn = (request, next) => {
+  const busyService = inject(BusyService);
+  busyService.busy();
 
-  constructor(private busyService: BusyService) {
-  }
-
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    this.busyService.busy();
-
-    return next.handle(request).pipe(
-      finalize(() => {
-        this.busyService.idle()
-      })
-    )
-  }
-}
+  return next(request).pipe(finalize(() => busyService.idle()));
+};

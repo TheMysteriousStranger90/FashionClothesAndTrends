@@ -1,4 +1,4 @@
-﻿using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.Domain.Entities;
 
 namespace FashionClothesAndTrends.Domain.Interfaces;
 

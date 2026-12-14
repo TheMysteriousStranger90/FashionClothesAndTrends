@@ -1,26 +1,24 @@
-<div class="mt-4" *ngIf="checkoutForm" [formGroup]="checkoutForm">
-  <div class="row" formGroupName="deliveryForm">
-    <mat-radio-group formControlName="deliveryMethod" class="col-12">
-      <div class="col-6 form-group mb-3" *ngFor="let method of deliveryMethods">
-        <mat-radio-button
-          (click)="setShippingPrice(method)"
-          value="{{method.id}}"
-          id="{{method.id}}"
-          class="w-100"
-        >
-          <label for="{{method.id}}" class="form-check-label ms-2 mb-3">
-            <strong>{{method.shortName}} - {{method.price | currency}}</strong>
-            <br>
-            <span class="label-description">{{method.description}}</span>
-          </label>
-        </mat-radio-button>
-      </div>
-    </mat-radio-group>
+@let form = checkoutForm();
+<div [formGroup]="form">
+  <div formGroupName="deliveryForm">
+  <h2 class="step__title">How fast do you need it?</h2>
+  <mat-radio-group class="methods" formControlName="deliveryMethod" aria-label="Delivery method">
+    @for (method of deliveryMethods(); track method.id) {
+      <mat-radio-button class="method" [value]="method.id" (change)="setShippingPrice(method)">
+        <span class="method__body">
+          <span class="method__top">
+            <span class="method__name">{{ method.shortName }}, {{ method.deliveryTime }}</span>
+            <span class="method__price">{{ method.price === 0 ? 'Free' : (method.price | currency) }}</span>
+          </span>
+          <span class="method__description">{{ method.description }}</span>
+        </span>
+      </mat-radio-button>
+    }
+  </mat-radio-group>
   </div>
 </div>
 
-<div class="d-flex justify-content-between flex-row mb-5">
-  <button mat-raised-button color="primary" [disabled]="checkoutForm?.get('deliveryForm')?.invalid" matStepperNext style="margin: 10px">
-    <mat-icon>arrow_forward</mat-icon> Go to Review
-  </button>
+<div class="step__nav">
+  <button mat-button type="button" matStepperPrevious><mat-icon>arrow_back</mat-icon>Address</button>
+  <button mat-flat-button type="button" matStepperNext [disabled]="form.get('deliveryForm')?.invalid">Review order</button>
 </div>

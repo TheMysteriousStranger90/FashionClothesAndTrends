@@ -1,16 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../environments/environment';
 import { Comment } from '../../shared/models/comment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CommentService {
-  baseUrl = environment.apiUrl;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+  baseUrl = environment.apiUrl;
 
   addComment(comment: Partial<Comment>): Observable<Comment> {
     return this.http.post<Comment>(`${this.baseUrl}comments`, comment);

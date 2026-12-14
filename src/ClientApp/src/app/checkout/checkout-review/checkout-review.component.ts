@@ -1,27 +1,36 @@
 import {CdkStepper} from '@angular/cdk/stepper';
-import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {ToastrService} from 'ngx-toastr';
-import {BasketService} from 'src/app/basket/basket.service';
+import { Component, ChangeDetectionStrategy, inject, input, signal } from '@angular/core';
+import {ToastService} from '../../core/services/toast.service';
+import {BasketService} from '../../basket/basket.service';
+import { BasketSummaryComponent } from '../../shared/basket-summary/basket-summary.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-checkout-review',
-  templateUrl: './checkout-review.component.html',
-  styleUrls: ['./checkout-review.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-checkout-review',
+    templateUrl: './checkout-review.component.html',
+    styleUrls: ['./checkout-review.component.sass'],
+    imports: [BasketSummaryComponent, MatButton, MatIcon]
 })
 export class CheckoutReviewComponent {
-  @Input() appStepper?: CdkStepper;
+  private basketService = inject(BasketService);
+  private toast = inject(ToastService);
 
-  constructor(private basketService: BasketService, private toastr: ToastrService) {
-  }
+  readonly appStepper = input<CdkStepper>();
+  protected readonly busy = signal(false);
 
   createPaymentIntent() {
+    this.busy.set(true);
     this.basketService.createPaymentIntent().subscribe({
       next: () => {
-        this.appStepper?.next();
+        this.busy.set(false);
+        this.appStepper()?.next();
       },
-      error: error => this.toastr.error(error.message)
-    })
+      error: error => {
+        this.busy.set(false);
+        this.toast.error(error.message);
+      }
+    });
   }
 }

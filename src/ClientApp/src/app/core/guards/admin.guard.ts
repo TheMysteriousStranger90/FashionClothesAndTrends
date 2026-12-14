@@ -1,22 +1,14 @@
-import { inject } from '@angular/core';
-import { CanActivateFn } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import { map } from 'rxjs';
-import { AccountService } from 'src/app/account/account.service';
+import {inject} from '@angular/core';
+import {CanActivateFn, Router} from '@angular/router';
+import {AccountService} from '../../account/account.service';
+import {ToastService} from '../services/toast.service';
 
-export const adminGuard: CanActivateFn = (route, state) => {
-  const accountService = inject(AccountService);
-  const toastr = inject(ToastrService);
+/** Lets administrators through; everyone else lands on the shop with a short explanation. */
+export const adminGuard: CanActivateFn = () => {
+  if (inject(AccountService).isAdmin()) {
+    return true;
+  }
 
-  return accountService.currentUser$.pipe(
-    map(user => {
-      if (!user) return false;
-      if (user.roles.includes('Administrator')) {
-        return true;
-      } else {
-        toastr.error('You cannot enter');
-        return false;
-      }
-    })
-  )
+  inject(ToastService).warning('This area is for administrators only.');
+  return inject(Router).createUrlTree(['/shop']);
 };

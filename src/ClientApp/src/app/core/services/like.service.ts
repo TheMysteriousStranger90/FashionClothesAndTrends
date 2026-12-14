@@ -1,17 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LikeDislike } from 'src/app/shared/models/like-dislike';
-import { environment } from 'src/environments/environment';
+import { LikeDislike } from '../../shared/models/like-dislike';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LikeService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
-
-  constructor(private http: HttpClient) { }
 
   addLikeDislike(likeDislike: LikeDislike): Observable<LikeDislike> {
     return this.http.post<LikeDislike>(`${this.baseUrl}likes`, likeDislike);

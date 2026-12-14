@@ -1,4 +1,4 @@
-﻿namespace FashionClothesAndTrends.Application.Extensions;
+namespace FashionClothesAndTrends.Application.Extensions;
 
 public static class DateTimeExtensions
 {

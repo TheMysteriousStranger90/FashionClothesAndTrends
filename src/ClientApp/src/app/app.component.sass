@@ -1,0 +1,29 @@
+:host
+  display: flex
+  flex-direction: column
+  min-height: 100dvh
+
+// A hairline loading bar under the header. It appears only after a short delay,
+// so fast requests don't make the page flicker.
+.shell-progress
+  position: sticky
+  top: var(--fct-header-height)
+  z-index: 99
+  height: 2px
+
+  mat-progress-bar
+    --mat-progress-bar-track-height: 2px
+    --mat-progress-bar-active-indicator-height: 2px
+    animation: shell-progress-in 0s 200ms both
+
+.shell-main
+  flex: 1 0 auto
+
+  &:focus
+    outline: none
+
+@keyframes shell-progress-in
+  from
+    opacity: 0
+  to
+    opacity: 1

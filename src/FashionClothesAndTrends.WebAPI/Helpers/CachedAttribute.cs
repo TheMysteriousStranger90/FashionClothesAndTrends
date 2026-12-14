@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -5,7 +6,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace FashionClothesAndTrends.WebAPI.Helpers;
 
-public class CachedAttribute : Attribute, IAsyncActionFilter
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
+public sealed class CachedAttribute : Attribute, IAsyncActionFilter
 {
     private readonly int _timeToLiveSeconds;
 
@@ -47,11 +49,11 @@ public class CachedAttribute : Attribute, IAsyncActionFilter
     {
         var keyBuilder = new StringBuilder();
 
-        keyBuilder.Append($"{request.Path}");
+        keyBuilder.Append(request.Path.Value);
 
         foreach (var (key, value) in request.Query.OrderBy(x => x.Key))
         {
-            keyBuilder.Append($"|{key}-{value}");
+            keyBuilder.Append(CultureInfo.InvariantCulture, $"|{key}-{value}");
         }
 
         return keyBuilder.ToString();

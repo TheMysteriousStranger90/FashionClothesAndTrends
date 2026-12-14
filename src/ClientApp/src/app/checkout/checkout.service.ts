@@ -1,7 +1,7 @@
 import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {map} from 'rxjs';
-import {environment} from 'src/environments/environment';
+import {environment} from '../../environments/environment';
 import {Order, OrderToCreate} from '../shared/models/order';
 import {DeliveryMethod} from '../shared/models/delivery-method';
 
@@ -9,10 +9,9 @@ import {DeliveryMethod} from '../shared/models/delivery-method';
   providedIn: 'root'
 })
 export class CheckoutService {
-  baseUrl = environment.apiUrl;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {
-  }
+  baseUrl = environment.apiUrl;
 
   createOrder(order: OrderToCreate) {
     return this.http.post<Order>(this.baseUrl + 'orders', order);

@@ -1,8 +1,8 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import {HttpTransportType, HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-import { ToastrService } from 'ngx-toastr';
-import { environment } from 'src/environments/environment';
+import { Injectable, inject } from '@angular/core';
+import { HttpTransportType, HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import {ToastService} from '../core/services/toast.service';
+import { environment } from '../../environments/environment';
 import { Notification } from '../shared/models/notification';
 import { Observable } from 'rxjs';
 
@@ -10,52 +10,43 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class NotificationsService {
+  private http = inject(HttpClient);
+  private toast = inject(ToastService);
+
   baseUrl = environment.apiUrl;
   hubUrl = environment.hubUrl;
   private hubConnection?: HubConnection;
 
-  constructor(
-    private http: HttpClient,
-    private toastr: ToastrService
-  ) { }
+  /**
+   * Opens the notification hub as the signed-in user. The server addresses messages by the user id
+   * in the access token, so there is nothing to subscribe to explicitly.
+   */
+  startConnection(accessToken: string) {
+    this.stopConnection();
 
-  startConnection(userId: string) {
     this.hubConnection = new HubConnectionBuilder()
       .withUrl(this.hubUrl, {
+        accessTokenFactory: () => accessToken,
         skipNegotiation: true,
         transport: HttpTransportType.WebSockets
       })
+      .withAutomaticReconnect()
+      .configureLogging(environment.production ? LogLevel.Warning : LogLevel.Information)
       .build();
 
-    this.hubConnection.start()
-      .then(() => {
-        console.log('Connection started');
-        this.subscribeToUserNotifications(userId);
-      })
-      .catch(err => console.log('Error while starting connection: ' + err));
-
     this.hubConnection.on('SendMessage', (notification: Notification) => {
-      console.log('Notification received:', notification);
-      this.toastr.info(notification.text, 'New Notification');
+      this.toast.info(notification.text, 'New notification');
     });
 
-    this.hubConnection.onclose(error => {
-      console.error('SignalR connection closed:', error);
-      setTimeout(() => this.startConnection(userId), 5000);
-    });
+    this.hubConnection.start()
+      .catch(err => console.error('Could not connect to the notification hub', err));
   }
 
   stopConnection() {
-    if (this.hubConnection) {
-      this.hubConnection.stop()
-        .then(() => console.log('Connection stopped'))
-        .catch(err => console.log('Error while stopping connection: ' + err));
-    }
-  }
-
-  private subscribeToUserNotifications(userId: string) {
-    this.hubConnection?.invoke('SubscribeToUser', userId)
-      .catch(err => console.error('Error while subscribing to user notifications: ' + err));
+    const connection = this.hubConnection;
+    this.hubConnection = undefined;
+    connection?.stop()
+      .catch(err => console.error('Could not stop the notification hub connection', err));
   }
 
   getNotificationsByUserId(): Observable<Notification[]> {

@@ -1,109 +1,77 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
-import { BasketService } from 'src/app/basket/basket.service';
-import { FavoritesService } from 'src/app/favorites/favorites.service';
-import { ClothingItem } from 'src/app/shared/models/clothing-item';
-import { SharedService } from 'src/app/wishlist/shared.service';
-import { WishlistService } from 'src/app/wishlist/wishlist.service';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, input} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {CurrencyPipe} from '@angular/common';
+import {RouterLink} from '@angular/router';
+import {MatButton, MatIconButton} from '@angular/material/button';
+import {MatIcon} from '@angular/material/icon';
+import {MatTooltip} from '@angular/material/tooltip';
+import {ToastService} from '../../core/services/toast.service';
+import {AccountService} from '../../account/account.service';
+import {BasketService} from '../../basket/basket.service';
+import {FavoritesService} from '../../favorites/favorites.service';
+import {ClothingItem} from '../../shared/models/clothing-item';
+import {SharedService} from '../../wishlist/shared.service';
+import {WishlistService} from '../../wishlist/wishlist.service';
+import {finalPrice, hasDiscount} from '../pricing';
+import {PRODUCT_IMAGE_FALLBACK, useFallbackImage} from '../product-image';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
   selector: 'app-clothing-item',
   templateUrl: './clothing-item.component.html',
-  styleUrls: ['./clothing-item.component.sass']
+  styleUrl: './clothing-item.component.sass',
+  imports: [RouterLink, MatButton, MatIconButton, MatIcon, MatTooltip, CurrencyPipe]
 })
-export class ClothingItemComponent implements OnInit {
+export class ClothingItemComponent {
+  protected readonly fallbackImage = PRODUCT_IMAGE_FALLBACK;
+  protected readonly useFallbackImage = useFallbackImage;
+  private readonly basketService = inject(BasketService);
+  private readonly favoritesService = inject(FavoritesService);
+  private readonly wishlistService = inject(WishlistService);
+  private readonly toast = inject(ToastService);
+  protected readonly accountService = inject(AccountService);
 
-  @Input() product?: ClothingItem;
-  isFavorite: boolean = false;
-  defaultWishlistId: string | null = null;
+  readonly product = input.required<ClothingItem>();
 
-  constructor(
-    private basketService: BasketService,
-    private favoritesService: FavoritesService,
-    private wishlistService: WishlistService,
-    private sharedService: SharedService,
-    private toastr: ToastrService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  private readonly defaultWishlistId = toSignal(inject(SharedService).defaultWishlistId$, {initialValue: null});
+  protected readonly isFavorite = computed(() => this.favoritesService.favoriteIds().has(this.product().id));
+  protected readonly hasDiscount = computed(() => hasDiscount(this.product()));
+  protected readonly finalPrice = computed(() => finalPrice(this.product()));
 
-  ngOnInit(): void {
-    if (this.product) {
-      this.favoritesService.isFavorite(this.product.id).subscribe({
-        next: (isFav) => {
-          this.isFavorite = isFav;
-          this.cdr.markForCheck();
-        },
-        error: (error) => console.error(error)
-      });
-    }
-
-    this.sharedService.defaultWishlistId$.subscribe({
-      next: (id) => {
-        this.defaultWishlistId = id;
-        this.cdr.markForCheck();
-      }
+  constructor() {
+    effect(() => {
+      const user = this.accountService.currentUser();
+      if (user) this.favoritesService.ensureLoaded(user.id);
     });
   }
 
-  addItemToBasket() {
-    this.product && this.basketService.addItemToBasket(this.product);
+  addItemToBasket(): void {
+    this.basketService.addItemToBasket(this.product());
+    this.toast.success(`${this.product().name} added to your basket`);
   }
 
-  toggleFavorite() {
-    if (!this.product) {
-      this.toastr.warning('Product is not available.');
-      return;
-    }
-
-    if (this.isFavorite) {
-      this.favoritesService.removeFavorite(this.product.id).subscribe({
-        next: () => {
-          this.isFavorite = false;
-          this.toastr.success('Removed from favorites');
-          this.cdr.markForCheck();
-        },
-        error: (error) => {
-          console.error(error);
-          this.toastr.error('Failed to remove from favorites');
-        }
+  toggleFavorite(): void {
+    const product = this.product();
+    if (this.isFavorite()) {
+      this.favoritesService.removeFavorite(product.id).subscribe({
+        next: () => this.toast.success('Removed from favorites')
       });
     } else {
-      this.favoritesService.addFavorite(this.product.id).subscribe({
-        next: () => {
-          this.isFavorite = true;
-          this.toastr.success('Added to favorites');
-          this.cdr.markForCheck();
-        },
-        error: (error) => {
-          console.error(error);
-          this.toastr.error('Failed to add to favorites');
-        }
+      this.favoritesService.addFavorite(product.id).subscribe({
+        next: () => this.toast.success('Added to favorites')
       });
     }
   }
 
-  addToWishlist() {
-    if (!this.product) {
-      this.toastr.warning('Product is not available.');
+  addToWishlist(): void {
+    const wishlistId = this.defaultWishlistId();
+    if (!wishlistId) {
+      this.toast.warning('Choose a default wishlist on the Wishlists page first.');
       return;
     }
 
-    this.wishlistService.getWishlistsByUserId().subscribe({
-      next: (wishlists) => {
-        if (wishlists.length === 0) {
-          this.toastr.warning('Please create a wishlist first.');
-        } else if (!this.defaultWishlistId) {
-          this.toastr.warning('Please set a default wishlist.');
-        } else {
-          this.wishlistService.addItemToWishlist(this.product!.id, this.defaultWishlistId!).subscribe({
-            next: () => this.toastr.success('Item added to wishlist'),
-            error: (error) => console.error(error)
-          });
-        }
-      },
-      error: (error) => console.error(error)
+    this.wishlistService.addItemToWishlist(this.product().id, wishlistId).subscribe({
+      next: () => this.toast.success('Added to your wishlist')
     });
   }
 }

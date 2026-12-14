@@ -13,21 +13,21 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
 
     public async Task<IReadOnlyList<Notification>> GetNotificationsByUserIdAsync(string userId)
     {
-        return await _context.Notifications
+        return await Context.Notifications
             .Where(n => n.UserId == userId)
             .ToListAsync();
     }
 
     public async Task<IReadOnlyList<Notification>> GetUnreadNotificationsByUserIdAsync(string userId)
     {
-        return await _context.Notifications
+        return await Context.Notifications
             .Where(n => n.UserId == userId && !n.IsRead)
             .ToListAsync();
     }
 
     public Task AddNotificationAsync(Notification notification)
     {
-        _context.Notifications.Add(notification);
+        Context.Notifications.Add(notification);
         return Task.CompletedTask;
     }
 }

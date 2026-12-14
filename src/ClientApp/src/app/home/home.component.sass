@@ -1,7 +1,89 @@
-mat-card
-  background-color: transparent
+:host
+  display: block
+  max-width: var(--fct-content-width)
+  margin-inline: auto
+  padding: var(--fct-space-6) var(--fct-gutter) var(--fct-space-8)
 
-mat-card img[mat-card-image]
-  height: 500px
-  object-fit: contain
-  background-color: transparent
+.hero
+  display: grid
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr)
+  gap: var(--fct-space-7)
+  align-items: center
+
+.hero__title
+  margin: 0 0 var(--fct-space-5)
+  font-family: var(--fct-font-display)
+  font-size: clamp(3rem, 1.6rem + 5.2vw, 6rem)
+  font-variation-settings: 'opsz' 96
+  font-weight: 400
+  line-height: 0.98
+  letter-spacing: -0.01em
+
+.hero__lede
+  max-width: 38ch
+  margin: 0 0 var(--fct-space-6)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-lg)
+  line-height: 1.6
+
+.hero__image
+  display: block
+  width: 100%
+  height: auto
+
+.browse
+  margin-top: var(--fct-space-8)
+  padding-top: var(--fct-space-6)
+  border-top: 1px solid var(--fct-seam)
+
+.browse__title
+  margin: 0 0 var(--fct-space-4)
+  color: var(--fct-graphite)
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-sm)
+  font-weight: 600
+
+.browse__genders
+  display: flex
+  flex-wrap: wrap
+  gap: var(--fct-space-2) var(--fct-space-7)
+  margin: 0 0 var(--fct-space-6)
+  padding: 0
+  list-style: none
+
+  a
+    color: var(--fct-ink)
+    font-family: var(--fct-font-display)
+    font-size: var(--fct-text-5xl)
+    font-variation-settings: 'opsz' 96
+    line-height: 1.1
+    text-decoration: none
+    transition: color var(--fct-duration) var(--fct-ease)
+
+    &:hover
+      color: var(--fct-oxblood)
+
+.browse__categories
+  display: flex
+  flex-wrap: wrap
+  gap: var(--fct-space-2)
+  margin: 0
+  padding: 0
+  list-style: none
+
+  a
+    display: inline-block
+    padding: var(--fct-space-2) var(--fct-space-4)
+    border: 1px solid var(--fct-seam-strong)
+    border-radius: var(--fct-radius)
+    color: var(--fct-ink)
+    font-size: var(--fct-text-sm)
+    text-decoration: none
+
+    &:hover
+      border-color: var(--fct-ink)
+
+@media (max-width: 900px)
+  .hero
+    grid-template-columns: 1fr
+    gap: var(--fct-space-6)

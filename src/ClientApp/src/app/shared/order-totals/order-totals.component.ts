@@ -1,16 +1,16 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
-import {BasketService} from 'src/app/basket/basket.service';
+import {ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
+import {CurrencyPipe} from '@angular/common';
+import {BasketService} from '../../basket/basket.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
   selector: 'app-order-totals',
   templateUrl: './order-totals.component.html',
-  styleUrls: ['./order-totals.component.sass']
+  styleUrl: './order-totals.component.sass',
+  imports: [CurrencyPipe]
 })
 export class OrderTotalsComponent {
-
-  constructor(public basketService: BasketService) {
-  }
-
+  protected readonly basketService = inject(BasketService);
+  /** Before a delivery method is chosen, shipping shows as "calculated at checkout" rather than $0. */
+  readonly shippingChosen = input(false);
 }

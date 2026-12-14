@@ -1,0 +1,92 @@
+<header class="header">
+  <div class="header__inner">
+    <button mat-icon-button class="header__menu" type="button" aria-label="Open menu" (click)="openMobileMenu()">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <a class="header__wordmark" routerLink="/home" aria-label="Fashion Clothes and Trends, home">
+      Fashion Clothes &amp; Trends
+    </a>
+
+    <nav class="header__nav" aria-label="Main">
+      @for (link of primaryLinks; track link.path) {
+        <a class="header__link" [routerLink]="link.path" routerLinkActive="is-active"
+           ariaCurrentWhenActive="page">{{ link.label }}</a>
+      }
+      @if (accountService.isAdmin()) {
+        <a class="header__link" routerLink="/admin/admin-panel" routerLinkActive="is-active"
+           ariaCurrentWhenActive="page">Admin</a>
+      }
+    </nav>
+
+    <div class="header__actions">
+      <button mat-icon-button type="button" class="header__theme" (click)="theme.toggle()"
+              [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'">
+        <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      @if (user()) {
+        <a mat-icon-button class="header__favorites" routerLink="/favorites" aria-label="Favorites">
+          <mat-icon>favorite</mat-icon>
+        </a>
+      }
+
+      <a mat-icon-button class="header__basket" routerLink="/basket"
+         [attr.aria-label]="'Basket, ' + basketService.itemCount() + ' items'">
+        <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+        @if (basketService.itemCount() > 0) {
+          <span class="header__count" aria-hidden="true">{{ basketService.itemCount() }}</span>
+        }
+      </a>
+
+      @if (user(); as user) {
+        <button class="header__account" type="button" [matMenuTriggerFor]="accountMenu"
+                [attr.aria-label]="'Account menu for ' + user.firstName">
+          @if (user.photoUrl) {
+            <img class="header__avatar" [src]="user.photoUrl" alt="" width="32" height="32">
+          } @else {
+            <span class="header__avatar header__avatar--initials" aria-hidden="true">{{ initials() }}</span>
+          }
+          @if (unreadCount() > 0) {
+            <span class="header__dot" aria-hidden="true"></span>
+          }
+        </button>
+
+        <mat-menu #accountMenu="matMenu" xPosition="before" class="account-menu">
+          <div class="account-menu__who">
+            <span class="account-menu__name">{{ user.firstName }} {{ user.lastName }}</span>
+            <span class="account-menu__email">{{ user.email }}</span>
+          </div>
+          <mat-divider/>
+          @for (link of accountLinks; track link.path) {
+            <a mat-menu-item [routerLink]="link.path">
+              <mat-icon>{{ link.icon }}</mat-icon>
+              <span>{{ link.label }}</span>
+            </a>
+          }
+          <a mat-menu-item routerLink="/notifications">
+            <mat-icon>notifications</mat-icon>
+            <span>Notifications</span>
+            @if (unreadCount() > 0) {
+              <span class="account-menu__count">{{ unreadCount() }} new</span>
+            }
+          </a>
+          @if (accountService.isAdmin()) {
+            <a mat-menu-item routerLink="/admin/admin-panel">
+              <mat-icon>admin_panel_settings</mat-icon>
+              <span>Admin</span>
+            </a>
+          }
+          <mat-divider/>
+          <button mat-menu-item type="button" (click)="accountService.logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      } @else {
+        <a mat-button class="header__signin" routerLink="/account/login">Sign in</a>
+        <a mat-flat-button class="header__register" routerLink="/account/register">Create account</a>
+      }
+    </div>
+  </div>
+</header>

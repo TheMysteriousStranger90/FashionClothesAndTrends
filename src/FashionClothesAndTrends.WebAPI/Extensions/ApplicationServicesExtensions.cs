@@ -37,8 +37,12 @@ public static class ApplicationServicesExtensions
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        services.AddAutoMapper(typeof(AutoMapperProfile));
+        // AutoMapper 15+ needs a licence key (free Community licence for non-commercial use);
+        // without one it still maps but logs a licence warning at startup.
+        services.AddAutoMapper(cfg => cfg.LicenseKey = config["AutoMapper:LicenseKey"],
+            typeof(AutoMapperProfile));
 
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderHistoryService, OrderHistoryService>();
@@ -49,6 +53,10 @@ public static class ApplicationServicesExtensions
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IFavoriteItemService, FavoriteItemService>();
         services.AddScoped<ICommentService, CommentService>();
+        // One client for the app: thread-safe, reuses its HTTP connections and keeps the key out of globals.
+        services.AddSingleton<Stripe.IStripeClient>(_ => new Stripe.StripeClient(
+            config["StripeSettings:SecretKey"]
+            ?? throw new InvalidOperationException("Configuration key 'StripeSettings:SecretKey' is missing.")));
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<IUserService, UserService>();

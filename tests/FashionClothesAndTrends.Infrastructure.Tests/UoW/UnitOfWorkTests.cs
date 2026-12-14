@@ -204,7 +204,7 @@ public class UnitOfWorkTests : IDisposable
 
     public void Dispose()
     {
-        _sut.Dispose();
         _context.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

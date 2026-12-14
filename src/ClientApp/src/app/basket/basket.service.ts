@@ -1,118 +1,116 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {BehaviorSubject, map} from 'rxjs';
+import {Injectable, computed, inject, signal} from '@angular/core';
+import {toObservable} from '@angular/core/rxjs-interop';
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {Observable, tap} from 'rxjs';
 import {Basket, BasketItem, BasketTotals} from '../shared/models/basket';
-import {environment} from 'src/environments/environment';
+import {environment} from '../../environments/environment';
 import {DeliveryMethod} from '../shared/models/delivery-method';
 import {ClothingItem} from '../shared/models/clothing-item';
 
-@Injectable({
-  providedIn: 'root'
-})
+const BASKET_ID_KEY = 'basket_id';
+
+/** Unit price after the item's discount, rounded to cents like the server does. */
+export function finalUnitPrice(item: Pick<BasketItem, 'price' | 'discount'>): number {
+  const price = item.discount ? item.price * (100 - item.discount) / 100 : item.price;
+  return Math.round(price * 100) / 100;
+}
+
+@Injectable({providedIn: 'root'})
 export class BasketService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.apiUrl;
 
-  baseUrl = environment.apiUrl;
+  private readonly basketState = signal<Basket | null>(null);
 
-  private basketSource = new BehaviorSubject<Basket | null>(null);
-  basketSource$ = this.basketSource.asObservable();
-  private basketTotalSource = new BehaviorSubject<BasketTotals | null>(null);
-  basketTotalSource$ = this.basketTotalSource.asObservable();
+  readonly basket = this.basketState.asReadonly();
+  readonly itemCount = computed(() => this.basket()?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0);
+  readonly totals = computed<BasketTotals | null>(() => {
+    const basket = this.basket();
+    if (!basket) return null;
 
-  constructor(private http: HttpClient) {
-  }
-  loadFromStorage() {
-    const basketId = localStorage.getItem('basket_id');
-    if (basketId) this.getBasket(basketId);
-  }
+    const subtotal = basket.items.reduce((sum, item) => sum + finalUnitPrice(item) * item.quantity, 0);
+    const shipping = basket.shippingPrice ?? 0;
+    return {subtotal, shipping, total: subtotal + shipping};
+  });
 
+  /** Observable views for templates that still use the async pipe. */
+  readonly basketSource$ = toObservable(this.basket);
+  readonly basketTotalSource$ = toObservable(this.totals);
 
-  createPaymentIntent() {
-    return this.http.post<Basket>(this.baseUrl + 'payments/' + this.getCurrentBasketValue()?.id, {})
-      .pipe(
-        map(basket => {
-          this.basketSource.next(basket);
-        })
-      )
-  }
+  loadFromStorage(): void {
+    const basketId = localStorage.getItem(BASKET_ID_KEY);
+    if (!basketId) return;
 
-  setShippingPrice(deliveryMethod: DeliveryMethod) {
-    this.calculateTotals(deliveryMethod.price);
-  }
-
-  getBasket(id: string) {
-    return this.http.get<Basket>(this.baseUrl + 'basket?id=' + id).subscribe({
-      next: basket => {
-        this.basketSource.next(basket);
-        this.calculateTotals();
-      }
-    })
+    this.http.get<Basket>(this.baseUrl + 'basket', {params: new HttpParams().set('id', basketId)})
+      .subscribe(basket => this.basketState.set(basket));
   }
 
-  setBasket(basket: Basket) {
-    return this.http.post<Basket>(this.baseUrl + 'basket', basket).subscribe({
-      next: basket => {
-        this.basketSource.next(basket);
-        this.calculateTotals();
-      }
-    })
+  createPaymentIntent(): Observable<Basket> {
+    return this.http.post<Basket>(this.baseUrl + 'payments/' + this.basket()?.id, {}).pipe(
+      tap(basket => this.basketState.set(basket))
+    );
   }
 
-  getCurrentBasketValue() {
-    return this.basketSource.value;
-  }
-
-  addItemToBasket(item: ClothingItem | BasketItem, quantity = 1) {
-    if (this.isProduct(item)) item = this.mapProductItemToBasketItem(item);
-    const basket = this.getCurrentBasketValue() ?? this.createBasket();
-    basket.items = this.addOrUpdateItem(basket.items, item, quantity);
-    this.setBasket(basket);
-  }
-
-  removeItemFromBasket(id: string, quantity = 1) {
-    const basket = this.getCurrentBasketValue();
+  /** Stores the chosen delivery method on the basket, so the server charges the same shipping it orders. */
+  setShippingPrice(deliveryMethod: DeliveryMethod): void {
+    const basket = this.basket();
     if (!basket) return;
-    const item = basket.items.find(x => x.id === id);
-    if (item) {
-      item.quantity -= quantity;
-      if (item.quantity === 0) {
-        basket.items = basket.items.filter(x => x.id !== id);
-      }
-      if (basket.items.length > 0) this.setBasket(basket);
-      else this.deleteBasket(basket);
-    }
+    this.save({...basket, deliveryMethodId: deliveryMethod.id, shippingPrice: deliveryMethod.price});
   }
 
-  deleteBasket(basket: Basket) {
-    return this.http.delete(this.baseUrl + 'basket?id=' + basket.id).subscribe({
-      next: () => {
-        this.deleteLocalBasket()
-      }
-    })
+  getCurrentBasketValue(): Basket | null {
+    return this.basket();
   }
 
-  deleteLocalBasket() {
-    this.basketSource.next(null);
-    this.basketTotalSource.next(null);
-    localStorage.removeItem('basket_id');
+  addItemToBasket(item: ClothingItem | BasketItem, quantity = 1): void {
+    const line = this.isProduct(item) ? this.toBasketItem(item) : item;
+    const basket = this.basket() ?? this.createBasket();
+    const existing = basket.items.find(x => x.id === line.id);
+    const items = existing
+      ? basket.items.map(x => x.id === line.id ? {...x, quantity: x.quantity + quantity} : x)
+      : [...basket.items, {...line, quantity}];
+
+    this.save({...basket, items});
   }
 
-  private addOrUpdateItem(items: BasketItem[], itemToAdd: BasketItem, quantity: number): BasketItem[] {
-    const item = items.find(x => x.id === itemToAdd.id);
-    if (item) item.quantity += quantity;
-    else {
-      itemToAdd.quantity = quantity;
-      items.push(itemToAdd);
-    }
-    return items;
+  removeItemFromBasket(id: string, quantity = 1): void {
+    const basket = this.basket();
+    if (!basket) return;
+
+    const items = basket.items
+      .map(x => x.id === id ? {...x, quantity: x.quantity - quantity} : x)
+      .filter(x => x.quantity > 0);
+
+    if (items.length > 0) this.save({...basket, items});
+    else this.deleteBasket(basket);
+  }
+
+  deleteBasket(basket: Basket): void {
+    this.http.delete(this.baseUrl + 'basket', {params: new HttpParams().set('id', basket.id)})
+      .subscribe(() => this.deleteLocalBasket());
+  }
+
+  deleteLocalBasket(): void {
+    this.basketState.set(null);
+    localStorage.removeItem(BASKET_ID_KEY);
+  }
+
+  isBasketEmpty(): boolean {
+    return this.itemCount() === 0;
+  }
+
+  private save(basket: Basket): void {
+    this.http.post<Basket>(this.baseUrl + 'basket', basket)
+      .subscribe(saved => this.basketState.set(saved));
   }
 
   private createBasket(): Basket {
     const basket = new Basket();
-    localStorage.setItem('basket_id', basket.id);
+    localStorage.setItem(BASKET_ID_KEY, basket.id);
     return basket;
   }
 
-  private mapProductItemToBasketItem(item: ClothingItem): BasketItem {
+  private toBasketItem(item: ClothingItem): BasketItem {
     return {
       id: item.id,
       clothingName: item.name,
@@ -124,26 +122,7 @@ export class BasketService {
     };
   }
 
-  private calculateTotals(shipping = 0) {
-    const basket = this.getCurrentBasketValue();
-    if (!basket) return;
-
-    const subtotal = basket.items.reduce((a, b) => {
-      const finalPrice = b.discount ? (b.price - (b.price * b.discount / 100)) : b.price;
-      return a + (finalPrice * b.quantity);
-    }, 0);
-
-    const total = subtotal + shipping;
-    console.log(`Subtotal: ${subtotal}, Shipping: ${shipping}, Total: ${total}`);
-    this.basketTotalSource.next({ shipping, total, subtotal });
-  }
-
   private isProduct(item: ClothingItem | BasketItem): item is ClothingItem {
-    return (item as ClothingItem).brand !== undefined;
-  }
-
-  isBasketEmpty(): boolean {
-    const basket = this.getCurrentBasketValue();
-    return !basket || basket.items.length === 0;
+    return (item as ClothingItem).name !== undefined;
   }
 }

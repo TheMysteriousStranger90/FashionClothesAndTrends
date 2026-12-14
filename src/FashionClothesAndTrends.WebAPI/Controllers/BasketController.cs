@@ -2,7 +2,7 @@ using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
-using FashionClothesAndTrends.WebAPI.Errors;
+using FashionClothesAndTrends.WebAPI.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,48 +23,21 @@ public class BasketController : BaseApiController
     [HttpGet]
     public async Task<ActionResult<CustomerBasket>> GetBasketById(string id)
     {
-        try
-        {
-            var basket = await _basketService.GetBasketAsync(id);
-            return Ok(basket ?? new CustomerBasket(id));
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
-        }
+        var basket = await _basketService.GetBasketAsync(User.GetUserId(), id);
+        return Ok(basket ?? new CustomerBasket(id));
     }
 
     [HttpPost]
     public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasketDto basket)
     {
-        try
-        {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
-
-            var customerBasket = _mapper.Map<CustomerBasket>(basket);
-            var updatedBasket = await _basketService.UpdateBasketAsync(customerBasket);
-            return Ok(updatedBasket);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
-        }
+        var customerBasket = _mapper.Map<CustomerBasket>(basket);
+        return Ok(await _basketService.UpdateBasketAsync(User.GetUserId(), customerBasket));
     }
 
     [HttpDelete]
     public async Task<ActionResult> DeleteBasketAsync(string id)
     {
-        try
-        {
-            await _basketService.DeleteBasketAsync(id);
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
-        }
+        await _basketService.DeleteBasketAsync(User.GetUserId(), id);
+        return NoContent();
     }
 }

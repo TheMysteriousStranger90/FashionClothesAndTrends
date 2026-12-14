@@ -19,4 +19,13 @@ public class ClothingItem : BaseEntity
     public Guid ClothingBrandId { get; set; }
     public ClothingBrand ClothingBrand { get; set; } = null!;
     public ICollection<ClothingItemPhoto> ClothingItemPhotos { get; set; } = [];
+
+    /// <summary>
+    /// The price the customer pays for one unit, with the item's discount applied. The basket,
+    /// the Stripe payment intent and the order must all use this, or the charge and the order disagree.
+    /// </summary>
+    public decimal GetFinalPrice() =>
+        Discount is > 0
+            ? Money.RoundToCents(Price * (100m - Discount.Value) / 100m)
+            : Price;
 }

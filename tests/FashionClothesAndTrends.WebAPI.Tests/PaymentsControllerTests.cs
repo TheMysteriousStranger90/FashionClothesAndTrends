@@ -1,10 +1,10 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Text;
+using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -34,7 +34,7 @@ public class PaymentsControllerTests
         // Set up the user context
         var user = new ClaimsPrincipal(new ClaimsIdentity(new Claim[]
         {
-            new Claim(ClaimTypes.Email, "test@example.com")
+            new Claim(ClaimTypes.NameIdentifier, "user-1"),
         }, "mock"));
 
         _controller.ControllerContext = new ControllerContext
@@ -44,30 +44,12 @@ public class PaymentsControllerTests
     }
 
     [Fact]
-    public async Task CreateOrUpdatePaymentIntent_ReturnsBadRequest_WhenBasketIsNull()
-    {
-        // Arrange
-        var basketId = "test_basket";
-        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId))
-            .ReturnsAsync((CustomerBasket)null);
-
-        // Act
-        var result = await _controller.CreateOrUpdatePaymentIntent(basketId);
-
-        // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
-        var apiResponse = Assert.IsType<ApiResponse>(badRequestResult.Value);
-        Assert.Equal(400, apiResponse.StatusCode);
-        Assert.Equal("Problem with your basket", apiResponse.Message);
-    }
-
-    [Fact]
     public async Task CreateOrUpdatePaymentIntent_ReturnsBasket_WhenSuccessful()
     {
         // Arrange
         var basketId = "test_basket";
         var basket = new CustomerBasket(basketId);
-        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId))
+        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId, "user-1"))
             .ReturnsAsync(basket);
 
         // Act
@@ -82,24 +64,19 @@ public class PaymentsControllerTests
     }
 
     [Fact]
-    public async Task StripeWebhook_ReturnsBadRequest_WhenStripeExceptionOccurs()
+    public async Task StripeWebhook_WithInvalidSignature_ThrowsBadRequestWithWebhookCode()
     {
         // Arrange
-        var json = "{}";
-        var signature = "test_signature";
-        _controller.ControllerContext.HttpContext.Request.Headers["Stripe-Signature"] = signature;
-        _controller.ControllerContext.HttpContext.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(json));
-
-        _paymentServiceMock.Setup(service => service.UpdateOrderPaymentSucceeded(It.IsAny<string>()))
-            .ThrowsAsync(new StripeException());
+        _controller.ControllerContext.HttpContext.Request.Body =
+            new MemoryStream(Encoding.UTF8.GetBytes("{\"id\":\"evt_test\"}"));
+        _controller.ControllerContext.HttpContext.Request.Headers["Stripe-Signature"] = "t=1,v1=invalid";
 
         // Act
-        var result = await _controller.StripeWebhook();
+        var act = () => _controller.StripeWebhook();
 
         // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-        var apiResponse = Assert.IsType<ApiResponse>(badRequestResult.Value);
-        Assert.Equal(400, apiResponse.StatusCode);
-        Assert.Equal("Stripe webhook error", apiResponse.Message);
+        var exception = await Assert.ThrowsAsync<BadRequestException>(act);
+        Assert.Equal("payments.invalid-webhook", exception.ErrorCode);
+        _paymentServiceMock.VerifyNoOtherCalls();
     }
 }

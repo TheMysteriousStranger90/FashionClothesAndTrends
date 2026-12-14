@@ -166,9 +166,9 @@ public class ClothingItemServiceTests
         // Arrange
         var item = CreateClothingItem();
         var oldMain = new ClothingItemPhoto
-            { Id = Guid.NewGuid(), IsMain = true, Url = "old.jpg", PublicId = "old-pub-id" };
+        { Id = Guid.NewGuid(), IsMain = true, Url = "old.jpg", PublicId = "old-pub-id" };
         var newMain = new ClothingItemPhoto
-            { Id = Guid.NewGuid(), IsMain = false, Url = "new.jpg", PublicId = "new-pub-id" };
+        { Id = Guid.NewGuid(), IsMain = false, Url = "new.jpg", PublicId = "new-pub-id" };
         item.ClothingItemPhotos.Add(oldMain);
         item.ClothingItemPhotos.Add(newMain);
 

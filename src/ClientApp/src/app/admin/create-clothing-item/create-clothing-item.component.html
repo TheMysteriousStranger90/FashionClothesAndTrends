@@ -1,104 +1,86 @@
-<div class="vh-100">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <mat-card>
-          <mat-card-content>
-            <h2>Create Clothing Item</h2>
-            <form [formGroup]="clothingItemForm" (ngSubmit)="createClothingItem()">
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Name</mat-label>
-                <input matInput formControlName="name" type="text">
-                <mat-error *ngIf="clothingItemForm.get('name')?.invalid">
-                  Please enter a valid name.
-                </mat-error>
-              </mat-form-field>
+<h1 class="admin-title">Products</h1>
+<p class="admin-lede">New products appear in the shop straight away. Add photos on the Product photos page.</p>
 
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Description</mat-label>
-                <input matInput formControlName="description" type="text">
-                <mat-error *ngIf="clothingItemForm.get('description')?.invalid">
-                  Please enter a valid description.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Price</mat-label>
-                <input matInput formControlName="price" type="number">
-                <mat-error *ngIf="clothingItemForm.get('price')?.invalid">
-                  Please enter a valid price.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Gender</mat-label>
-                <mat-select formControlName="gender">
-                  <mat-option *ngFor="let gender of genders" [value]="gender">{{ gender }}</mat-option>
-                </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('gender')?.invalid">
-                  Please select a gender.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Size</mat-label>
-                <mat-select formControlName="size">
-                  <mat-option *ngFor="let size of sizes" [value]="size">{{ size }}</mat-option>
-                </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('size')?.invalid">
-                  Please select a size.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Category</mat-label>
-                <mat-select formControlName="category">
-                  <mat-option *ngFor="let category of categories" [value]="category">{{ category }}</mat-option>
-                </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('category')?.invalid">
-                  Please select a category.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="fill" class="form-element">
-                <mat-label>Brand</mat-label>
-                <mat-select formControlName="brand">
-                  <mat-option *ngFor="let brand of brands" [value]="brand.id">{{ brand.name }}</mat-option>
-                </mat-select>
-                <mat-error *ngIf="clothingItemForm.get('brand')?.invalid">
-                  Please select a brand.
-                </mat-error>
-              </mat-form-field>
-
-              <button mat-raised-button color="primary" type="submit" [disabled]="clothingItemForm.invalid" class="form-element">
-                Create
-              </button>
-            </form>
-
-            <h2>Existing Clothing Items</h2>
-            <table class="table">
-              <thead>
-              <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
-                <th>Actions</th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr *ngFor="let item of clothingItems">
-                <td>{{item.name}}</td>
-                <td>{{item.description}}</td>
-                <td>{{item.price}}</td>
-                <td>
-                  <button mat-button color="warn" (click)="deleteClothingItem(item.id)">Delete</button>
-                </td>
-              </tr>
-              </tbody>
-            </table>
-          </mat-card-content>
-        </mat-card>
-      </div>
+<section class="admin-section" aria-labelledby="new-product">
+  <h2 id="new-product" class="admin-section__title">New product</h2>
+  <form class="admin-form" [formGroup]="clothingItemForm" (ngSubmit)="createClothingItem()">
+    <mat-form-field appearance="outline" class="admin-form__wide">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name">
+      <mat-error>Enter the product name</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="admin-form__wide">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="2"></textarea>
+      <mat-error>Enter a description</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Brand</mat-label>
+      <mat-select formControlName="brand">
+        @for (brand of brands; track brand.id) {
+          <mat-option [value]="brand.id">{{ brand.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Choose a brand</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Price, $</mat-label>
+      <input matInput formControlName="price" type="number" min="0" step="0.01">
+      <mat-error>Enter a price</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ category }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Choose a category</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>For</mat-label>
+      <mat-select formControlName="gender">
+        @for (gender of genders; track gender) {
+          <mat-option [value]="gender">{{ gender }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Choose who it is for</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Size</mat-label>
+      <mat-select formControlName="size">
+        @for (size of sizes; track size) {
+          <mat-option [value]="size">{{ size }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Choose a size</mat-error>
+    </mat-form-field>
+    <div class="admin-form__actions">
+      <button mat-flat-button type="submit" [disabled]="clothingItemForm.invalid">Add product</button>
     </div>
+  </form>
+</section>
+
+<section class="admin-section" aria-labelledby="product-list">
+  <h2 id="product-list" class="admin-section__title">Catalog</h2>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Product</th><th scope="col">Brand</th><th scope="col">Category</th><th scope="col" class="num">Price</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        @for (item of clothingItems; track item.id) {
+          <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.brand }}</td>
+            <td>{{ item.category }}</td>
+            <td class="num">{{ item.price | currency }}</td>
+            <td class="actions">
+              <button mat-button type="button" class="danger" (click)="deleteClothingItem(item.id)" [attr.aria-label]="'Delete ' + item.name">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
   </div>
-</div>
+</section>

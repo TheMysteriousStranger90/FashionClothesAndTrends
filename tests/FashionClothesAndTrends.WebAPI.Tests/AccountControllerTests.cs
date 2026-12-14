@@ -1,482 +1,188 @@
-using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using FluentAssertions;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace FashionClothesAndTrends.WebAPI.Tests;
 
 public class AccountControllerTests
 {
-    private readonly Mock<IAuthService> _authServiceMock;
-    private readonly Mock<ILogger<AccountController>> _loggerMock;
+    private readonly Mock<IAuthService> _authServiceMock = new();
     private readonly AccountController _accountController;
 
     public AccountControllerTests()
     {
-        _authServiceMock = new Mock<IAuthService>();
-        _loggerMock = new Mock<ILogger<AccountController>>();
-        _accountController = new AccountController(_authServiceMock.Object, _loggerMock.Object);
+        _accountController = new AccountController(_authServiceMock.Object, NullLogger<AccountController>.Instance);
     }
 
-    [Fact]
-    public async Task Register_ShouldReturnOk_WhenRegistrationIsSuccessful()
+    private static RegisterDto CreateRegisterDto() => new()
     {
-        // Arrange
-        var registerDto = new RegisterDto
-        {
-            FirstName = "Dima",
-            LastName = "Pupkin",
-            Gender = "male",
-            DateOfBirth = new DateOnly(1991, 2, 2),
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
+        FirstName = "Dima",
+        LastName = "Pupkin",
+        Gender = "male",
+        DateOfBirth = new DateOnly(1991, 2, 2),
+        Email = "user93@example.com",
+        Password = "Pa$$w0rd"
+    };
 
-        var userDto = new UserDto
-        {
-            Username = "dima93",
-            Email = "user93@example.com",
-            Token = "some-token"
-        };
+    private static UserDto CreateUserDto() => new()
+    {
+        Id = Guid.NewGuid(),
+        Username = "dima93",
+        Email = "user93@example.com",
+        Token = "some-token"
+    };
 
-        _authServiceMock.Setup(service => service.RegisterAsync(registerDto))
-            .ReturnsAsync(userDto);
+    [Fact]
+    public async Task Register_WhenRegistrationSucceeds_ReturnsOkWithUser()
+    {
+        var registerDto = CreateRegisterDto();
+        var userDto = CreateUserDto();
+        _authServiceMock.Setup(s => s.RegisterAsync(registerDto)).ReturnsAsync(userDto);
 
-        // Act
         var result = await _accountController.Register(registerDto);
 
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().BeEquivalentTo(userDto);
+        result.Result.Should().BeOfType<OkObjectResult>()
+            .Which.Value.Should().BeEquivalentTo(userDto);
     }
 
     [Fact]
-    public async Task Register_ShouldReturnBadRequest_WhenModelStateIsInvalid()
+    public async Task Register_WhenEmailIsTaken_PropagatesConflictForTheExceptionHandler()
     {
-        // Arrange
-        var registerDto = new RegisterDto
-        {
-            FirstName = "Dima",
-            LastName = "Pupkin",
-            Gender = "male",
-            DateOfBirth = new DateOnly(1991, 2, 2),
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
+        var registerDto = CreateRegisterDto();
+        _authServiceMock.Setup(s => s.RegisterAsync(registerDto))
+            .ThrowsAsync(new ConflictException("This email is already registered.", "account.email-taken"));
 
-        _accountController.ModelState.AddModelError("Email", "Email is required");
+        var act = () => _accountController.Register(registerDto);
 
-        // Act
-        var result = await _accountController.Register(registerDto);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        badRequestResult.Value.Should().BeOfType<ErrorResponse>();
-        var errorResponse = badRequestResult.Value as ErrorResponse;
-        errorResponse.Errors.Should().Contain("Email is required");
+        (await act.Should().ThrowAsync<ConflictException>()).Which.ErrorCode.Should().Be("account.email-taken");
     }
 
     [Fact]
-    public async Task Register_ShouldReturnBadRequest_WhenValidationExceptionIsThrown()
+    public async Task Login_WhenCredentialsAreValid_ReturnsOkWithUser()
     {
-        // Arrange
-        var registerDto = new RegisterDto
-        {
-            FirstName = "Dima",
-            LastName = "Pupkin",
-            Gender = "male",
-            DateOfBirth = new DateOnly(1991, 2, 2),
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
+        var loginDto = new LoginDto { Email = "user93@example.com", Password = "Pa$$w0rd" };
+        var userDto = CreateUserDto();
+        _authServiceMock.Setup(s => s.LoginAsync(loginDto)).ReturnsAsync(userDto);
 
-        _authServiceMock.Setup(service => service.RegisterAsync(registerDto))
-            .ThrowsAsync(new ValidationException("Validation failed"));
-
-        // Act
-        var result = await _accountController.Register(registerDto);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        badRequestResult.Value.Should().BeOfType<ErrorResponse>();
-        var errorResponse = badRequestResult.Value as ErrorResponse;
-        errorResponse.Errors.Should().Contain("Validation failed");
-    }
-
-    [Fact]
-    public async Task Register_ShouldReturnInternalServerError_WhenExceptionIsThrown()
-    {
-        // Arrange
-        var registerDto = new RegisterDto
-        {
-            FirstName = "Dima",
-            LastName = "Pupkin",
-            Gender = "male",
-            DateOfBirth = new DateOnly(1991, 2, 2),
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
-
-        _authServiceMock.Setup(service => service.RegisterAsync(registerDto))
-            .ThrowsAsync(new Exception("Something went wrong"));
-
-        // Act
-        var result = await _accountController.Register(registerDto);
-
-        // Assert
-        result.Result.Should().BeOfType<ObjectResult>();
-        var statusCodeResult = result.Result as ObjectResult;
-        statusCodeResult.Should().NotBeNull();
-        statusCodeResult.StatusCode.Should().Be(StatusCodes.Status500InternalServerError);
-        statusCodeResult.Value.Should().BeOfType<ErrorResponse>();
-        var errorResponse = statusCodeResult.Value as ErrorResponse;
-        errorResponse.Errors.Should().Contain("An error occurred while registering the user.");
-    }
-
-    [Fact]
-    public async Task Login_ShouldReturnOk_WhenLoginIsSuccessful()
-    {
-        // Arrange
-        var loginDto = new LoginDto
-        {
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
-
-        var userDto = new UserDto
-        {
-            Username = "dima93",
-            Email = "user93@example.com",
-            Token = "some-token"
-        };
-
-        _authServiceMock.Setup(service => service.LoginAsync(loginDto))
-            .ReturnsAsync(userDto);
-
-        // Act
         var result = await _accountController.Login(loginDto);
 
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().BeEquivalentTo(userDto);
+        result.Result.Should().BeOfType<OkObjectResult>()
+            .Which.Value.Should().BeEquivalentTo(userDto);
     }
 
     [Fact]
-    public async Task Login_ShouldReturnBadRequest_WhenModelStateIsInvalid()
+    public async Task Login_WhenCredentialsAreInvalid_PropagatesUnauthorized()
     {
-        // Arrange
-        var loginDto = new LoginDto();
-        _accountController.ModelState.AddModelError("Email", "Email is required");
+        var loginDto = new LoginDto { Email = "user93@example.com", Password = "wrong" };
+        _authServiceMock.Setup(s => s.LoginAsync(loginDto))
+            .ThrowsAsync(new UnauthorizedException("Invalid email or password."));
 
-        // Act
-        var result = await _accountController.Login(loginDto);
+        var act = () => _accountController.Login(loginDto);
 
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
+        await act.Should().ThrowAsync<UnauthorizedException>();
     }
 
     [Fact]
-    public async Task Login_ShouldReturnUnauthorized_WhenLoginFails()
+    public async Task ConfirmEmail_WhenTokenIsValid_ReturnsNoContent()
     {
-        // Arrange
-        var loginDto = new LoginDto
-        {
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
+        var dto = new ConfirmEmailDto("user93@example.com", "token");
+        _authServiceMock.Setup(s => s.ConfirmEmailAsync(dto)).ReturnsAsync(true);
 
-        _authServiceMock.Setup(service => service.LoginAsync(loginDto))
-            .ThrowsAsync(new UnauthorizedAccessException("Invalid credentials"));
+        var result = await _accountController.ConfirmEmail(dto);
 
-        // Act
-        var result = await _accountController.Login(loginDto);
-
-        // Assert
-        result.Result.Should().BeOfType<UnauthorizedObjectResult>();
-        var unauthorizedResult = result.Result as UnauthorizedObjectResult;
-        unauthorizedResult.Should().NotBeNull();
-        unauthorizedResult.Value.Should().BeOfType<ErrorResponse>();
-        var errorResponse = unauthorizedResult.Value as ErrorResponse;
-        errorResponse.Errors.Should().Contain("Invalid credentials");
+        result.Should().BeOfType<NoContentResult>();
     }
 
     [Fact]
-    public async Task Login_ShouldReturnInternalServerError_WhenExceptionIsThrown()
+    public async Task ConfirmEmail_WhenTokenIsInvalid_ThrowsInvalidToken()
     {
-        // Arrange
-        var loginDto = new LoginDto
-        {
-            Email = "user93@example.com",
-            Password = "Pa$$w0rd"
-        };
+        var dto = new ConfirmEmailDto("user93@example.com", "bad");
+        _authServiceMock.Setup(s => s.ConfirmEmailAsync(dto)).ReturnsAsync(false);
 
-        _authServiceMock.Setup(service => service.LoginAsync(loginDto))
-            .ThrowsAsync(new Exception("Something went wrong"));
+        var act = () => _accountController.ConfirmEmail(dto);
 
-        // Act
-        var result = await _accountController.Login(loginDto);
-
-        // Assert
-        result.Result.Should().BeOfType<StatusCodeResult>();
-        var statusCodeResult = result.Result as StatusCodeResult;
-        statusCodeResult.Should().NotBeNull();
-        statusCodeResult.StatusCode.Should().Be(StatusCodes.Status500InternalServerError);
+        (await act.Should().ThrowAsync<BadRequestException>()).Which.ErrorCode.Should().Be("account.invalid-token");
     }
 
     [Fact]
-    public async Task ConfirmEmail_ShouldReturnOk_WhenConfirmationIsSuccessful()
+    public async Task ResetPassword_WhenTokenIsValid_ReturnsNoContent()
     {
-        // Arrange
-        var userName = "dima93";
-        var token = "some-token";
+        var dto = new ResetPasswordDto("user93@example.com", "token", "NewPa$$w0rd");
+        _authServiceMock.Setup(s => s.ResetPasswordAsync(dto)).ReturnsAsync(true);
 
-        _authServiceMock.Setup(service => service.ConfirmEmailAsync(userName, token))
-            .ReturnsAsync(true);
+        var result = await _accountController.ResetPassword(dto);
 
-        // Act
-        var result = await _accountController.ConfirmEmail(userName, token);
-
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().Be(true);
+        result.Should().BeOfType<NoContentResult>();
     }
 
     [Fact]
-    public async Task ConfirmEmail_ShouldReturnBadRequest_WhenConfirmationFails()
+    public async Task ResetPassword_WhenEmailIsUnknown_AnswersLikeAnInvalidToken()
     {
-        // Arrange
-        var userName = "dima93";
-        var token = "some-token";
+        var dto = new ResetPasswordDto("ghost@example.com", "token", "NewPa$$w0rd");
+        _authServiceMock.Setup(s => s.ResetPasswordAsync(dto)).ReturnsAsync(false);
 
-        _authServiceMock.Setup(service => service.ConfirmEmailAsync(userName, token))
-            .ThrowsAsync(new Exception("Confirmation failed"));
+        var act = () => _accountController.ResetPassword(dto);
 
-        // Act
-        var result = await _accountController.ConfirmEmail(userName, token);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        ((ApiResponse)badRequestResult.Value!).Message.Should().Be("Confirmation failed");
+        (await act.Should().ThrowAsync<BadRequestException>()).Which.ErrorCode.Should().Be("account.invalid-token");
     }
 
     [Fact]
-    public async Task ResetPassword_ShouldReturnOk_WhenResetIsSuccessful()
+    public async Task ChangePassword_UsesTheCallerFromTheToken()
     {
-        // Arrange
-        var userName = "dima93";
-        var token = "some-token";
-        var newPassword = "NewPa$$w0rd";
+        var dto = new ChangePasswordDto("Pa$$w0rd", "NewPa$$w0rd");
+        _accountController.WithUser("user-42");
 
-        _authServiceMock.Setup(service => service.ResetPasswordAsync(userName, token, newPassword))
-            .ReturnsAsync(true);
+        var result = await _accountController.ChangePassword(dto);
 
-        // Act
-        var result = await _accountController.ResetPassword(userName, token, newPassword);
-
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().Be(true);
+        result.Should().BeOfType<NoContentResult>();
+        _authServiceMock.Verify(s => s.ChangePasswordAsync("user-42", dto), Times.Once);
     }
 
     [Fact]
-    public async Task ResetPassword_ShouldReturnBadRequest_WhenResetFails()
+    public async Task CheckEmailExistsAsync_WhenEmailExists_ReturnsOkTrue()
     {
-        // Arrange
-        var userName = "dima93";
-        var token = "some-token";
-        var newPassword = "NewPa$$w0rd";
+        _authServiceMock.Setup(s => s.CheckEmailExistsAsync("user93@example.com")).ReturnsAsync(true);
 
-        _authServiceMock.Setup(service => service.ResetPasswordAsync(userName, token, newPassword))
-            .ThrowsAsync(new Exception("Reset failed"));
+        var result = await _accountController.CheckEmailExistsAsync("user93@example.com");
 
-        // Act
-        var result = await _accountController.ResetPassword(userName, token, newPassword);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        ((ApiResponse)badRequestResult.Value!).Message.Should().Be("Reset failed");
+        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(true);
     }
 
     [Fact]
-    public async Task ChangePassword_ShouldReturnOk_WhenChangeIsSuccessful()
+    public async Task CheckUserNameExistsAsync_WhenUserNameExists_ReturnsOkTrue()
     {
-        // Arrange
-        var userName = "dima93";
-        var currentPassword = "Pa$$w0rd";
-        var newPassword = "NewPa$$w0rd";
+        _authServiceMock.Setup(s => s.CheckUserNameExistsAsync("dima93")).ReturnsAsync(true);
 
-        _authServiceMock.Setup(service => service.ChangePasswordAsync(userName, currentPassword, newPassword))
-            .ReturnsAsync(true);
+        var result = await _accountController.CheckUserNameExistsAsync("dima93");
 
-        // Act
-        var result = await _accountController.ChangePassword(userName, currentPassword, newPassword);
-
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().Be(true);
+        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(true);
     }
 
     [Fact]
-    public async Task ChangePassword_ShouldReturnBadRequest_WhenChangeFails()
+    public async Task GetCurrentUser_WhenUserIsFound_ReturnsOkWithUser()
     {
-        // Arrange
-        var userName = "dima93";
-        var currentPassword = "Pa$$w0rd";
-        var newPassword = "NewPa$$w0rd";
+        var userDto = CreateUserDto();
+        _authServiceMock.Setup(s => s.FindByEmailFromClaims(It.IsAny<ClaimsPrincipal>())).ReturnsAsync(userDto);
 
-        _authServiceMock.Setup(service => service.ChangePasswordAsync(userName, currentPassword, newPassword))
-            .ThrowsAsync(new Exception("Change failed"));
-
-        // Act
-        var result = await _accountController.ChangePassword(userName, currentPassword, newPassword);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        ((ApiResponse)badRequestResult.Value!).Message.Should().Be("Change failed");
-    }
-
-    [Fact]
-    public async Task CheckEmailExistsAsync_ShouldReturnOk_WhenEmailExists()
-    {
-        // Arrange
-        var email = "user93@example.com";
-
-        _authServiceMock.Setup(service => service.CheckEmailExistsAsync(email))
-            .ReturnsAsync(true);
-
-        // Act
-        var result = await _accountController.CheckEmailExistsAsync(email);
-
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().Be(true);
-    }
-
-    [Fact]
-    public async Task CheckEmailExistsAsync_ShouldReturnBadRequest_WhenCheckFails()
-    {
-        // Arrange
-        var email = "user93@example.com";
-
-        _authServiceMock.Setup(service => service.CheckEmailExistsAsync(email))
-            .ThrowsAsync(new Exception("Check failed"));
-
-        // Act
-        var result = await _accountController.CheckEmailExistsAsync(email);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        ((ApiResponse)badRequestResult.Value!).Message.Should().Be("Check failed");
-    }
-
-    [Fact]
-    public async Task CheckUserNameExistsAsync_ShouldReturnOk_WhenUserNameExists()
-    {
-        // Arrange
-        var userName = "dima93";
-
-        _authServiceMock.Setup(service => service.CheckUserNameExistsAsync(userName))
-            .ReturnsAsync(true);
-
-        // Act
-        var result = await _accountController.CheckUserNameExistsAsync(userName);
-
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().Be(true);
-    }
-
-    [Fact]
-    public async Task CheckUserNameExistsAsync_ShouldReturnBadRequest_WhenCheckFails()
-    {
-        // Arrange
-        var userName = "dima93";
-
-        _authServiceMock.Setup(service => service.CheckUserNameExistsAsync(userName))
-            .ThrowsAsync(new Exception("Check failed"));
-
-        // Act
-        var result = await _accountController.CheckUserNameExistsAsync(userName);
-
-        // Assert
-        result.Result.Should().BeOfType<BadRequestObjectResult>();
-        var badRequestResult = result.Result as BadRequestObjectResult;
-        badRequestResult.Should().NotBeNull();
-        ((ApiResponse)badRequestResult.Value!).Message.Should().Be("Check failed");
-    }
-
-    [Fact]
-    public async Task GetCurrentUser_ShouldReturnOk_WhenUserIsFound()
-    {
-        // Arrange
-        var userDto = new UserDto
-        {
-            Username = "dima93",
-            Email = "user93@example.com",
-            Token = "some-token"
-        };
-
-        _authServiceMock.Setup(service =>
-                service.FindByEmailFromClaims(It.IsAny<System.Security.Claims.ClaimsPrincipal>()))
-            .ReturnsAsync(userDto);
-
-        // Act
         var result = await _accountController.GetCurrentUser();
 
-        // Assert
-        result.Result.Should().BeOfType<OkObjectResult>();
-        var okResult = result.Result as OkObjectResult;
-        okResult.Should().NotBeNull();
-        okResult.Value.Should().BeEquivalentTo(userDto);
+        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeEquivalentTo(userDto);
     }
 
     [Fact]
-    public async Task GetCurrentUser_ShouldReturnInternalServerError_WhenExceptionIsThrown()
+    public async Task GetCurrentUser_WhenUserIsMissing_PropagatesNotFound()
     {
-        // Arrange
-        _authServiceMock.Setup(service =>
-                service.FindByEmailFromClaims(It.IsAny<System.Security.Claims.ClaimsPrincipal>()))
-            .ThrowsAsync(new Exception("Something went wrong"));
+        _authServiceMock.Setup(s => s.FindByEmailFromClaims(It.IsAny<ClaimsPrincipal>()))
+            .ThrowsAsync(new NotFoundException("User not found"));
 
-        // Act
-        var result = await _accountController.GetCurrentUser();
+        var act = () => _accountController.GetCurrentUser();
 
-        // Assert
-        result.Result.Should().BeOfType<StatusCodeResult>();
-        var statusCodeResult = result.Result as StatusCodeResult;
-        statusCodeResult.Should().NotBeNull();
-        statusCodeResult.StatusCode.Should().Be(StatusCodes.Status500InternalServerError);
+        await act.Should().ThrowAsync<NotFoundException>();
     }
 }

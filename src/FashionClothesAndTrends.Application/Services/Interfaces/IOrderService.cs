@@ -1,11 +1,11 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 
 namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface IOrderService
 {
-    Task<Order> CreateOrderAsync(string buyerEmail, Guid delieveryMethod, string basketId,
+    Task<Order> CreateOrderAsync(string buyerEmail, Guid deliveryMethodId, string basketId,
         AddressAggregate shippingAddress);
 
     Task<IReadOnlyList<Order>> GetOrdersForUserAsync(string buyerEmail);

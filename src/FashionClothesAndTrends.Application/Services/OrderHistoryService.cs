@@ -21,10 +21,7 @@ public class OrderHistoryService : IOrderHistoryService
 
     public async Task CreateOrderHistoryAsync(OrderHistoryDto orderHistoryDto, string userId)
     {
-        if (orderHistoryDto == null)
-        {
-            throw new ArgumentNullException(nameof(orderHistoryDto));
-        }
+        ArgumentNullException.ThrowIfNull(orderHistoryDto);
 
         var orderHistory = new OrderHistory
         {
@@ -55,9 +52,9 @@ public class OrderHistoryService : IOrderHistoryService
         return _mapper.Map<IReadOnlyList<OrderHistoryToReturnDto>>(orderHistories);
     }
 
-    public async Task<OrderHistoryToReturnDto> GetOrderHistoryByIdAsync(Guid id)
+    public async Task<OrderHistoryToReturnDto> GetOrderHistoryByIdAsync(Guid id, string userId)
     {
-        var orderHistory = await _unitOfWork.OrderHistoryRepository.GetByIdAsync(id);
+        var orderHistory = await _unitOfWork.OrderHistoryRepository.GetOrderHistoryForUserAsync(id, userId);
         if (orderHistory == null)
         {
             throw new NotFoundException($"Order history with ID '{id}' not found.");

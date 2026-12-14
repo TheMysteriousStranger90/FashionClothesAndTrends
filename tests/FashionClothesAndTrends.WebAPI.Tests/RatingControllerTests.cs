@@ -1,7 +1,6 @@
-﻿using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.WebAPI.Controllers;
-using FashionClothesAndTrends.WebAPI.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -15,7 +14,7 @@ public class RatingControllerTests
     public RatingControllerTests()
     {
         _ratingServiceMock = new Mock<IRatingService>();
-        _controller = new RatingController(_ratingServiceMock.Object);
+        _controller = new RatingController(_ratingServiceMock.Object).WithUser("user-1");
     }
 
     [Fact]
@@ -23,50 +22,13 @@ public class RatingControllerTests
     {
         // Arrange
         var ratingDto = new RatingDto
-            { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user", Username = "test_user123" };
+        { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user", Username = "test_user123" };
 
         // Act
         var result = await _controller.AddRating(ratingDto);
 
         // Assert
         Assert.IsType<OkResult>(result);
-    }
-
-    [Fact]
-    public async Task AddRating_ReturnsBadRequest_WhenArgumentNullExceptionThrown()
-    {
-        // Arrange
-        var ratingDto = new RatingDto { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user" };
-        _ratingServiceMock.Setup(service => service.AddRatingAsync(ratingDto))
-            .ThrowsAsync(new ArgumentNullException(nameof(ratingDto)));
-
-        // Act
-        var result = await _controller.AddRating(ratingDto);
-
-        // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-        var apiResponse = Assert.IsType<ApiResponse>(badRequestResult.Value);
-        Assert.Equal(400, apiResponse.StatusCode);
-        Assert.Contains(nameof(ratingDto), apiResponse.Message);
-    }
-
-    [Fact]
-    public async Task AddRating_ReturnsInternalServerError_WhenExceptionThrown()
-    {
-        // Arrange
-        var ratingDto = new RatingDto { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user" };
-        _ratingServiceMock.Setup(service => service.AddRatingAsync(ratingDto))
-            .ThrowsAsync(new Exception("Test exception"));
-
-        // Act
-        var result = await _controller.AddRating(ratingDto);
-
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
     }
 
     [Fact]
@@ -88,21 +50,12 @@ public class RatingControllerTests
     }
 
     [Fact]
-    public async Task GetAverageRating_ReturnsInternalServerError_WhenExceptionThrown()
+    public async Task AddRating_PassesTheCallerFromTheToken()
     {
-        // Arrange
-        var clothingItemId = Guid.NewGuid();
-        _ratingServiceMock.Setup(service => service.GetAverageRatingAsync(clothingItemId))
-            .ThrowsAsync(new Exception("Test exception"));
+        var dto = new RatingDto { UserId = "someone-else", ClothingItemId = Guid.NewGuid(), Score = 5 };
 
-        // Act
-        var result = await _controller.GetAverageRating(clothingItemId);
+        await _controller.AddRating(dto);
 
-        // Assert
-        var statusCodeResult = Assert.IsType<ObjectResult>(result.Result);
-        Assert.Equal(500, statusCodeResult.StatusCode);
-        var apiResponse = Assert.IsType<ApiResponse>(statusCodeResult.Value);
-        Assert.Equal(500, apiResponse.StatusCode);
-        Assert.Equal("An error occurred while processing your request", apiResponse.Message);
+        _ratingServiceMock.Verify(s => s.AddRatingAsync(dto, "user-1"), Times.Once);
     }
 }

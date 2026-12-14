@@ -1,3 +1,5 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { testProviders } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CheckoutReviewComponent } from './checkout-review.component';
@@ -8,8 +10,10 @@ describe('CheckoutReviewComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CheckoutReviewComponent]
-    });
+    imports: [CheckoutReviewComponent],
+    providers: [...testProviders],
+    schemas: [NO_ERRORS_SCHEMA]
+});
     fixture = TestBed.createComponent(CheckoutReviewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

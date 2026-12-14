@@ -13,7 +13,7 @@ public class FavoriteItemRepository : GenericRepository<FavoriteItem>, IFavorite
 
     public async Task<IEnumerable<FavoriteItem>> GetFavoritesByUserIdAsync(string userId)
     {
-        return await _context.FavoriteItems
+        return await Context.FavoriteItems
             .Include(f => f.ClothingItem)
             .Include(f => f.User)
             .Where(f => f.UserId == userId)
@@ -22,13 +22,13 @@ public class FavoriteItemRepository : GenericRepository<FavoriteItem>, IFavorite
 
     public async Task<bool> IsFavoriteAsync(Guid clothingItemId, string userId)
     {
-        return await _context.FavoriteItems
+        return await Context.FavoriteItems
             .AnyAsync(f => f.ClothingItemId == clothingItemId && f.UserId == userId);
     }
 
     public async Task<FavoriteItem?> GetByClothingItemIdAndUserIdAsync(Guid clothingItemId, string userId)
     {
-        return await _context.FavoriteItems
+        return await Context.FavoriteItems
             .Include(f => f.ClothingItem)
             .Include(f => f.User)
             .FirstOrDefaultAsync(f => f.ClothingItemId == clothingItemId && f.UserId == userId);

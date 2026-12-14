@@ -4,11 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FashionClothesAndTrends.Infrastructure.Specifications;
 
-public class SpecificationEvaluator<T> where T : BaseEntity
+public static class SpecificationEvaluator
 {
-    public static IQueryable<T> GetQuery(IQueryable<T> inputQuery, ISpecification<T> spec)
+    public static IQueryable<T> GetQuery<T>(IQueryable<T> inputQuery, ISpecification<T> spec)
+        where T : BaseEntity
     {
-        var query = inputQuery;
+        var query = spec.IsReadOnly ? inputQuery.AsNoTracking() : inputQuery;
 
         if (spec.Criteria != null)
         {

@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FashionClothesAndTrends.Infrastructure.Repositories;
 
+// Loads only what user-facing DTOs need (roles, photos, address). Pulling every user collection in one
+// JOIN multiplied rows (cartesian explosion); split queries keep the remaining collections independent.
 public class UserRepository : IUserRepository
 {
     private readonly ApplicationDbContext _context;
@@ -21,14 +23,7 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
-            .Include(u => u.Orders)
-            .Include(u => u.OrderHistories)
-            .Include(u => u.FavoriteItems)
-            .Include(u => u.Ratings)
-            .Include(u => u.Comments)
-            .Include(u => u.Notifications)
-            .Include(u => u.LikesDislikes)
-            .Include(u => u.Wishlists)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(u => u.Id == userId);
     }
 
@@ -38,14 +33,7 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
-            .Include(u => u.Orders)
-            .Include(u => u.OrderHistories)
-            .Include(u => u.FavoriteItems)
-            .Include(u => u.Ratings)
-            .Include(u => u.Comments)
-            .Include(u => u.Notifications)
-            .Include(u => u.LikesDislikes)
-            .Include(u => u.Wishlists)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(u => u.Email == email);
     }
 
@@ -55,14 +43,7 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
-            .Include(u => u.Orders)
-            .Include(u => u.OrderHistories)
-            .Include(u => u.FavoriteItems)
-            .Include(u => u.Ratings)
-            .Include(u => u.Comments)
-            .Include(u => u.Notifications)
-            .Include(u => u.LikesDislikes)
-            .Include(u => u.Wishlists)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(u => u.UserName == userName);
     }
 
@@ -72,14 +53,7 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
-            .Include(u => u.Orders)
-            .Include(u => u.OrderHistories)
-            .Include(u => u.FavoriteItems)
-            .Include(u => u.Ratings)
-            .Include(u => u.Comments)
-            .Include(u => u.Notifications)
-            .Include(u => u.LikesDislikes)
-            .Include(u => u.Wishlists)
+            .AsSplitQuery()
             .ToListAsync();
     }
 
@@ -90,14 +64,7 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
-            .Include(u => u.Orders)
-            .Include(u => u.OrderHistories)
-            .Include(u => u.FavoriteItems)
-            .Include(u => u.Ratings)
-            .Include(u => u.Comments)
-            .Include(u => u.Notifications)
-            .Include(u => u.LikesDislikes)
-            .Include(u => u.Wishlists)
+            .AsSplitQuery()
             .ToListAsync();
     }
 
@@ -108,14 +75,7 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
-            .Include(u => u.Orders)
-            .Include(u => u.OrderHistories)
-            .Include(u => u.FavoriteItems)
-            .Include(u => u.Ratings)
-            .Include(u => u.Comments)
-            .Include(u => u.Notifications)
-            .Include(u => u.LikesDislikes)
-            .Include(u => u.Wishlists)
+            .AsSplitQuery()
             .ToListAsync();
     }
 }

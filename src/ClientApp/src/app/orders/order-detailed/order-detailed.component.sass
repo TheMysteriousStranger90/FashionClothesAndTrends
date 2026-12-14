@@ -1,8 +1,127 @@
-.order-detailed-card
-  background-color: #222
-  color: #ffffff
-  padding: 1rem
-  border-radius: 1.5rem
+.back
+  display: inline-flex
+  gap: var(--fct-space-1)
+  align-items: center
+  margin-bottom: var(--fct-space-5)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+  text-decoration: none
 
-.order-detailed-content
-  padding: 1rem
+  mat-icon
+    width: 18px
+    height: 18px
+    font-size: 18px
+
+.detail__head
+  display: flex
+  flex-wrap: wrap
+  gap: var(--fct-space-4)
+  align-items: flex-start
+  justify-content: space-between
+  margin-bottom: var(--fct-space-6)
+
+  .page-title
+    margin: 0
+
+.detail__date
+  margin: var(--fct-space-2) 0 0
+  color: var(--fct-graphite)
+
+.detail__layout
+  display: grid
+  grid-template-columns: minmax(0, 1fr) 20rem
+  gap: var(--fct-space-7)
+  align-items: start
+
+.items
+  margin: 0
+  padding: 0
+  list-style: none
+  border-top: 1px solid var(--fct-seam)
+
+.item
+  display: grid
+  grid-template-columns: 4rem minmax(0, 1fr) auto
+  gap: var(--fct-space-4)
+  align-items: center
+  padding-block: var(--fct-space-3)
+  border-bottom: 1px solid var(--fct-seam)
+
+.item__image
+  width: 100%
+  aspect-ratio: 3 / 4
+  object-fit: cover
+  background: var(--fct-surface-sunken)
+
+.item__info
+  display: flex
+  flex-direction: column
+
+.item__name
+  color: var(--fct-ink)
+  font-weight: 500
+  text-decoration: none
+
+.item__unit
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+
+.item__total
+  font-weight: 600
+  font-variant-numeric: tabular-nums
+
+.detail__aside
+  padding: var(--fct-space-5)
+  border: 1px solid var(--fct-seam)
+  border-radius: var(--fct-radius)
+  background: var(--fct-surface)
+
+.sums
+  margin: 0 0 var(--fct-space-5)
+
+  div
+    display: flex
+    justify-content: space-between
+    gap: var(--fct-space-3)
+    padding-block: var(--fct-space-2)
+
+  dt
+    color: var(--fct-graphite)
+
+  dd
+    margin: 0
+    font-variant-numeric: tabular-nums
+
+.sums__total
+  margin-top: var(--fct-space-2)
+  padding-top: var(--fct-space-3)
+  border-top: 1px solid var(--fct-seam)
+  font-size: var(--fct-text-lg)
+  font-weight: 600
+
+  dt
+    color: var(--fct-ink)
+
+.detail__label
+  margin: 0 0 var(--fct-space-2)
+  font-family: var(--fct-font-body)
+  font-size: var(--fct-text-sm)
+  font-weight: 600
+
+.detail__address
+  color: var(--fct-graphite)
+  font-style: normal
+  line-height: 1.6
+
+.detail__pdf
+  margin-top: var(--fct-space-6)
+
+// html2canvas captures this block; give it a solid background so the PDF isn't transparent.
+#order-details.is-exporting
+  padding: var(--fct-space-5)
+  background: var(--fct-paper)
+
+@media (max-width: 900px)
+  .detail__layout
+    grid-template-columns: minmax(0, 1fr)
+    gap: var(--fct-space-5)

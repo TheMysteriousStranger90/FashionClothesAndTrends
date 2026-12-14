@@ -1,7 +1,8 @@
+using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
-using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
-using FashionClothesAndTrends.WebAPI.Errors;
+using FashionClothesAndTrends.WebAPI.Extensions;
+using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
@@ -27,65 +28,48 @@ public class PaymentsController : BaseApiController
     [HttpPost("{basketId}")]
     public async Task<ActionResult<CustomerBasket>> CreateOrUpdatePaymentIntent(string basketId)
     {
-        try
-        {
-            var basket = await _paymentService.CreateOrUpdatePaymentIntent(basketId);
-
-            if (basket == null)
-            {
-                return BadRequest(new ApiResponse(400, "Problem with your basket"));
-            }
-
-            return Ok(basket);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error occurred while creating or updating payment intent for basket {BasketId}",
-                basketId);
-            return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
-        }
+        return Ok(await _paymentService.CreateOrUpdatePaymentIntent(basketId, User.GetUserId()));
     }
 
+    // Stripe calls this without a user token; authenticity comes from the Stripe-Signature check.
+    [AllowAnonymous]
     [HttpPost("webhook")]
     public async Task<ActionResult> StripeWebhook()
     {
+        var json = await new StreamReader(Request.Body).ReadToEndAsync(HttpContext.RequestAborted);
+
+        Event stripeEvent;
         try
         {
-            var json = await new StreamReader(Request.Body).ReadToEndAsync();
-
-            var stripeEvent = EventUtility.ConstructEvent(json,
-                Request.Headers["Stripe-Signature"], _whSecret);
-
-            PaymentIntent intent;
-            Order order;
-
-            switch (stripeEvent.Type)
-            {
-                case "payment_intent.succeeded":
-                    intent = (PaymentIntent)stripeEvent.Data.Object;
-                    _logger.LogInformation("Payment succeeded: {PaymentId}", intent.Id);
-                    order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id);
-                    _logger.LogInformation("Order updated to payment received: {OrderId}", order.Id);
-                    break;
-                case "payment_intent.payment_failed":
-                    intent = (PaymentIntent)stripeEvent.Data.Object;
-                    _logger.LogInformation("Payment failed: {PaymentId}", intent.Id);
-                    order = await _paymentService.UpdateOrderPaymentFailed(intent.Id);
-                    _logger.LogInformation("Order updated to payment failed: {OrderId}", order.Id);
-                    break;
-            }
-
-            return new EmptyResult();
+            stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], _whSecret);
         }
         catch (StripeException ex)
         {
-            _logger.LogError(ex, "Stripe webhook error: {Message}", ex.Message);
-            return BadRequest(new ApiResponse(400, "Stripe webhook error"));
+            _logger.StripeWebhookRejected(ex);
+            throw new BadRequestException("The Stripe webhook payload or signature is invalid.",
+                "payments.invalid-webhook");
         }
-        catch (Exception ex)
+
+        switch (stripeEvent.Type)
         {
-            _logger.LogError(ex, "Error occurred while processing Stripe webhook");
-            return StatusCode(500, new ApiResponse(500, "An error occurred while processing your request"));
+            case EventTypes.PaymentIntentSucceeded:
+                {
+                    var intent = (PaymentIntent)stripeEvent.Data.Object;
+                    _logger.PaymentSucceeded(intent.Id);
+                    var order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id);
+                    _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
+                    break;
+                }
+            case EventTypes.PaymentIntentPaymentFailed:
+                {
+                    var intent = (PaymentIntent)stripeEvent.Data.Object;
+                    _logger.PaymentFailed(intent.Id);
+                    var order = await _paymentService.UpdateOrderPaymentFailed(intent.Id);
+                    _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
+                    break;
+                }
         }
+
+        return new EmptyResult();
     }
 }

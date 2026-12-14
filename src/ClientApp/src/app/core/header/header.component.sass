@@ -1,0 +1,143 @@
+:host
+  position: sticky
+  top: 0
+  z-index: 100
+  display: block
+
+.header
+  border-bottom: 1px solid var(--fct-seam)
+  background: var(--fct-paper)
+
+.header__inner
+  display: flex
+  align-items: center
+  gap: var(--fct-space-5)
+  max-width: var(--fct-content-width)
+  height: var(--fct-header-height)
+  margin-inline: auto
+  padding-inline: var(--fct-gutter)
+
+.header__menu
+  display: none
+  margin-left: calc(-1 * var(--fct-space-2))
+
+.header__wordmark
+  flex-shrink: 0
+  color: var(--fct-ink)
+  font-family: var(--fct-font-display)
+  font-size: 1.375rem
+  font-variation-settings: 'opsz' 28
+  font-weight: 500
+  letter-spacing: -0.01em
+  text-decoration: none
+  white-space: nowrap
+
+.header__nav
+  display: flex
+  gap: var(--fct-space-5)
+
+.header__link
+  position: relative
+  padding-block: var(--fct-space-2)
+  color: var(--fct-graphite)
+  font-size: var(--fct-text-sm)
+  font-weight: 500
+  text-decoration: none
+  transition: color var(--fct-duration) var(--fct-ease)
+
+  &:hover,
+  &.is-active
+    color: var(--fct-ink)
+
+  // The active section is marked with a short oxblood rule, like a stitched seam
+  &.is-active::after
+    position: absolute
+    right: 0
+    bottom: 0
+    left: 0
+    height: 2px
+    background: var(--fct-oxblood)
+    content: ''
+
+.header__actions
+  display: flex
+  align-items: center
+  gap: var(--fct-space-1)
+  margin-left: auto
+
+.header__signin
+  margin-left: var(--fct-space-2)
+
+.header__account
+  position: relative
+  display: inline-flex
+  margin-left: var(--fct-space-2)
+  padding: 0
+  border: 0
+  border-radius: 50%
+  background: none
+  cursor: pointer
+
+.header__avatar
+  width: 32px
+  height: 32px
+  border-radius: 50%
+  object-fit: cover
+
+.header__avatar--initials
+  display: inline-grid
+  place-items: center
+  border: 1px solid var(--fct-seam-strong)
+  color: var(--fct-ink)
+  font-size: var(--fct-text-xs)
+  font-weight: 600
+  letter-spacing: 0.04em
+
+.header__dot
+  position: absolute
+  top: 0
+  right: 0
+  width: 9px
+  height: 9px
+  border: 2px solid var(--fct-paper)
+  border-radius: 50%
+  background: var(--fct-oxblood)
+
+@media (max-width: 767.98px)
+  .header__inner
+    gap: var(--fct-space-2)
+
+  .header__menu
+    display: inline-flex
+
+  .header__nav,
+  .header__favorites,
+  .header__theme,
+  .header__register
+    display: none
+
+  .header__wordmark
+    font-size: 1.125rem
+
+@media (max-width: 380px)
+  .header__signin
+    display: none
+.header__basket
+  position: relative
+
+.header__count
+  position: absolute
+  top: 4px
+  right: 2px
+  display: grid
+  min-width: 18px
+  height: 18px
+  padding-inline: 4px
+  border-radius: 9px
+  background: var(--fct-ink)
+  color: var(--fct-paper)
+  font-size: 11px
+  font-weight: 600
+  line-height: 18px
+  place-items: center
+  pointer-events: none

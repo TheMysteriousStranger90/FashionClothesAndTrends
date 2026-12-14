@@ -1,11 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ClothingItem } from '../shared/models/clothing-item';
 import { IPagination } from '../shared/models/pagination';
 import { ClothingParams } from '../shared/models/clothing-params';
 import { Brand } from '../shared/models/brand';
-import { environment } from 'src/environments/environment';
-import { Guid } from 'guid-typescript';
+import { environment } from '../../environments/environment';
 import { map, Observable, of } from 'rxjs';
 import { CreateBrand } from '../shared/models/create-brand';
 import { CreateClothingItem } from '../shared/models/create-clothing-item';
@@ -14,6 +13,8 @@ import { CreateClothingItem } from '../shared/models/create-clothing-item';
   providedIn: 'root'
 })
 export class ShopService {
+  private http = inject(HttpClient);
+
 
   baseUrl = environment.apiUrl;
   products: ClothingItem[] = [];
@@ -21,8 +22,6 @@ export class ShopService {
   pagination?: IPagination<ClothingItem[]>;
   clothingParams = new ClothingParams();
   clothingCache = new Map<string, IPagination<ClothingItem[]>>();
-
-  constructor(private http: HttpClient) { }
 
   setShopParams(params: ClothingParams) {
     this.clothingParams = params;

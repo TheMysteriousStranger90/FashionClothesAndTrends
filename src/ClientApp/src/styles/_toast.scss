@@ -1,0 +1,31 @@
+@use '@angular/material' as mat;
+
+// Toasts (ToastService → MatSnackBar): ink panel, a coloured rule on the left says what kind it is.
+.mat-mdc-snack-bar-container.app-toast {
+  @include mat.snack-bar-overrides((
+    container-color: var(--fct-ink),
+    supporting-text-color: var(--fct-paper),
+    button-color: var(--fct-paper),
+    container-shape: var(--fct-radius)
+  ));
+
+  .mat-mdc-snackbar-surface {
+    border-left: 4px solid var(--toast-accent, var(--fct-graphite));
+  }
+
+  &.app-toast--success {
+    --toast-accent: var(--fct-success);
+  }
+
+  &.app-toast--error {
+    --toast-accent: var(--fct-danger);
+  }
+
+  &.app-toast--warning {
+    --toast-accent: var(--fct-warning);
+  }
+
+  &.app-toast--info {
+    --toast-accent: var(--fct-paper);
+  }
+}

@@ -19,23 +19,18 @@ public class CommentService : ICommentService
         _mapper = mapper;
     }
 
-    public async Task<CommentDto> AddCommentAsync(CommentDto commentDto)
+    public async Task<CommentDto> AddCommentAsync(CommentDto commentDto, string userId)
     {
-        if (commentDto == null)
-        {
-            throw new ArgumentNullException(nameof(commentDto));
-        }
+        ArgumentNullException.ThrowIfNull(commentDto);
 
-        var user = await _unitOfWork.UserManager.FindByIdAsync(commentDto.UserId);
-        if (user == null)
-        {
-            throw new NotFoundException("User not found.");
-        }
+        // The author always comes from the access token, never from the request body.
+        var user = await _unitOfWork.UserManager.FindByIdAsync(userId)
+                   ?? throw new NotFoundException("User not found.");
 
         var comment = new Comment
         {
             Text = commentDto.Text,
-            UserId = commentDto.UserId,
+            UserId = user.Id,
             ClothingItemId = commentDto.ClothingItemId
         };
 
@@ -65,7 +60,8 @@ public class CommentService : ICommentService
 
         if (comment.UserId != currentUser.Id && !isAdmin)
         {
-            throw new UnauthorizedAccessException("You do not have permission to delete this comment.");
+            // Comments are public, so the caller can see it exists: 403 rather than 404.
+            throw new ForbiddenException("You can only delete your own comments.");
         }
 
         await _unitOfWork.CommentRepository.RemoveCommentAsync(comment);

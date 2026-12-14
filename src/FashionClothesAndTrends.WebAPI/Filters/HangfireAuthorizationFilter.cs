@@ -1,42 +1,36 @@
+using FashionClothesAndTrends.WebAPI.Logging;
 using Hangfire.Dashboard;
 
 namespace FashionClothesAndTrends.WebAPI.Filters;
 
-public class HangfireAuthorizationFilter : IDashboardAuthorizationFilter
+/// <summary>Lets only administrators open the Hangfire dashboard.</summary>
+public sealed class HangfireAuthorizationFilter : IDashboardAuthorizationFilter
 {
     private readonly ILogger<HangfireAuthorizationFilter> _logger;
-    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public HangfireAuthorizationFilter(ILogger<HangfireAuthorizationFilter> logger,
-        IHttpContextAccessor httpContextAccessor)
+    public HangfireAuthorizationFilter(ILogger<HangfireAuthorizationFilter> logger)
     {
         _logger = logger;
-        _httpContextAccessor = httpContextAccessor;
     }
 
     public bool Authorize(DashboardContext context)
     {
-        HttpContext? httpContext = _httpContextAccessor.HttpContext;
+        // The dashboard hands over the request's own HttpContext, so no accessor or DI scope is needed.
+        var httpContext = context.GetHttpContext();
 
-        if (httpContext == null)
+        if (httpContext.User.Identity is not { IsAuthenticated: true })
         {
-            _logger.LogWarning("HttpContext is null. Authorization denied.");
-            return false;
-        }
-
-        if (httpContext.User.Identity == null || !httpContext.User.Identity.IsAuthenticated)
-        {
-            _logger.LogInformation("User is not authenticated. Authorization denied.");
+            _logger.HangfireUnauthenticated();
             return false;
         }
 
         if (!httpContext.User.IsInRole("Administrator"))
         {
-            _logger.LogInformation("User is not in the 'Administrator' role. Authorization denied.");
+            _logger.HangfireNotAdministrator();
             return false;
         }
 
-        _logger.LogInformation("User is authorized to access the Hangfire dashboard.");
+        _logger.HangfireAccessGranted();
         return true;
     }
 }

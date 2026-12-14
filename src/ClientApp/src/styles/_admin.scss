@@ -1,0 +1,99 @@
+// Admin pages: a title, an optional form, and a plain data table.
+
+.admin-title {
+  margin: 0 0 var(--fct-space-2);
+  font-family: var(--fct-font-display);
+  font-size: var(--fct-text-4xl);
+  font-variation-settings: 'opsz' 72;
+  font-weight: 400;
+}
+
+.admin-lede {
+  max-width: 60ch;
+  margin: 0 0 var(--fct-space-6);
+  color: var(--fct-graphite);
+}
+
+.admin-section {
+  margin-bottom: var(--fct-space-7);
+}
+
+.admin-section__title {
+  margin: 0 0 var(--fct-space-4);
+  font-family: var(--fct-font-body);
+  font-size: var(--fct-text-lg);
+  font-weight: 600;
+}
+
+.admin-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--fct-space-4);
+  max-width: 44rem;
+
+  .admin-form__wide {
+    grid-column: 1 / -1;
+  }
+
+  .admin-form__actions {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--fct-space-3);
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.data-table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fct-text-sm);
+
+  th {
+    padding: var(--fct-space-2) var(--fct-space-3);
+    border-bottom: 1px solid var(--fct-seam-strong);
+    color: var(--fct-graphite);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--fct-space-3);
+    border-bottom: 1px solid var(--fct-seam);
+    vertical-align: middle;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tr.is-selected td {
+    background: var(--fct-surface-sunken);
+  }
+}
+
+.empty-note {
+  color: var(--fct-graphite);
+}
+
+.data-table .danger,
+.photo__delete {
+  color: var(--fct-danger);
+}

@@ -28,6 +28,8 @@ public class BaseSpecification<T> : ISpecification<T>
 
     public bool IsPagingEnabled { get; private set; }
 
+    public bool IsReadOnly { get; private set; }
+
     protected void AddInclude(Expression<Func<T, object>> includeExpression)
     {
         Includes.Add(includeExpression);
@@ -41,6 +43,11 @@ public class BaseSpecification<T> : ISpecification<T>
     protected void AddOrderByDescending(Expression<Func<T, object>> orderByDescExpression)
     {
         OrderByDescending = orderByDescExpression;
+    }
+
+    protected void AsReadOnly()
+    {
+        IsReadOnly = true;
     }
 
     protected void ApplyPaging(int skip, int take)

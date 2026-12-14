@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -8,8 +8,10 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisMode>Recommended</AnalysisMode>
     <AnalysisLevel>latest</AnalysisLevel>
-    <NoWarn>$(NoWarn);CA1062;CA1812;CA2007;IDE0130;CS0168</NoWarn>
+    <NoWarn>$(NoWarn);CA1062;CA1812;CA2007;IDE0130</NoWarn>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Fail the build on vulnerable transitive packages too, not only direct ones -->
+    <NuGetAuditMode>all</NuGetAuditMode>
 
   </PropertyGroup>
   <ItemGroup>
@@ -17,9 +19,5 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  </ItemGroup>
-  <!-- Suppress AutoMapper advisory (controlled mapping environment, no user-supplied type maps) -->
-  <ItemGroup>
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x"/>
   </ItemGroup>
 </Project>

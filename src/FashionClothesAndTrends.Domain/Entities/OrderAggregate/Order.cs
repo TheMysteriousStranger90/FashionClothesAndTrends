@@ -22,7 +22,7 @@ public class Order : BaseEntity
     }
 
     public string BuyerEmail { get; set; } = null!;
-    public DateTimeOffset OrderDate { get; set; } = DateTimeOffset.Now;
+    public DateTimeOffset OrderDate { get; set; } = DateTimeOffset.UtcNow;
     public AddressAggregate ShipToAddress { get; set; } = null!;
     public DeliveryMethod DeliveryMethod { get; set; } = null!;
     public List<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
@@ -36,7 +36,7 @@ public class Order : BaseEntity
     {
         decimal discount = 0;
 
-        if (Coupon != null && Coupon.IsActive && Coupon.ExpiryDate > DateTime.Now)
+        if (Coupon != null && Coupon.IsActive && Coupon.ExpiryDate > DateTime.UtcNow)
         {
             discount = Subtotal * Coupon.DiscountPercentage / 100;
         }

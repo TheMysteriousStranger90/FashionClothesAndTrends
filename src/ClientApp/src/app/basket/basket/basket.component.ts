@@ -1,28 +1,26 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
+import {RouterLink} from '@angular/router';
+import {MatButton} from '@angular/material/button';
 import {BasketService} from '../basket.service';
-import {BasketItem} from 'src/app/shared/models/basket';
+import {BasketItem} from '../../shared/models/basket';
+import {BasketSummaryComponent} from '../../shared/basket-summary/basket-summary.component';
+import {OrderTotalsComponent} from '../../shared/order-totals/order-totals.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
   selector: 'app-basket',
   templateUrl: './basket.component.html',
-  styleUrls: ['./basket.component.sass']
+  styleUrl: './basket.component.sass',
+  imports: [RouterLink, MatButton, BasketSummaryComponent, OrderTotalsComponent]
 })
 export class BasketComponent {
+  protected readonly basketService = inject(BasketService);
 
-  constructor(public basketService: BasketService) {
-  }
-
-  incrementQuantity(item: BasketItem) {
+  incrementQuantity(item: BasketItem): void {
     this.basketService.addItemToBasket(item);
   }
 
-  removeItem(event: { id: string, quantity: number }) {
+  removeItem(event: {id: string; quantity: number}): void {
     this.basketService.removeItemFromBasket(event.id, event.quantity);
-  }
-
-  isBasketEmpty(): boolean {
-    return this.basketService.isBasketEmpty();
   }
 }

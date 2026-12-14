@@ -1,28 +1,47 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {ActivatedRoute} from '@angular/router';
-import {BasketService} from 'src/app/basket/basket.service';
-import {BreadcrumbService} from 'xng-breadcrumb';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {BasketService} from '../../basket/basket.service';
 import {ShopService} from '../shop.service';
-import {ClothingItem} from 'src/app/shared/models/clothing-item';
+import {ClothingItem} from '../../shared/models/clothing-item';
 import {take} from 'rxjs';
-import {AccountService} from 'src/app/account/account.service';
-import {User} from 'src/app/shared/models/user';
-import {Rating} from 'src/app/shared/models/rating';
-import {RatingService} from 'src/app/shared/rating/rating.service';
-import {CommentService} from 'src/app/core/services/comment.service';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {AccountService} from '../../account/account.service';
+import {User} from '../../shared/models/user';
+import {Rating} from '../../shared/models/rating';
+import {RatingService} from '../../shared/rating/rating.service';
+import {CommentService} from '../../core/services/comment.service';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import {Comment} from '../../shared/models/comment';
-import {LikeService} from 'src/app/core/services/like.service';
-import {LikeDislike} from 'src/app/shared/models/like-dislike';
+import {LikeService} from '../../core/services/like.service';
+import {LikeDislike} from '../../shared/models/like-dislike';
+import { DecimalPipe, CurrencyPipe } from '@angular/common';
+import { RatingComponent } from '../../shared/rating/rating.component';
+import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import {finalPrice, hasDiscount} from '../pricing';
+import {PRODUCT_IMAGE_FALLBACK, useFallbackImage} from '../product-image';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-clothing-details',
-  templateUrl: './clothing-details.component.html',
-  styleUrls: ['./clothing-details.component.sass']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-clothing-details',
+    templateUrl: './clothing-details.component.html',
+    styleUrls: ['./clothing-details.component.sass'],
+    imports: [RouterLink, RatingComponent, MatIconButton, MatIcon, MatButton, ReactiveFormsModule, MatFormField, MatLabel, MatInput, DecimalPipe, CurrencyPipe]
 })
 export class ClothingDetailsComponent implements OnInit {
+  protected readonly fallbackImage = PRODUCT_IMAGE_FALLBACK;
+  protected readonly useFallbackImage = useFallbackImage;
+  private accountService = inject(AccountService);
+  private ratingService = inject(RatingService);
+  private shopService = inject(ShopService);
+  private activatedRoute = inject(ActivatedRoute);
+  private basketService = inject(BasketService);
+  private commentService = inject(CommentService);
+  private likeService = inject(LikeService);
+  private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+
   product?: ClothingItem;
   quantity = 1;
   quantityInBasket = 0;
@@ -34,25 +53,10 @@ export class ClothingDetailsComponent implements OnInit {
   commentForm: FormGroup;
   comments: Comment[] = [];
 
-  constructor(
-    private accountService: AccountService,
-    private ratingService: RatingService,
-    private shopService: ShopService,
-    private activatedRoute: ActivatedRoute,
-    private bcService: BreadcrumbService,
-    private basketService: BasketService,
-    private commentService: CommentService,
-    private likeService: LikeService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef
-  ) {
-    this.bcService.set('@productDetails', ' ')
+  constructor() {
 
-    this.accountService.currentUser$.pipe(take(1)).subscribe({
-      next: user => {
-        if (user) this.user = user;
-      }
-    })
+    const user = this.accountService.currentUser();
+    if (user) this.user = user;
 
     this.commentForm = this.fb.group({
       text: ['', Validators.required]
@@ -71,20 +75,15 @@ export class ClothingDetailsComponent implements OnInit {
       this.shopService.getClothing(id).subscribe({
         next: product => {
           this.product = product;
-          this.bcService.set('@productDetails', product.name);
-          this.basketService.basketSource$.pipe(take(1)).subscribe({
-            next: basket => {
-              const item = basket?.items.find(x => x.id === id);
+          const basket = this.basketService.basket();
+          const item = basket?.items.find(x => x.id === id);
               if (item) {
                 this.quantity = item.quantity;
                 this.quantityInBasket = item.quantity;
               }
-            }
-          });
           this.loadRatings();
           this.cdr.markForCheck();
-        },
-        error: error => console.log(error)
+        }
       });
     }
   }
@@ -113,6 +112,18 @@ export class ClothingDetailsComponent implements OnInit {
     }
   }
 
+  get hasDiscount(): boolean {
+    return !!this.product && hasDiscount(this.product);
+  }
+
+  get finalPrice(): number {
+    return this.product ? finalPrice(this.product) : 0;
+  }
+
+  isOwnComment(comment: Comment): boolean {
+    return !!this.user && comment.userId === this.user.id;
+  }
+
   get buttonText() {
     return this.quantityInBasket === 0 ? 'Add to basket' : 'Update basket';
   }
@@ -128,8 +139,7 @@ export class ClothingDetailsComponent implements OnInit {
       next: averageRating => {
         this.averageRating = averageRating;
         this.cdr.markForCheck();
-      },
-      error: error => console.log(error)
+      }
     });
 
     if (this.user) {
@@ -137,8 +147,7 @@ export class ClothingDetailsComponent implements OnInit {
         next: userRating => {
           this.userRating = userRating ? userRating.score : undefined;
           this.cdr.markForCheck();
-        },
-        error: error => console.log(error)
+        }
       });
     }
   }

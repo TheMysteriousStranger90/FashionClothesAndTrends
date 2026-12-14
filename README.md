@@ -23,27 +23,22 @@ FashionClothesAndTrends is a comprehensive web application designed to help user
 
 ## Technology Stack
 
-1. Backend Architecture: The backend of our application is structured using a Clean Architecture, ensuring a clean separation of concerns and a maintainable codebase.
-2. Frontend Framework: Angular, a robust platform for building web applications, is used for the frontend. It allows us to structure our codebase in a modular and maintainable manner.
-3. UI Components: For the user interface, we have chosen Angular Material. It's a UI component library that adheres to Material Design principles and offers a wide array of ready-to-use components.
-4. Caching: Redis, an open-source in-memory data structure store, is used for caching. It serves as a database, cache, and message broker.
+**Backend**
+- .NET 10 (LTS), C# 14, ASP.NET Core MVC controllers with API versioning
+- Clean Architecture: Domain, Application, Infrastructure, WebAPI; Repository + Unit of Work + Specifications
+- Entity Framework Core 10 with SQL Server; ASP.NET Core Identity with JWT bearer authentication
+- AutoMapper 17 (free Community licence for non-commercial use; see Configuration)
+- Errors returned as RFC 9457 ProblemDetails with a stable `code` (for example `orders.already-paid`)
+- Redis for the basket and response caching; SignalR for discount notifications; Hangfire for background jobs
+- Stripe payments (PaymentIntents) and Cloudinary photo storage
+- Serilog, OpenTelemetry (OTLP, Prometheus `/metrics`), health checks; Elasticsearch, Kibana and Grafana in Docker
+- Tests: xUnit, Moq, FluentAssertions 6
 
-- ASP.NET Core 8: A framework for building web applications and APIs.
-- Entity Framework Core 8: An ORM for working with relational databases.
-- RESTful API: An architectural style for creating APIs.
-- Relational Database: SQL Server: A relational database for data storage.
-- Distributed Cache: Redis: A distributed cache for improving performance and scalability.
-- Clean Architecture: An architectural approach that ensures separation of concerns and framework independence.
-- S.O.L.I.D. Principles: Object-oriented design principles for creating flexible and maintainable systems.
-- Unit of Work and Repository Pattern: Patterns for managing transactions and abstracting data access.
-- AutoMapper: A library for automatic object mapping.
-- SignalR: A library for adding real-time functionality such as notifications.
-- Client-side: Angular with Angular Material: A framework and UI component library for building client-side applications.
-- Docker: Containerization platform for consistent deployment across environments.
-- Elasticsearch and Kibana: Centralized logging and analytics.
-- OpenTelemetry: Unified tracing and metrics instrumentation with OTLP export support.
-- Prometheus: Monitoring and alerting via the /metrics scrape endpoint.
-- Grafana: Data visualization and dashboards.
+**Frontend** (`src/ClientApp`)
+- Angular 22: standalone components, signals, built-in control flow, OnPush everywhere, lazy-loaded routes
+- Angular Material 3 theme built on design tokens, with light and dark colour schemes
+- Self-hosted Bodoni Moda and Hanken Grotesk fonts; Material Symbols icons loaded as a subset
+- Stripe.js card elements; Vitest for unit tests; esbuild application builder
 
 ## Infrastructure
 
@@ -70,111 +65,51 @@ The `docker-compose.yml` file defines the services, networks, and volumes requir
 
 ## Running the Application
 
-To run this project, you need to create an appsettings.json file in the WebAPI section with the following structure:
+Requirements: .NET SDK 10 (pinned in `global.json`), Node.js 24+, Docker.
 
+### Configuration and secrets
+
+No secrets live in `appsettings.json`. Provide them through a `.env` file (copy `.env.example`, loaded at startup) or through user secrets:
+
+```bash
+dotnet user-secrets --project src/FashionClothesAndTrends.WebAPI set "Token:Key" "<a long random string>"
+dotnet user-secrets --project src/FashionClothesAndTrends.WebAPI set "StripeSettings:SecretKey" "sk_test_..."
+dotnet user-secrets --project src/FashionClothesAndTrends.WebAPI set "StripeSettings:WhSecret" "whsec_..."
+dotnet user-secrets --project src/FashionClothesAndTrends.WebAPI set "CloudinarySettings:ApiSecret" "..."
+dotnet user-secrets --project src/FashionClothesAndTrends.WebAPI set "AutoMapper:LicenseKey" "..."
 ```
-{
-  "OpenTelemetry": {
-    "ServiceName": "FashionClothesAndTrends.WebAPI",
-    "ServiceVersion": "1.0.0",
-    "ConsoleExporter": {
-      "Enabled": false
-    },
-    "Tracing": {
-      "SamplingRatio": 1.0
-    },
-    "Otlp": {
-      "Endpoint": "",
-      "Protocol": "Grpc",
-      "Headers": ""
-    }
-  },
-  "RateLimiting": {
-    "PermitLimit": 100,
-    "Window": 60,
-    "ReplenishmentPeriod": 1
-  },
-  "Cache": {
-    "DefaultExpirationMinutes": 60,
-    "AbsoluteExpirationMinutes": 1440
-  },
-  "Security": {
-    "LockoutSettings": {
-      "MaxFailedAttempts": 5,
-      "LockoutMinutes": 15
-    },
-    "PasswordSettings": {
-      "RequireDigit": true,
-      "RequireLowercase": true,
-      "RequireNonAlphanumeric": true,
-      "RequireUppercase": true,
-      "RequiredLength": 8
-    }
-  },
-  "Serilog": {
-    "MinimumLevel": {
-      "Default": "Information",
-      "Override": {
-        "Microsoft": "Warning",
-        "Microsoft.Hosting.Lifetime": "Information",
-        "Microsoft.EntityFrameworkCore": "Warning",
-        "Microsoft.AspNetCore.Authentication": "Information"
-      }
-    },
-    "WriteTo": [
-      {
-        "Name": "Console",
-        "Args": {
-          "outputTemplate": "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}"
-        }
-      },
-      {
-        "Name": "File",
-        "Args": {
-          "path": "/logs/log-.txt",
-          "rollingInterval": "Day",
-          "outputTemplate": "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}"
-        }
-      }
-    ],
-    "Enrich": ["FromLogContext", "WithMachineName", "WithThreadId", "WithProcessId"]
-  },
-  "AllowedHosts": "*",
-  "ConnectionStrings": {
-    "DefaultDockerDbConnection": "Server=sql_server2022,1433;Database=FashionClothesAndTrendsDB;User Id=sa;Password=MyPass@word90_;MultipleActiveResultSets=true;TrustServerCertificate=True",
-    "DefaultLocalDbConnection": "Server=(localdb)\\MSSQLLocalDB;Database=FashionClothesAndTrendsDB;MultipleActiveResultSets=true",
-    "Redis": "redis:6379,password=MyPass@word90_,abortConnect=false",
-    "RedisLocalDb": "localhost:6379,abortConnect=false"
-  },
-  "Token": {
-    "Key": "<......>",
-    "Issuer": "https://localhost:5001",
-    "Audience": "https://localhost:5001"
-  },
-  "CloudinarySettings": {
-    "CloudName": "<.....>",
-    "ApiKey": "<.....>",
-    "ApiSecret": "<.....>"
-  },
-  "StripeSettings": {
-    "PublishableKey": "<.....>",
-    "SecretKey": "<.....>",
-    "WhSecret": "<.....>"
-  },
-  "Kestrel": {
-    "Endpoints": {
-      "Https": {
-        "Url": "https://+:443",
-        "Certificate": {
-          "Path": "/https/localhost.pfx",
-          "Password": "MyPass@word90_"
-        }
-      }
-    }
-  }
-}
+
+The full list of settings is in `.env.example`. AutoMapper runs without a key but logs a licence warning; a free Community key is available at https://automapper.io.
+
+The Stripe **publishable** key used by the browser is in `src/ClientApp/src/environments/*.ts`. It is safe to ship; the secret key stays on the server.
+
+### Backend
+
+```bash
+docker compose up -d sql redis          # databases only
+dotnet run --project src/FashionClothesAndTrends.WebAPI
 ```
-Replace "<Example>" with your actual data respectively.
+
+Migrations are applied and seed data (brands, products, users) is created on startup. The API listens on https://localhost:5001, Swagger is at `/swagger`.
+
+### Frontend
+
+```bash
+cd src/ClientApp
+npm ci
+npm start            # https://localhost:4200
+npm run test:ci      # unit tests (Vitest)
+npm run build        # production build into dist/client-app/browser
+```
+
+Icons come from the Material Symbols font, subset to the names listed in `src/index.html`. When a template uses a new icon, add its name to that list in alphabetical order.
+
+### Tests
+
+```bash
+dotnet build FashionClothesAndTrends.sln
+dotnet test FashionClothesAndTrends.sln
+```
 
 ## Observability Endpoints
 
@@ -189,7 +124,7 @@ For distributed tracing and metrics export to an external collector, configure `
 ## Configuration
 ### Running the Application Fully in Docker
 
-1. For running ASP.NET core with HTTPS inside of docker, you need to generate a self-signed certificate. You can do this by running the following command in your terminal:
+1. For running ASP.NET Core with HTTPS inside Docker, you need to generate a self-signed certificate. You can do this by running the following command in your terminal:
 ```bash
 openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -days 365 -nodes -subj '/CN=localhost'
 ```
@@ -213,10 +148,9 @@ This will start all the services, including SQL Server and Redis, in Docker cont
 ![Image 32](Screenshots/ScreenExampleDocker2.png)
 ![Image 33](Screenshots/ScreenExampleDocker3.png)
 
-## For Administrator Privileges
-Email: admin@example.com
+## Seeded accounts (local development only)
 
-Password: Pa$$w0rd
+The seed data creates an administrator, `admin@example.com` with the password `Pa$$w0rd`, and two buyers (`buyer1@example.com`, `buyer2@example.com`) with the same password. Change or remove them before deploying anywhere public.
 
 ## Database Diagram
 ![Image 1](Screenshots/FashionClothesAndTrendsDB.png)
