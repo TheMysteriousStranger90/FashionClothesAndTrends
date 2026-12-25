@@ -21,23 +21,24 @@ public class BasketController : BaseApiController
     }
 
     [HttpGet]
-    public async Task<ActionResult<CustomerBasket>> GetBasketById(string id)
+    public async Task<ActionResult<CustomerBasket>> GetBasketById(string id, CancellationToken cancellationToken)
     {
-        var basket = await _basketService.GetBasketAsync(User.GetUserId(), id);
+        var basket = await _basketService.GetBasketAsync(User.GetUserId(), id, cancellationToken);
         return Ok(basket ?? new CustomerBasket(id));
     }
 
     [HttpPost]
-    public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasketDto basket)
+    public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasketDto basket,
+        CancellationToken cancellationToken)
     {
         var customerBasket = _mapper.Map<CustomerBasket>(basket);
-        return Ok(await _basketService.UpdateBasketAsync(User.GetUserId(), customerBasket));
+        return Ok(await _basketService.UpdateBasketAsync(User.GetUserId(), customerBasket, cancellationToken));
     }
 
     [HttpDelete]
-    public async Task<ActionResult> DeleteBasketAsync(string id)
+    public async Task<ActionResult> DeleteBasketAsync(string id, CancellationToken cancellationToken)
     {
-        await _basketService.DeleteBasketAsync(User.GetUserId(), id);
+        await _basketService.DeleteBasketAsync(User.GetUserId(), id, cancellationToken);
         return NoContent();
     }
 }

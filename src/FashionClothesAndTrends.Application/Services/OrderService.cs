@@ -27,13 +27,13 @@ public class OrderService : IOrderService
     }
 
     public async Task<Order> CreateOrderAsync(string buyerEmail, Guid deliveryMethodId, string basketId,
-        AddressAggregate shippingAddress)
+        AddressAggregate shippingAddress, CancellationToken cancellationToken)
     {
         var user = await _unitOfWork.UserManager.FindByEmailAsync(buyerEmail)
                    ?? throw new NotFoundException("User not found.");
         var userId = user.Id;
 
-        var basket = await _basketService.GetBasketAsync(userId, basketId)
+        var basket = await _basketService.GetBasketAsync(userId, basketId, cancellationToken)
                      ?? throw new NotFoundException("Basket not found.");
 
         if (string.IsNullOrWhiteSpace(basket.PaymentIntentId))
@@ -51,7 +51,7 @@ public class OrderService : IOrderService
                 "orders.delivery-mismatch");
         }
 
-        var products = await BasketProducts.LoadAsync(_unitOfWork, basket.Items);
+        var products = await BasketProducts.LoadAsync(_unitOfWork, basket.Items, cancellationToken);
         var items = basket.Items
             .Select(item =>
             {
@@ -61,7 +61,8 @@ public class OrderService : IOrderService
             })
             .ToList();
 
-        var deliveryMethod = await _unitOfWork.GenericRepository<DeliveryMethod>().GetByIdAsync(deliveryMethodId);
+        var deliveryMethod = await _unitOfWork.GenericRepository<DeliveryMethod>().GetByIdAsync(deliveryMethodId,
+            cancellationToken);
         if (deliveryMethod == null)
         {
             throw new NotFoundException($"Delivery method with ID '{deliveryMethodId}' not found.");
@@ -70,7 +71,7 @@ public class OrderService : IOrderService
         var subtotal = items.Sum(item => item.Price * item.Quantity);
 
         var spec = new OrderByPaymentIntentIdSpecification(basket.PaymentIntentId);
-        var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec);
+        var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec, cancellationToken);
         var isNewOrder = order == null;
 
         if (order != null)
@@ -93,7 +94,7 @@ public class OrderService : IOrderService
             _unitOfWork.GenericRepository<Order>().Add(order);
         }
 
-        var result = await _unitOfWork.SaveAsync();
+        var result = await _unitOfWork.SaveAsync(cancellationToken);
 
         if (result <= 0)
         {
@@ -121,20 +122,21 @@ public class OrderService : IOrderService
             }).ToList()
         };
 
-        await _orderHistoryService.CreateOrderHistoryAsync(orderHistoryDto, userId);
+        // The order is committed and a re-submit skips this step, so a cancelled request must still write the history.
+        await _orderHistoryService.CreateOrderHistoryAsync(orderHistoryDto, userId, CancellationToken.None);
 
         return order;
     }
 
-    public async Task<IReadOnlyList<DeliveryMethod>> GetDeliveryMethodsAsync()
+    public async Task<IReadOnlyList<DeliveryMethod>> GetDeliveryMethodsAsync(CancellationToken cancellationToken)
     {
-        return await _unitOfWork.GenericRepository<DeliveryMethod>().ListAllAsync();
+        return await _unitOfWork.GenericRepository<DeliveryMethod>().ListAllAsync(cancellationToken);
     }
 
-    public async Task<Order> GetOrderByIdAsync(Guid id, string buyerEmail)
+    public async Task<Order> GetOrderByIdAsync(Guid id, string buyerEmail, CancellationToken cancellationToken)
     {
         var spec = new OrdersWithItemsAndOrderingSpecification(id, buyerEmail);
-        var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec);
+        var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec, cancellationToken);
 
         if (order == null)
         {
@@ -144,15 +146,17 @@ public class OrderService : IOrderService
         return order;
     }
 
-    public async Task<IReadOnlyList<Order>> GetOrdersForUserAsync(string buyerEmail)
+    public async Task<IReadOnlyList<Order>> GetOrdersForUserAsync(string buyerEmail,
+        CancellationToken cancellationToken)
     {
         var spec = new OrdersWithItemsAndOrderingSpecification(buyerEmail);
-        return await _unitOfWork.GenericRepository<Order>().ListAsync(spec);
+        return await _unitOfWork.GenericRepository<Order>().ListAsync(spec, cancellationToken);
     }
 
-    public async Task EditUserOrderAsync(Guid orderId, OrderUpdateDto orderUpdateDto)
+    public async Task EditUserOrderAsync(Guid orderId, OrderUpdateDto orderUpdateDto,
+        CancellationToken cancellationToken)
     {
-        var order = await _unitOfWork.GenericRepository<Order>().GetByIdAsync(orderId);
+        var order = await _unitOfWork.GenericRepository<Order>().GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
             throw new NotFoundException($"Order with ID '{orderId}' not found.");
@@ -161,7 +165,7 @@ public class OrderService : IOrderService
         if (orderUpdateDto.DeliveryMethodId.HasValue)
         {
             var deliveryMethod = await _unitOfWork.GenericRepository<DeliveryMethod>()
-                .GetByIdAsync(orderUpdateDto.DeliveryMethodId.Value);
+                .GetByIdAsync(orderUpdateDto.DeliveryMethodId.Value, cancellationToken);
             if (deliveryMethod == null)
             {
                 throw new NotFoundException($"Delivery method with ID '{orderUpdateDto.DeliveryMethodId}' not found.");
@@ -174,17 +178,18 @@ public class OrderService : IOrderService
 
         _unitOfWork.GenericRepository<Order>().Update(order);
 
-        var result = await _unitOfWork.SaveAsync();
+        var result = await _unitOfWork.SaveAsync(cancellationToken);
         if (result <= 0)
         {
             throw new InternalServerException("Failed to update the order.");
         }
     }
 
-    public async Task<IReadOnlyList<OrderToReturnDto>> GetOrdersByUserEmailAsync(string buyerEmail)
+    public async Task<IReadOnlyList<OrderToReturnDto>> GetOrdersByUserEmailAsync(string buyerEmail,
+        CancellationToken cancellationToken)
     {
         var spec = new OrdersWithItemsAndOrderingSpecification(buyerEmail);
-        var orders = await _unitOfWork.GenericRepository<Order>().ListAsync(spec);
+        var orders = await _unitOfWork.GenericRepository<Order>().ListAsync(spec, cancellationToken);
 
         if (orders == null || !orders.Any())
         {
@@ -215,9 +220,9 @@ public class OrderService : IOrderService
         return orderDtos;
     }
 
-    public async Task<IReadOnlyList<Order>> GetAllOrdersAsync()
+    public async Task<IReadOnlyList<Order>> GetAllOrdersAsync(CancellationToken cancellationToken)
     {
         var spec = new OrdersWithItemsAndOrderingSpecification();
-        return await _unitOfWork.GenericRepository<Order>().ListAsync(spec);
+        return await _unitOfWork.GenericRepository<Order>().ListAsync(spec, cancellationToken);
     }
 }

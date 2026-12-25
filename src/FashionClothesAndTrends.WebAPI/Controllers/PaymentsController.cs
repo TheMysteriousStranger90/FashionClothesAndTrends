@@ -26,17 +26,18 @@ public class PaymentsController : BaseApiController
 
     [Authorize]
     [HttpPost("{basketId}")]
-    public async Task<ActionResult<CustomerBasket>> CreateOrUpdatePaymentIntent(string basketId)
+    public async Task<ActionResult<CustomerBasket>> CreateOrUpdatePaymentIntent(string basketId,
+        CancellationToken cancellationToken)
     {
-        return Ok(await _paymentService.CreateOrUpdatePaymentIntent(basketId, User.GetUserId()));
+        return Ok(await _paymentService.CreateOrUpdatePaymentIntent(basketId, User.GetUserId(), cancellationToken));
     }
 
     // Stripe calls this without a user token; authenticity comes from the Stripe-Signature check.
     [AllowAnonymous]
     [HttpPost("webhook")]
-    public async Task<ActionResult> StripeWebhook()
+    public async Task<ActionResult> StripeWebhook(CancellationToken cancellationToken)
     {
-        var json = await new StreamReader(Request.Body).ReadToEndAsync(HttpContext.RequestAborted);
+        var json = await new StreamReader(Request.Body).ReadToEndAsync(cancellationToken);
 
         Event stripeEvent;
         try
@@ -56,7 +57,7 @@ public class PaymentsController : BaseApiController
                 {
                     var intent = (PaymentIntent)stripeEvent.Data.Object;
                     _logger.PaymentSucceeded(intent.Id);
-                    var order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id);
+                    var order = await _paymentService.UpdateOrderPaymentSucceeded(intent.Id, cancellationToken);
                     _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
                     break;
                 }
@@ -64,7 +65,7 @@ public class PaymentsController : BaseApiController
                 {
                     var intent = (PaymentIntent)stripeEvent.Data.Object;
                     _logger.PaymentFailed(intent.Id);
-                    var order = await _paymentService.UpdateOrderPaymentFailed(intent.Id);
+                    var order = await _paymentService.UpdateOrderPaymentFailed(intent.Id, cancellationToken);
                     _logger.OrderPaymentStatusUpdated(order.Id, order.Status);
                     break;
                 }

@@ -39,7 +39,7 @@ public class ResponseCacheServiceTests
             .ReturnsAsync(true);
 
         // Act
-        await _sut.CacheResponseAsync(cacheKey, response, ttl);
+        await _sut.CacheResponseAsync(cacheKey, response, ttl, CancellationToken.None);
 
         // Assert
         _mockDatabase.Verify(d => d.StringSetAsync(
@@ -54,7 +54,7 @@ public class ResponseCacheServiceTests
     public async Task CacheResponseAsync_WithNullResponse_ShouldNotCallRedis()
     {
         // Arrange & Act
-        await _sut.CacheResponseAsync("test:key", null!, TimeSpan.FromMinutes(5));
+        await _sut.CacheResponseAsync("test:key", null!, TimeSpan.FromMinutes(5), CancellationToken.None);
 
         // Assert
         _mockDatabase.Verify(d => d.StringSetAsync(
@@ -84,7 +84,7 @@ public class ResponseCacheServiceTests
         var response = new { ItemName = "Test", TotalPrice = 99.99 };
 
         // Act
-        await _sut.CacheResponseAsync("key", response, TimeSpan.FromSeconds(60));
+        await _sut.CacheResponseAsync("key", response, TimeSpan.FromSeconds(60), CancellationToken.None);
 
         // Assert
         var json = capturedValue.ToString();
@@ -103,7 +103,7 @@ public class ResponseCacheServiceTests
             .ReturnsAsync(new RedisValue(expectedJson));
 
         // Act
-        var result = await _sut.GetCachedResponse(cacheKey);
+        var result = await _sut.GetCachedResponse(cacheKey, CancellationToken.None);
 
         // Assert
         result.Should().Be(expectedJson);
@@ -118,7 +118,7 @@ public class ResponseCacheServiceTests
             .ReturnsAsync(RedisValue.Null);
 
         // Act
-        var result = await _sut.GetCachedResponse("missing:key");
+        var result = await _sut.GetCachedResponse("missing:key", CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -134,7 +134,7 @@ public class ResponseCacheServiceTests
             .ReturnsAsync(RedisValue.Null);
 
         // Act
-        await _sut.GetCachedResponse(cacheKey);
+        await _sut.GetCachedResponse(cacheKey, CancellationToken.None);
 
         // Assert
         _mockDatabase.Verify(d => d.StringGetAsync(

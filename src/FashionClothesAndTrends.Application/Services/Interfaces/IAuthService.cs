@@ -4,9 +4,9 @@ namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface IAuthService
 {
-    Task<UserDto> FindByEmailFromClaims(object ob);
+    Task<UserDto> FindByEmailFromClaims(object ob, CancellationToken cancellationToken);
     Task<UserDto> RegisterAsync(RegisterDto registerDto);
-    Task<UserDto> LoginAsync(LoginDto loginDto);
+    Task<UserDto> LoginAsync(LoginDto loginDto, CancellationToken cancellationToken);
     Task<bool> CheckUserNameExistsAsync(string userName);
     Task<bool> CheckEmailExistsAsync(string email);
     Task<bool> ConfirmEmailAsync(ConfirmEmailDto confirmEmailDto);

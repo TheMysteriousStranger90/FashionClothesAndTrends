@@ -38,7 +38,7 @@ public class FavoritesControllerTests
         var clothingItemId = Guid.NewGuid();
 
         // Act
-        var result = await _controller.AddFavorite(clothingItemId);
+        var result = await _controller.AddFavorite(clothingItemId, CancellationToken.None);
 
         // Assert
         Assert.IsType<OkResult>(result);
@@ -51,7 +51,7 @@ public class FavoritesControllerTests
         var clothingItemId = Guid.NewGuid();
 
         // Act
-        var result = await _controller.RemoveFavorite(clothingItemId);
+        var result = await _controller.RemoveFavorite(clothingItemId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
@@ -66,11 +66,12 @@ public class FavoritesControllerTests
             new FavoriteItemDto { UserDtoId = "test_user_id", ClothingItemDtoId = Guid.NewGuid() },
             new FavoriteItemDto { UserDtoId = "test_user_id", ClothingItemDtoId = Guid.NewGuid() }
         };
-        _favoriteItemServiceMock.Setup(service => service.GetFavoritesByUserIdAsync("test_user_id"))
+        _favoriteItemServiceMock.Setup(service => service.GetFavoritesByUserIdAsync("test_user_id",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(favoriteItems);
 
         // Act
-        var result = await _controller.GetFavoritesByUserId();
+        var result = await _controller.GetFavoritesByUserId(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -83,11 +84,12 @@ public class FavoritesControllerTests
     {
         // Arrange
         var clothingItemId = Guid.NewGuid();
-        _favoriteItemServiceMock.Setup(service => service.IsFavoriteAsync(clothingItemId, "test_user_id"))
+        _favoriteItemServiceMock.Setup(service => service.IsFavoriteAsync(clothingItemId, "test_user_id",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
-        var result = await _controller.IsFavorite(clothingItemId);
+        var result = await _controller.IsFavorite(clothingItemId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);

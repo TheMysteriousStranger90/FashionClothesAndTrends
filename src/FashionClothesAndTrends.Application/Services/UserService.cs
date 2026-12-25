@@ -20,17 +20,18 @@ public class UserService : IUserService
         _photoService = photoService;
     }
 
-    public async Task<AddressDto> GetUserAddress(string userName)
+    public async Task<AddressDto> GetUserAddress(string userName, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName);
+        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName, cancellationToken);
         if (user == null) throw new NotFoundException("Not Found!");
 
         return _mapper.Map<ShippingAddress, AddressDto>(user.Address);
     }
 
-    public async Task<AddressDto> UpdateUserAddress(AddressDto address, string userName)
+    public async Task<AddressDto> UpdateUserAddress(AddressDto address, string userName,
+        CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName);
+        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName, cancellationToken);
         if (user == null) throw new NotFoundException("Not Found!");
 
         user.Address = _mapper.Map<AddressDto, ShippingAddress>(address);
@@ -44,45 +45,46 @@ public class UserService : IUserService
         return _mapper.Map<AddressDto>(user.Address);
     }
 
-    public async Task<UserDto> GetUserByUsernameAsync(string userName)
+    public async Task<UserDto> GetUserByUsernameAsync(string userName, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName);
+        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName, cancellationToken);
         if (user == null) throw new NotFoundException("Not Found!");
 
         return _mapper.Map<UserDto>(user);
     }
 
-    public async Task<UserDto> GetUserByEmailAsync(string email)
+    public async Task<UserDto> GetUserByEmailAsync(string email, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByEmailAsync(email);
+        var user = await _unitOfWork.UserRepository.GetUserByEmailAsync(email, cancellationToken);
         if (user == null) throw new NotFoundException("Not Found!");
 
         return _mapper.Map<UserDto>(user);
     }
 
-    public async Task<UserDto> GetUserByIdAsync(string id)
+    public async Task<UserDto> GetUserByIdAsync(string id, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByIdAsync(id);
+        var user = await _unitOfWork.UserRepository.GetUserByIdAsync(id, cancellationToken);
         if (user == null) throw new NotFoundException("Not Found!");
 
         return _mapper.Map<UserDto>(user);
     }
 
-    public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync()
+    public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken)
     {
-        var users = await _unitOfWork.UserRepository.GetAllUsersAsync();
+        var users = await _unitOfWork.UserRepository.GetAllUsersAsync(cancellationToken);
         return _mapper.Map<IReadOnlyList<UserDto>>(users);
     }
 
-    public async Task<IReadOnlyList<UserDto>> SearchUsersByNameAsync(string name)
+    public async Task<IReadOnlyList<UserDto>> SearchUsersByNameAsync(string name, CancellationToken cancellationToken)
     {
-        var users = await _unitOfWork.UserRepository.SearchUsersByNameAsync(name);
+        var users = await _unitOfWork.UserRepository.SearchUsersByNameAsync(name, cancellationToken);
         return _mapper.Map<IReadOnlyList<UserDto>>(users);
     }
 
-    public async Task<UserPhotoDto> AddPhotoByUser(PhotoUploadResultDto result, string userName)
+    public async Task<UserPhotoDto> AddPhotoByUser(PhotoUploadResultDto result, string userName,
+        CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName);
+        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName, cancellationToken);
 
         if (user == null) throw new NotFoundException("Not Found!");
 
@@ -100,14 +102,14 @@ public class UserService : IUserService
 
         user.UserPhotos.Add(photo);
 
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
 
         return _mapper.Map<UserPhotoDto>(photo);
     }
 
-    public async Task SetMainUserPhotoByUser(Guid userPhotoId, string userName)
+    public async Task SetMainUserPhotoByUser(Guid userPhotoId, string userName, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName);
+        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName, cancellationToken);
 
         if (user == null) throw new NotFoundException("Not Found!");
 
@@ -121,16 +123,16 @@ public class UserService : IUserService
         if (currentMain != null) currentMain.IsMain = false;
         photo.IsMain = true;
 
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task DeleteUserPhotoByUser(Guid userPhotoId, string userName)
+    public async Task DeleteUserPhotoByUser(Guid userPhotoId, string userName, CancellationToken cancellationToken)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName);
+        var user = await _unitOfWork.UserRepository.GetUserByUserNameAsync(userName, cancellationToken);
 
         if (user == null) throw new NotFoundException("Not Found!");
 
-        var photo = await _unitOfWork.PhotoRepository.GetUserPhotoByIdAsync(userPhotoId);
+        var photo = await _unitOfWork.PhotoRepository.GetUserPhotoByIdAsync(userPhotoId, cancellationToken);
 
         if (photo == null) throw new NotFoundException("Not Found!");
 
@@ -142,8 +144,9 @@ public class UserService : IUserService
             if (!result.Succeeded) throw new ConflictException(result.ErrorMessage ?? "Error!");
         }
 
+        // The image is gone from Cloudinary, so its record must go too, even for a cancelled request.
         user.UserPhotos.Remove(photo);
 
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(CancellationToken.None);
     }
 }

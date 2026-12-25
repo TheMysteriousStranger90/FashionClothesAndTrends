@@ -22,7 +22,7 @@ public class AuthService : IAuthService
         _tokenService = tokenService;
     }
 
-    public async Task<UserDto> FindByEmailFromClaims(object ob)
+    public async Task<UserDto> FindByEmailFromClaims(object ob, CancellationToken cancellationToken)
     {
         var claimsPrincipal = ob as ClaimsPrincipal;
         var email = claimsPrincipal?.FindFirstValue(ClaimTypes.Email);
@@ -34,7 +34,7 @@ public class AuthService : IAuthService
 
         var user = await _unitOfWork.UserManager.Users
             .Include(u => u.UserPhotos)
-            .FirstOrDefaultAsync(u => u.Email == email);
+            .FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
         if (user == null)
         {
@@ -83,13 +83,13 @@ public class AuthService : IAuthService
         return userDto;
     }
 
-    public async Task<UserDto> LoginAsync(LoginDto loginDto)
+    public async Task<UserDto> LoginAsync(LoginDto loginDto, CancellationToken cancellationToken)
     {
         // Emails are stored lower-cased but users type them freely; compare the normalized form.
         var normalizedEmail = _unitOfWork.UserManager.NormalizeEmail(loginDto.Email);
         var user = await _unitOfWork.UserManager.Users
             .Include(u => u.UserPhotos)
-            .SingleOrDefaultAsync(x => x.NormalizedEmail == normalizedEmail);
+            .SingleOrDefaultAsync(x => x.NormalizedEmail == normalizedEmail, cancellationToken);
 
         // One answer for "no such user" and "wrong password", so the endpoint can't be used to find accounts.
         if (user == null)

@@ -17,28 +17,30 @@ public class CommentsController : BaseApiController
     }
 
     [HttpPost]
-    public async Task<ActionResult> AddComment(CommentDto commentDto)
+    public async Task<ActionResult> AddComment(CommentDto commentDto, CancellationToken cancellationToken)
     {
-        await _commentService.AddCommentAsync(commentDto, User.GetUserId());
+        await _commentService.AddCommentAsync(commentDto, User.GetUserId(), cancellationToken);
         return Ok();
     }
 
     [HttpDelete("{commentId}")]
-    public async Task<ActionResult> RemoveComment(Guid commentId)
+    public async Task<ActionResult> RemoveComment(Guid commentId, CancellationToken cancellationToken)
     {
-        await _commentService.RemoveCommentAsync(commentId, User.GetUserId());
+        await _commentService.RemoveCommentAsync(commentId, User.GetUserId(), cancellationToken);
         return NoContent();
     }
 
     [HttpGet("clothing/{clothingItemId}")]
-    public async Task<ActionResult<IEnumerable<CommentDto>>> GetCommentsForClothingItem(Guid clothingItemId)
+    public async Task<ActionResult<IEnumerable<CommentDto>>> GetCommentsForClothingItem(Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
-        return Ok(await _commentService.GetCommentsForClothingItemAsync(clothingItemId));
+        return Ok(await _commentService.GetCommentsForClothingItemAsync(clothingItemId, cancellationToken));
     }
 
     [HttpGet("users/{userId}")]
-    public async Task<ActionResult<IEnumerable<CommentDto>>> GetCommentsByUserId(string userId)
+    public async Task<ActionResult<IEnumerable<CommentDto>>> GetCommentsByUserId(string userId,
+        CancellationToken cancellationToken)
     {
-        return Ok(await _commentService.GetCommentsByUserIdAsync(userId));
+        return Ok(await _commentService.GetCommentsByUserIdAsync(userId, cancellationToken));
     }
 }

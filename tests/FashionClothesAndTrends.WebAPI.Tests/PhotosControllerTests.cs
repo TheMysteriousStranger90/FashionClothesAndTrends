@@ -45,11 +45,11 @@ public class PhotosControllerTests
         // Arrange
         var photoId = Guid.NewGuid();
         var photoDto = new UserPhotoDto { Id = photoId, Url = "http://example.com/photo.jpg", IsMain = true };
-        _photoServiceMock.Setup(service => service.GetUserPhotoByIdAsync(photoId))
+        _photoServiceMock.Setup(service => service.GetUserPhotoByIdAsync(photoId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(photoDto);
 
         // Act
-        var result = await _controller.GetUserPhotoById(photoId);
+        var result = await _controller.GetUserPhotoById(photoId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -67,17 +67,19 @@ public class PhotosControllerTests
         { SecureUrl = "http://example.com/photo.jpg", PublicId = "publicId" };
         var photoDto = new UserPhotoDto { Id = Guid.NewGuid(), Url = "http://example.com/photo.jpg", IsMain = true };
 
-        _photoServiceMock.Setup(service => service.AddPhotoAsync(fileMock.Object))
+        _photoServiceMock.Setup(service => service.AddPhotoAsync(fileMock.Object, It.IsAny<CancellationToken>()))
             .ReturnsAsync(uploadResult);
-        _userServiceMock.Setup(service => service.AddPhotoByUser(uploadResult, userName))
+        _userServiceMock.Setup(service => service.AddPhotoByUser(uploadResult, userName, It.IsAny<CancellationToken>()))
             .ReturnsAsync(photoDto);
 
         // Act
-        var result = await _controller.AddUserPhoto(fileMock.Object);
+        var result = await _controller.AddUserPhoto(fileMock.Object, CancellationToken.None);
 
         // Assert
-        _photoServiceMock.Verify(service => service.AddPhotoAsync(fileMock.Object), Times.Once);
-        _userServiceMock.Verify(service => service.AddPhotoByUser(uploadResult, userName), Times.Once);
+        _photoServiceMock.Verify(service => service.AddPhotoAsync(fileMock.Object,
+            It.IsAny<CancellationToken>()), Times.Once);
+        _userServiceMock.Verify(service => service.AddPhotoByUser(uploadResult, userName,
+            It.IsAny<CancellationToken>()), Times.Once);
 
         var badRequestResult = result.Result as BadRequestObjectResult;
         if (badRequestResult != null)
@@ -99,7 +101,7 @@ public class PhotosControllerTests
         var userName = "testuser";
 
         // Act
-        var result = await _controller.SetMainUserPhoto(photoId);
+        var result = await _controller.SetMainUserPhoto(photoId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
@@ -113,7 +115,7 @@ public class PhotosControllerTests
         var userName = "testuser";
 
         // Act
-        var result = await _controller.DeleteUserPhoto(photoId);
+        var result = await _controller.DeleteUserPhoto(photoId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
@@ -125,11 +127,12 @@ public class PhotosControllerTests
         // Arrange
         var photoId = Guid.NewGuid();
         var photoDto = new ClothingItemPhotoDto { Id = photoId, Url = "http://example.com/photo.jpg", IsMain = true };
-        _photoServiceMock.Setup(service => service.GetClothingItemPhotoByIdAsync(photoId))
+        _photoServiceMock.Setup(service => service.GetClothingItemPhotoByIdAsync(photoId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(photoDto);
 
         // Act
-        var result = await _controller.GetClothingItemPhotoById(photoId);
+        var result = await _controller.GetClothingItemPhotoById(photoId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -148,13 +151,14 @@ public class PhotosControllerTests
         var photoDto = new ClothingItemPhotoDto
         { Id = Guid.NewGuid(), Url = "http://example.com/photo.jpg", IsMain = true };
 
-        _photoServiceMock.Setup(service => service.AddPhotoAsync(fileMock.Object))
+        _photoServiceMock.Setup(service => service.AddPhotoAsync(fileMock.Object, It.IsAny<CancellationToken>()))
             .ReturnsAsync(uploadResult);
-        _clothingItemServiceMock.Setup(service => service.AddPhotoByClothingItem(uploadResult, clothingItemId))
+        _clothingItemServiceMock.Setup(service => service.AddPhotoByClothingItem(uploadResult, clothingItemId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(photoDto);
 
         // Act
-        var result = await _controller.AddClothingItemPhoto(clothingItemId, fileMock.Object);
+        var result = await _controller.AddClothingItemPhoto(clothingItemId, fileMock.Object, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -170,7 +174,7 @@ public class PhotosControllerTests
         var photoId = Guid.NewGuid();
 
         // Act
-        var result = await _controller.SetMainClothingItemPhoto(clothingItemId, photoId);
+        var result = await _controller.SetMainClothingItemPhoto(clothingItemId, photoId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
@@ -184,7 +188,7 @@ public class PhotosControllerTests
         var photoId = Guid.NewGuid();
 
         // Act
-        var result = await _controller.DeleteClothingItemPhoto(clothingItemId, photoId);
+        var result = await _controller.DeleteClothingItemPhoto(clothingItemId, photoId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);

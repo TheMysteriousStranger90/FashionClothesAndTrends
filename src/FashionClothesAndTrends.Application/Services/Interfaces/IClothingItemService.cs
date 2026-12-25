@@ -6,14 +6,18 @@ namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface IClothingItemService
 {
-    Task<ClothingItemDto> GetClothingItemById(Guid clothingItemId);
-    Task<Pagination<ClothingItemDto>> GetClothingItems(ClothingSpecParams clothingSpecParams);
-    Task<IReadOnlyList<ClothingBrandDto>> GetClothingBrands();
-    Task<ClothingItemPhotoDto> AddPhotoByClothingItem(PhotoUploadResultDto result, Guid clothingItemId);
-    Task SetMainClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId);
-    Task DeleteClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId);
-    Task AddClothingBrandAsync(CreateClothingBrandDto createClothingBrandDto);
-    Task AddClothingItemAsync(CreateClothingItemDto createClothingItemDto);
-    Task RemoveClothingItemAsync(Guid clothingItemId);
-    Task<IReadOnlyList<ClothingItemDto>> GetAllClothingItemsAsync();
+    Task<ClothingItemDto> GetClothingItemById(Guid clothingItemId, CancellationToken cancellationToken);
+    Task<Pagination<ClothingItemDto>> GetClothingItems(ClothingSpecParams clothingSpecParams,
+        CancellationToken cancellationToken);
+    Task<IReadOnlyList<ClothingBrandDto>> GetClothingBrands(CancellationToken cancellationToken);
+    Task<ClothingItemPhotoDto> AddPhotoByClothingItem(PhotoUploadResultDto result, Guid clothingItemId,
+        CancellationToken cancellationToken);
+    Task SetMainClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId,
+        CancellationToken cancellationToken);
+    Task DeleteClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId,
+        CancellationToken cancellationToken);
+    Task AddClothingBrandAsync(CreateClothingBrandDto createClothingBrandDto, CancellationToken cancellationToken);
+    Task AddClothingItemAsync(CreateClothingItemDto createClothingItemDto, CancellationToken cancellationToken);
+    Task RemoveClothingItemAsync(Guid clothingItemId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ClothingItemDto>> GetAllClothingItemsAsync(CancellationToken cancellationToken);
 }

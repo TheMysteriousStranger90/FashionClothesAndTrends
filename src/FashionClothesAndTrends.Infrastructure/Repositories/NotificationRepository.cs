@@ -11,18 +11,20 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
     {
     }
 
-    public async Task<IReadOnlyList<Notification>> GetNotificationsByUserIdAsync(string userId)
+    public async Task<IReadOnlyList<Notification>> GetNotificationsByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
         return await Context.Notifications
             .Where(n => n.UserId == userId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Notification>> GetUnreadNotificationsByUserIdAsync(string userId)
+    public async Task<IReadOnlyList<Notification>> GetUnreadNotificationsByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
         return await Context.Notifications
             .Where(n => n.UserId == userId && !n.IsRead)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public Task AddNotificationAsync(Notification notification)

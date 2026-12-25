@@ -15,15 +15,15 @@ public class AdminController : BaseApiController
     }
 
     [HttpGet("users-with-roles")]
-    public async Task<ActionResult> GetUsersWithRoles()
+    public async Task<ActionResult> GetUsersWithRoles(CancellationToken cancellationToken)
     {
-        return Ok(await _adminService.GetUsersWithRoles());
+        return Ok(await _adminService.GetUsersWithRoles(cancellationToken));
     }
 
     [HttpGet("roles")]
-    public async Task<ActionResult> GetRoles()
+    public async Task<ActionResult> GetRoles(CancellationToken cancellationToken)
     {
-        return Ok(await _adminService.GetRoles());
+        return Ok(await _adminService.GetRoles(cancellationToken));
     }
 
     [HttpPost("add-role")]

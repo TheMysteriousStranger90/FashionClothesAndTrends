@@ -17,21 +17,21 @@ public class RatingController : BaseApiController
     }
 
     [HttpPost]
-    public async Task<ActionResult> AddRating(RatingDto ratingDto)
+    public async Task<ActionResult> AddRating(RatingDto ratingDto, CancellationToken cancellationToken)
     {
-        await _ratingService.AddRatingAsync(ratingDto, User.GetUserId());
+        await _ratingService.AddRatingAsync(ratingDto, User.GetUserId(), cancellationToken);
         return Ok();
     }
 
     [HttpGet("clothing/{clothingItemId}/average")]
-    public async Task<ActionResult<double?>> GetAverageRating(Guid clothingItemId)
+    public async Task<ActionResult<double?>> GetAverageRating(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        return Ok(await _ratingService.GetAverageRatingAsync(clothingItemId));
+        return Ok(await _ratingService.GetAverageRatingAsync(clothingItemId, cancellationToken));
     }
 
     [HttpGet("user-rating/{clothingItemId}")]
-    public async Task<ActionResult<RatingDto?>> GetUserRating(Guid clothingItemId)
+    public async Task<ActionResult<RatingDto?>> GetUserRating(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        return Ok(await _ratingService.GetUserRatingAsync(User.GetUserId(), clothingItemId));
+        return Ok(await _ratingService.GetUserRatingAsync(User.GetUserId(), clothingItemId, cancellationToken));
     }
 }

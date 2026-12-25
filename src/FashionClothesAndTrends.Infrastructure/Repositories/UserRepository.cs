@@ -17,47 +17,47 @@ public class UserRepository : IUserRepository
         _context = context;
     }
 
-    public async Task<User?> GetUserByIdAsync(string userId)
+    public async Task<User?> GetUserByIdAsync(string userId, CancellationToken cancellationToken)
     {
         return await _context.Users
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(u => u.Id == userId);
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
     }
 
-    public async Task<User?> GetUserByEmailAsync(string email)
+    public async Task<User?> GetUserByEmailAsync(string email, CancellationToken cancellationToken)
     {
         return await _context.Users
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(u => u.Email == email);
+            .FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
     }
 
-    public async Task<User?> GetUserByUserNameAsync(string userName)
+    public async Task<User?> GetUserByUserNameAsync(string userName, CancellationToken cancellationToken)
     {
         return await _context.Users
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(u => u.UserName == userName);
+            .FirstOrDefaultAsync(u => u.UserName == userName, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<User>> GetAllUsersAsync()
+    public async Task<IReadOnlyList<User>> GetAllUsersAsync(CancellationToken cancellationToken)
     {
         return await _context.Users
             .Include(u => u.UserRoles).ThenInclude(ur => ur.Role)
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
             .AsSplitQuery()
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<User>> GetUsersByRoleAsync(AppUserRole role)
+    public async Task<IReadOnlyList<User>> GetUsersByRoleAsync(AppUserRole role, CancellationToken cancellationToken)
     {
         return await _context.Users
             .Where(u => u.UserRoles.Any(ur => ur.RoleId == role.RoleId))
@@ -65,10 +65,10 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
             .AsSplitQuery()
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<User>> SearchUsersByNameAsync(string name)
+    public async Task<IReadOnlyList<User>> SearchUsersByNameAsync(string name, CancellationToken cancellationToken)
     {
         return await _context.Users
             .Where(u => u.UserName != null && u.UserName.Contains(name))
@@ -76,6 +76,6 @@ public class UserRepository : IUserRepository
             .Include(u => u.UserPhotos)
             .Include(u => u.Address)
             .AsSplitQuery()
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

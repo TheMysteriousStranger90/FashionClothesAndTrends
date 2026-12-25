@@ -14,29 +14,32 @@ public class PhotoRepository : IPhotoRepository
         _context = context;
     }
 
-    public async Task<UserPhoto?> GetUserPhotoByIdAsync(Guid userPhotoId)
+    public async Task<UserPhoto?> GetUserPhotoByIdAsync(Guid userPhotoId, CancellationToken cancellationToken)
     {
-        return await _context.UserPhotos.FindAsync(userPhotoId);
+        return await _context.UserPhotos.FindAsync([userPhotoId], cancellationToken);
     }
 
-    public async Task<ClothingItemPhoto?> GetClothingItemPhotoByIdAsync(Guid clothingItemPhotoId)
+    public async Task<ClothingItemPhoto?> GetClothingItemPhotoByIdAsync(Guid clothingItemPhotoId,
+        CancellationToken cancellationToken)
     {
-        return await _context.ClothingItemPhotos.FindAsync(clothingItemPhotoId);
+        return await _context.ClothingItemPhotos.FindAsync([clothingItemPhotoId], cancellationToken);
     }
 
-    public async Task<UserPhoto?> GetUserPhotoByIdAndUserNameAsync(Guid userPhotoId, string appUserName)
+    public async Task<UserPhoto?> GetUserPhotoByIdAndUserNameAsync(Guid userPhotoId, string appUserName,
+        CancellationToken cancellationToken)
     {
         return await _context.UserPhotos
             .Include(up => up.User)
-            .FirstOrDefaultAsync(up => up.Id == userPhotoId && up.User.UserName == appUserName);
+            .FirstOrDefaultAsync(up => up.Id == userPhotoId && up.User.UserName == appUserName, cancellationToken);
     }
 
     public async Task<ClothingItemPhoto?> GetClothingItemByIdAndClothingItemIdAsync(Guid clothingItemPhotoId,
-        Guid clothingItemId)
+        Guid clothingItemId, CancellationToken cancellationToken)
     {
         return await _context.ClothingItemPhotos
             .Include(cp => cp.ClothingItem)
-            .FirstOrDefaultAsync(cp => cp.Id == clothingItemPhotoId && cp.ClothingItemId == clothingItemId);
+            .FirstOrDefaultAsync(cp => cp.Id == clothingItemPhotoId && cp.ClothingItemId == clothingItemId,
+                cancellationToken);
     }
 
     public void RemoveUserPhoto(UserPhoto photo)

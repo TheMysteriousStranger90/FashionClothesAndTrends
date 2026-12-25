@@ -47,13 +47,13 @@ public class ClothingItemServiceTests
         var expectedDto = new ClothingItemDto { Id = item.Id, Name = item.Name };
         var genericRepo = new Mock<IGenericRepository<ClothingItem>>();
         genericRepo
-            .Setup(r => r.GetEntityWithSpec(It.IsAny<ISpecification<ClothingItem>>()))
+            .Setup(r => r.GetEntityWithSpec(It.IsAny<ISpecification<ClothingItem>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(item);
         _unitOfWorkMock.Setup(u => u.GenericRepository<ClothingItem>()).Returns(genericRepo.Object);
         _mapperMock.Setup(m => m.Map<ClothingItem, ClothingItemDto>(item)).Returns(expectedDto);
 
         // Act
-        var result = await _sut.GetClothingItemById(item.Id);
+        var result = await _sut.GetClothingItemById(item.Id, CancellationToken.None);
 
         // Assert
         result.Should().Be(expectedDto);
@@ -65,12 +65,12 @@ public class ClothingItemServiceTests
         // Arrange
         var genericRepo = new Mock<IGenericRepository<ClothingItem>>();
         genericRepo
-            .Setup(r => r.GetEntityWithSpec(It.IsAny<ISpecification<ClothingItem>>()))
+            .Setup(r => r.GetEntityWithSpec(It.IsAny<ISpecification<ClothingItem>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ClothingItem?)null);
         _unitOfWorkMock.Setup(u => u.GenericRepository<ClothingItem>()).Returns(genericRepo.Object);
 
         // Act
-        Func<Task> act = async () => await _sut.GetClothingItemById(Guid.NewGuid());
+        Func<Task> act = async () => await _sut.GetClothingItemById(Guid.NewGuid(), CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>().WithMessage("*ClothingItem not found*");
@@ -87,12 +87,12 @@ public class ClothingItemServiceTests
         };
         var brandDtos = brands.Select(b => new ClothingBrandDto { Name = b.Name }).ToList();
         var genericRepo = new Mock<IGenericRepository<ClothingBrand>>();
-        genericRepo.Setup(r => r.ListAllAsync()).ReturnsAsync(brands);
+        genericRepo.Setup(r => r.ListAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(brands);
         _unitOfWorkMock.Setup(u => u.GenericRepository<ClothingBrand>()).Returns(genericRepo.Object);
         _mapperMock.Setup(m => m.Map<IReadOnlyList<ClothingBrandDto>>(brands)).Returns(brandDtos);
 
         // Act
-        var result = await _sut.GetClothingBrands();
+        var result = await _sut.GetClothingBrands(CancellationToken.None);
 
         // Assert
         result.Should().HaveCount(2);
@@ -108,14 +108,14 @@ public class ClothingItemServiceTests
         var genericRepo = new Mock<IGenericRepository<ClothingBrand>>();
         _mapperMock.Setup(m => m.Map<ClothingBrand>(dto)).Returns(brand);
         _unitOfWorkMock.Setup(u => u.GenericRepository<ClothingBrand>()).Returns(genericRepo.Object);
-        _unitOfWorkMock.Setup(u => u.SaveAsync()).ReturnsAsync(1);
+        _unitOfWorkMock.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         // Act
-        await _sut.AddClothingBrandAsync(dto);
+        await _sut.AddClothingBrandAsync(dto, CancellationToken.None);
 
         // Assert
         genericRepo.Verify(r => r.Add(brand), Times.Once);
-        _unitOfWorkMock.Verify(u => u.SaveAsync(), Times.Once);
+        _unitOfWorkMock.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -130,31 +130,33 @@ public class ClothingItemServiceTests
         };
         var expectedDto = new ClothingItemPhotoDto { Url = photoResult.SecureUrl };
 
-        _unitOfWorkMock.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(item.Id))
+        _unitOfWorkMock.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(item.Id,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(item);
-        _unitOfWorkMock.Setup(u => u.SaveAsync()).ReturnsAsync(1);
+        _unitOfWorkMock.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         _mapperMock.Setup(m => m.Map<ClothingItemPhotoDto>(It.IsAny<ClothingItemPhoto>()))
             .Returns(expectedDto);
 
         // Act
-        var result = await _sut.AddPhotoByClothingItem(photoResult, item.Id);
+        var result = await _sut.AddPhotoByClothingItem(photoResult, item.Id, CancellationToken.None);
 
         // Assert
         result.Url.Should().Be(photoResult.SecureUrl);
         item.ClothingItemPhotos.Should().HaveCount(1);
-        _unitOfWorkMock.Verify(u => u.SaveAsync(), Times.Once);
+        _unitOfWorkMock.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task AddPhotoByClothingItem_WhenItemNotFound_ShouldThrowNotFoundException()
     {
         // Arrange
-        _unitOfWorkMock.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(It.IsAny<Guid>()))
+        _unitOfWorkMock.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(It.IsAny<Guid>(),
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync((ClothingItem?)null);
 
         // Act
         Func<Task> act = async () => await _sut.AddPhotoByClothingItem(
-            new PhotoUploadResultDto { SecureUrl = "url", PublicId = "id" }, Guid.NewGuid());
+            new PhotoUploadResultDto { SecureUrl = "url", PublicId = "id" }, Guid.NewGuid(), CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>().WithMessage("*Clothing item not found*");
@@ -172,12 +174,13 @@ public class ClothingItemServiceTests
         item.ClothingItemPhotos.Add(oldMain);
         item.ClothingItemPhotos.Add(newMain);
 
-        _unitOfWorkMock.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(item.Id))
+        _unitOfWorkMock.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(item.Id,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(item);
-        _unitOfWorkMock.Setup(u => u.SaveAsync()).ReturnsAsync(1);
+        _unitOfWorkMock.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         // Act
-        await _sut.SetMainClothingItemPhotoByClothingItem(newMain.Id, item.Id);
+        await _sut.SetMainClothingItemPhotoByClothingItem(newMain.Id, item.Id, CancellationToken.None);
 
         // Assert
         oldMain.IsMain.Should().BeFalse();
@@ -193,8 +196,9 @@ public class ClothingItemServiceTests
         var dtos = items.Select(i => new ClothingItemDto { Name = i.Name }).ToList();
 
         var genericRepo = new Mock<IGenericRepository<ClothingItem>>();
-        genericRepo.Setup(r => r.CountAsync(It.IsAny<ISpecification<ClothingItem>>())).ReturnsAsync(2);
-        genericRepo.Setup(r => r.ListAsync(It.IsAny<ISpecification<ClothingItem>>()))
+        genericRepo.Setup(r => r.CountAsync(It.IsAny<ISpecification<ClothingItem>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(2);
+        genericRepo.Setup(r => r.ListAsync(It.IsAny<ISpecification<ClothingItem>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(items);
         _unitOfWorkMock.Setup(u => u.GenericRepository<ClothingItem>()).Returns(genericRepo.Object);
         _mapperMock.Setup(m =>
@@ -203,7 +207,7 @@ public class ClothingItemServiceTests
             .Returns(dtos);
 
         // Act
-        var result = await _sut.GetClothingItems(specParams);
+        var result = await _sut.GetClothingItems(specParams, CancellationToken.None);
 
         // Assert
         result.Count.Should().Be(2);

@@ -11,10 +11,11 @@ public class RatingRepository : GenericRepository<Rating>, IRatingRepository
     {
     }
 
-    public async Task AddRatingToClothingItemAsync(Rating rating)
+    public async Task AddRatingToClothingItemAsync(Rating rating, CancellationToken cancellationToken)
     {
         var existingRating = await Context.Ratings
-            .FirstOrDefaultAsync(r => r.UserId == rating.UserId && r.ClothingItemId == rating.ClothingItemId);
+            .FirstOrDefaultAsync(r => r.UserId == rating.UserId && r.ClothingItemId == rating.ClothingItemId,
+                cancellationToken);
 
         if (existingRating != null)
         {
@@ -34,10 +35,11 @@ public class RatingRepository : GenericRepository<Rating>, IRatingRepository
         }
     }
 
-    public async Task UpdateRatingAsync(string userId, Guid clothingItemId, int value)
+    public async Task UpdateRatingAsync(string userId, Guid clothingItemId, int value,
+        CancellationToken cancellationToken)
     {
         var rating = await Context.Ratings
-            .FirstOrDefaultAsync(r => r.UserId == userId && r.ClothingItemId == clothingItemId);
+            .FirstOrDefaultAsync(r => r.UserId == userId && r.ClothingItemId == clothingItemId, cancellationToken);
 
         if (rating != null)
         {
@@ -46,30 +48,33 @@ public class RatingRepository : GenericRepository<Rating>, IRatingRepository
         }
     }
 
-    public async Task<IEnumerable<Rating>> GetRatingsByUserIdAsync(string userId)
+    public async Task<IEnumerable<Rating>> GetRatingsByUserIdAsync(string userId, CancellationToken cancellationToken)
     {
         return await Context.Ratings
             .Where(r => r.UserId == userId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<Rating>> GetRatingsByClothingItemIdAsync(Guid clothingItemId)
+    public async Task<IEnumerable<Rating>> GetRatingsByClothingItemIdAsync(Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
         return await Context.Ratings
             .Where(r => r.ClothingItemId == clothingItemId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<double?> GetAverageRatingByClothingItemIdAsync(Guid clothingItemId)
+    public async Task<double?> GetAverageRatingByClothingItemIdAsync(Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
         return await Context.Ratings
             .Where(r => r.ClothingItemId == clothingItemId)
-            .AverageAsync(r => (double?)r.Score) ?? 0;
+            .AverageAsync(r => (double?)r.Score, cancellationToken) ?? 0;
     }
 
-    public async Task<Rating?> GetUserRatingAsync(string userId, Guid clothingItemId)
+    public async Task<Rating?> GetUserRatingAsync(string userId, Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
         return await Context.Ratings
-            .FirstOrDefaultAsync(r => r.UserId == userId && r.ClothingItemId == clothingItemId);
+            .FirstOrDefaultAsync(r => r.UserId == userId && r.ClothingItemId == clothingItemId, cancellationToken);
     }
 }

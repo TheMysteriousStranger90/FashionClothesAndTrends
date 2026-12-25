@@ -5,8 +5,10 @@ namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface INotificationService
 {
-    Task AddNotificationAsync(Notification notification);
-    Task<IEnumerable<NotificationDto>> GetNotificationsByUserIdAsync(string userId);
-    Task<IEnumerable<NotificationDto>> GetUnreadNotificationsByUserIdAsync(string userId);
-    Task MarkNotificationAsReadAsync(string userId, Guid notificationId);
+    Task AddNotificationAsync(Notification notification, CancellationToken cancellationToken);
+    Task<IEnumerable<NotificationDto>> GetNotificationsByUserIdAsync(string userId,
+        CancellationToken cancellationToken);
+    Task<IEnumerable<NotificationDto>> GetUnreadNotificationsByUserIdAsync(string userId,
+        CancellationToken cancellationToken);
+    Task MarkNotificationAsReadAsync(string userId, Guid notificationId, CancellationToken cancellationToken);
 }

@@ -49,11 +49,12 @@ public class PaymentsControllerTests
         // Arrange
         var basketId = "test_basket";
         var basket = new CustomerBasket(basketId);
-        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId, "user-1"))
+        _paymentServiceMock.Setup(service => service.CreateOrUpdatePaymentIntent(basketId, "user-1",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(basket);
 
         // Act
-        var result = await _controller.CreateOrUpdatePaymentIntent(basketId);
+        var result = await _controller.CreateOrUpdatePaymentIntent(basketId, CancellationToken.None);
 
         // Assert
         Assert.NotNull(result);
@@ -72,7 +73,7 @@ public class PaymentsControllerTests
         _controller.ControllerContext.HttpContext.Request.Headers["Stripe-Signature"] = "t=1,v1=invalid";
 
         // Act
-        var act = () => _controller.StripeWebhook();
+        var act = () => _controller.StripeWebhook(CancellationToken.None);
 
         // Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(act);

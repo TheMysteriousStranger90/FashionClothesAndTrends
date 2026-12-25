@@ -15,18 +15,20 @@ public class ResponseCacheService : IResponseCacheService
         _database = redis.GetDatabase();
     }
 
-    public async Task CacheResponseAsync(string cacheKey, object response, TimeSpan timeToLive)
+    public async Task CacheResponseAsync(string cacheKey, object response, TimeSpan timeToLive,
+        CancellationToken cancellationToken)
     {
         if (response == null) return;
 
         var serialisedResponse = JsonSerializer.Serialize(response, SerializerOptions);
 
+        cancellationToken.ThrowIfCancellationRequested();
         await _database.StringSetAsync(cacheKey, serialisedResponse, timeToLive);
     }
 
-    public async Task<string?> GetCachedResponse(string cacheKey)
+    public async Task<string?> GetCachedResponse(string cacheKey, CancellationToken cancellationToken)
     {
-        var cachedResponse = await _database.StringGetAsync(cacheKey);
+        var cachedResponse = await _database.StringGetAsync(cacheKey).WaitAsync(cancellationToken);
 
         if (cachedResponse.IsNullOrEmpty) return null;
 

@@ -28,9 +28,12 @@ public class CouponServiceTests
         var added = new List<Notification>();
         var saved = false;
 
-        _unitOfWork.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(item.Id)).ReturnsAsync(item);
-        _unitOfWork.Setup(u => u.CouponRepository.GetByIdAsync(coupon.Id)).ReturnsAsync(coupon);
-        _unitOfWork.Setup(u => u.WishlistRepository.GetWishlistsByClothingItemIdAsync(item.Id)).ReturnsAsync(
+        _unitOfWork.Setup(u => u.ClothingItemRepository.GetClothingByIdAsync(item.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(item);
+        _unitOfWork.Setup(u => u.CouponRepository.GetByIdAsync(coupon.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(coupon);
+        _unitOfWork.Setup(u => u.WishlistRepository.GetWishlistsByClothingItemIdAsync(item.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             new Wishlist { UserId = "alice", Name = "Summer" },
             new Wishlist { UserId = "alice", Name = "Winter" },
@@ -38,18 +41,18 @@ public class CouponServiceTests
         ]);
         _unitOfWork.Setup(u => u.NotificationRepository.AddNotificationAsync(It.IsAny<Notification>()))
             .Callback<Notification>(added.Add).Returns(Task.CompletedTask);
-        _unitOfWork.Setup(u => u.SaveAsync()).Callback(() => saved = true).ReturnsAsync(1);
+        _unitOfWork.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).Callback(() => saved = true).ReturnsAsync(1);
         _sender.Setup(s => s.SendDiscountNotificationAsync(It.IsAny<string>(), It.IsAny<Notification>()))
             .Callback(() => saved.Should().BeTrue("pushes go out only after the commit"))
             .Returns(Task.CompletedTask);
 
         // Act
-        await _sut.ApplyCouponToClothingItemAsync(item.Id, coupon.Id);
+        await _sut.ApplyCouponToClothingItemAsync(item.Id, coupon.Id, CancellationToken.None);
 
         // Assert
         item.Discount.Should().Be(20);
         added.Select(n => n.UserId).Should().BeEquivalentTo(["alice", "bob"]);
         _sender.Verify(s => s.SendDiscountNotificationAsync(It.IsAny<string>(), It.IsAny<Notification>()), Times.Exactly(2));
-        _unitOfWork.Verify(u => u.SaveAsync(), Times.Once);
+        _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 }

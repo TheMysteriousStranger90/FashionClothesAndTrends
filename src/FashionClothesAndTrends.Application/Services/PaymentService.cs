@@ -26,22 +26,23 @@ public class PaymentService : IPaymentService
         _paymentIntents = new PaymentIntentService(stripeClient);
     }
 
-    public async Task<CustomerBasket> CreateOrUpdatePaymentIntent(string basketId, string userId)
+    public async Task<CustomerBasket> CreateOrUpdatePaymentIntent(string basketId, string userId,
+        CancellationToken cancellationToken)
     {
-        var basket = await _basketService.GetBasketAsync(userId, basketId)
+        var basket = await _basketService.GetBasketAsync(userId, basketId, cancellationToken)
                      ?? throw new NotFoundException("No basket found.");
 
         var shippingPrice = 0m;
         if (basket.DeliveryMethodId.HasValue)
         {
             var deliveryMethod = await _unitOfWork.GenericRepository<DeliveryMethod>()
-                                     .GetByIdAsync(basket.DeliveryMethodId.Value)
+                                     .GetByIdAsync(basket.DeliveryMethodId.Value, cancellationToken)
                                  ?? throw new NotFoundException("The selected delivery method no longer exists.");
             shippingPrice = deliveryMethod.Price;
         }
 
         // Re-price every line from the catalogue: the client's prices are only for display.
-        var products = await BasketProducts.LoadAsync(_unitOfWork, basket.Items);
+        var products = await BasketProducts.LoadAsync(_unitOfWork, basket.Items, cancellationToken);
         foreach (var item in basket.Items)
         {
             var product = products[item.Id];
@@ -61,33 +62,36 @@ public class PaymentService : IPaymentService
                 Amount = amount,
                 Currency = Currency,
                 PaymentMethodTypes = ["card"]
-            });
+            }, cancellationToken: cancellationToken);
             basket.PaymentIntentId = intent.Id;
             basket.ClientSecret = intent.ClientSecret;
         }
         else
         {
             await _paymentIntents.UpdateAsync(basket.PaymentIntentId,
-                new PaymentIntentUpdateOptions { Amount = amount });
+                new PaymentIntentUpdateOptions { Amount = amount }, cancellationToken: cancellationToken);
         }
 
-        return await _basketService.UpdateBasketAsync(userId, basket)
+        // Stripe already holds the new intent or amount. Losing its id here would leave the basket out of step,
+        // so this save ignores a client that has gone away.
+        return await _basketService.UpdateBasketAsync(userId, basket, CancellationToken.None)
                ?? throw new InternalServerException("Failed to save the basket.");
     }
 
-    public Task<Order> UpdateOrderPaymentFailed(string paymentIntentId) =>
+    public Task<Order> UpdateOrderPaymentFailed(string paymentIntentId, CancellationToken cancellationToken) =>
         // A late "failed" event must not undo a payment that already succeeded.
-        SetStatusAsync(paymentIntentId, OrderStatus.PaymentFailed, onlyFrom: OrderStatus.Pending);
+        SetStatusAsync(paymentIntentId, OrderStatus.PaymentFailed, onlyFrom: OrderStatus.Pending, cancellationToken);
 
-    public Task<Order> UpdateOrderPaymentSucceeded(string paymentIntentId) =>
-        SetStatusAsync(paymentIntentId, OrderStatus.PaymentReceived, onlyFrom: null);
+    public Task<Order> UpdateOrderPaymentSucceeded(string paymentIntentId, CancellationToken cancellationToken) =>
+        SetStatusAsync(paymentIntentId, OrderStatus.PaymentReceived, onlyFrom: null, cancellationToken);
 
     // Stripe retries webhooks and may deliver them out of order, so a status change is applied
     // only when it is still meaningful; replays are no-ops that still answer 200.
-    private async Task<Order> SetStatusAsync(string paymentIntentId, OrderStatus status, OrderStatus? onlyFrom)
+    private async Task<Order> SetStatusAsync(string paymentIntentId, OrderStatus status, OrderStatus? onlyFrom,
+        CancellationToken cancellationToken)
     {
         var spec = new OrderByPaymentIntentIdSpecification(paymentIntentId);
-        var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec)
+        var order = await _unitOfWork.GenericRepository<Order>().GetEntityWithSpec(spec, cancellationToken)
                     ?? throw new NotFoundException("No order found.");
 
         if (order.Status == status || (onlyFrom.HasValue && order.Status != onlyFrom.Value))
@@ -96,7 +100,7 @@ public class PaymentService : IPaymentService
         }
 
         order.Status = status;
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
 
         return order;
     }

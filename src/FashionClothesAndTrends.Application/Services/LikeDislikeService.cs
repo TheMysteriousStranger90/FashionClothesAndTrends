@@ -18,7 +18,8 @@ public class LikeDislikeService : ILikeDislikeService
         _mapper = mapper;
     }
 
-    public async Task AddLikeDislikeAsync(LikeDislikeDto likeDislikeDto, string userId)
+    public async Task AddLikeDislikeAsync(LikeDislikeDto likeDislikeDto, string userId,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(likeDislikeDto);
 
@@ -30,23 +31,25 @@ public class LikeDislikeService : ILikeDislikeService
         };
 
         await _unitOfWork.LikeDislikeRepository.AddLikeToCommentAsync(likeDislike);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task RemoveLikeDislikeAsync(Guid likeDislikeId, string userId)
+    public async Task RemoveLikeDislikeAsync(Guid likeDislikeId, string userId, CancellationToken cancellationToken)
     {
         // Scoped to the caller: someone else's reaction is answered exactly like a missing one.
         var likeDislike = await _unitOfWork.LikeDislikeRepository.GetByConditionAsync(
-                              ld => ld.Id == likeDislikeId && ld.UserId == userId)
+                              ld => ld.Id == likeDislikeId && ld.UserId == userId, cancellationToken)
                           ?? throw new NotFoundException("Like/Dislike not found.");
 
         _unitOfWork.LikeDislikeRepository.Delete(likeDislike);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<LikeDislikeDto>> GetLikesDislikesByUserIdAsync(string userId)
+    public async Task<IEnumerable<LikeDislikeDto>> GetLikesDislikesByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
-        var likesDislikes = await _unitOfWork.LikeDislikeRepository.GetLikesDislikesByUserIdAsync(userId);
+        var likesDislikes = await _unitOfWork.LikeDislikeRepository.GetLikesDislikesByUserIdAsync(userId,
+            cancellationToken);
         if (likesDislikes == null || !likesDislikes.Any())
         {
             throw new NotFoundException("No likes/dislikes found for this user.");
@@ -55,9 +58,11 @@ public class LikeDislikeService : ILikeDislikeService
         return _mapper.Map<IEnumerable<LikeDislikeDto>>(likesDislikes);
     }
 
-    public async Task<IEnumerable<LikeDislikeDto>> GetLikesDislikesByCommentIdAsync(Guid commentId)
+    public async Task<IEnumerable<LikeDislikeDto>> GetLikesDislikesByCommentIdAsync(Guid commentId,
+        CancellationToken cancellationToken)
     {
-        var likesDislikes = await _unitOfWork.LikeDislikeRepository.GetLikesDislikesByCommentIdAsync(commentId);
+        var likesDislikes = await _unitOfWork.LikeDislikeRepository.GetLikesDislikesByCommentIdAsync(commentId,
+            cancellationToken);
         if (likesDislikes == null || !likesDislikes.Any())
         {
             throw new NotFoundException("No likes/dislikes found for this comment.");
@@ -66,13 +71,13 @@ public class LikeDislikeService : ILikeDislikeService
         return _mapper.Map<IEnumerable<LikeDislikeDto>>(likesDislikes);
     }
 
-    public async Task<int> CountLikesAsync(Guid commentId)
+    public async Task<int> CountLikesAsync(Guid commentId, CancellationToken cancellationToken)
     {
-        return await _unitOfWork.LikeDislikeRepository.CountLikesAsync(commentId);
+        return await _unitOfWork.LikeDislikeRepository.CountLikesAsync(commentId, cancellationToken);
     }
 
-    public async Task<int> CountDislikesAsync(Guid commentId)
+    public async Task<int> CountDislikesAsync(Guid commentId, CancellationToken cancellationToken)
     {
-        return await _unitOfWork.LikeDislikeRepository.CountDislikesAsync(commentId);
+        return await _unitOfWork.LikeDislikeRepository.CountDislikesAsync(commentId, cancellationToken);
     }
 }

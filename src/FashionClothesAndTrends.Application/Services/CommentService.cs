@@ -19,7 +19,8 @@ public class CommentService : ICommentService
         _mapper = mapper;
     }
 
-    public async Task<CommentDto> AddCommentAsync(CommentDto commentDto, string userId)
+    public async Task<CommentDto> AddCommentAsync(CommentDto commentDto, string userId,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(commentDto);
 
@@ -35,22 +36,22 @@ public class CommentService : ICommentService
         };
 
         await _unitOfWork.CommentRepository.AddCommentToClothingItemAsync(comment);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
 
         var result = _mapper.Map<CommentDto>(comment);
         result.Username = user.UserName ?? string.Empty;
         return result;
     }
 
-    public async Task RemoveCommentAsync(Guid commentId, string userId)
+    public async Task RemoveCommentAsync(Guid commentId, string userId, CancellationToken cancellationToken)
     {
-        var comment = await _unitOfWork.CommentRepository.GetByIdAsync(commentId);
+        var comment = await _unitOfWork.CommentRepository.GetByIdAsync(commentId, cancellationToken);
         if (comment == null)
         {
             throw new NotFoundException("Comment not found.");
         }
 
-        var currentUser = await _unitOfWork.UserRepository.GetUserByIdAsync(userId);
+        var currentUser = await _unitOfWork.UserRepository.GetUserByIdAsync(userId, cancellationToken);
         if (currentUser == null)
         {
             throw new NotFoundException("User not found.");
@@ -65,12 +66,14 @@ public class CommentService : ICommentService
         }
 
         await _unitOfWork.CommentRepository.RemoveCommentAsync(comment);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<CommentDto>> GetCommentsForClothingItemAsync(Guid clothingItemId)
+    public async Task<IEnumerable<CommentDto>> GetCommentsForClothingItemAsync(Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
-        var comments = await _unitOfWork.CommentRepository.GetCommentsForClothingItemIdAsync(clothingItemId);
+        var comments = await _unitOfWork.CommentRepository.GetCommentsForClothingItemIdAsync(clothingItemId,
+            cancellationToken);
         if (comments == null || !comments.Any())
         {
             return Enumerable.Empty<CommentDto>();
@@ -85,9 +88,10 @@ public class CommentService : ICommentService
         return commentDtos;
     }
 
-    public async Task<IEnumerable<CommentDto>> GetCommentsByUserIdAsync(string userId)
+    public async Task<IEnumerable<CommentDto>> GetCommentsByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
-        var comments = await _unitOfWork.CommentRepository.GetCommentsByUserIdAsync(userId);
+        var comments = await _unitOfWork.CommentRepository.GetCommentsByUserIdAsync(userId, cancellationToken);
         if (comments == null || !comments.Any())
         {
             throw new NotFoundException("No comments found for this user.");

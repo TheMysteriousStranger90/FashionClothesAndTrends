@@ -4,8 +4,8 @@ namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface IFavoriteItemService
 {
-    Task AddFavoriteAsync(Guid clothingItemId, string userId);
-    Task RemoveFavoriteAsync(Guid clothingItemId, string userId);
-    Task<IEnumerable<FavoriteItemDto>> GetFavoritesByUserIdAsync(string userId);
-    Task<bool> IsFavoriteAsync(Guid clothingItemId, string userId);
+    Task AddFavoriteAsync(Guid clothingItemId, string userId, CancellationToken cancellationToken);
+    Task RemoveFavoriteAsync(Guid clothingItemId, string userId, CancellationToken cancellationToken);
+    Task<IEnumerable<FavoriteItemDto>> GetFavoritesByUserIdAsync(string userId, CancellationToken cancellationToken);
+    Task<bool> IsFavoriteAsync(Guid clothingItemId, string userId, CancellationToken cancellationToken);
 }

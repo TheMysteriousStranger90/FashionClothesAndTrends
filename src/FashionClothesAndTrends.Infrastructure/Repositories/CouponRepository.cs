@@ -11,9 +11,9 @@ public class CouponRepository : GenericRepository<Coupon>, ICouponRepository
     {
     }
 
-    public async Task<IReadOnlyList<Coupon>> GetAllCouponsAsync()
+    public async Task<IReadOnlyList<Coupon>> GetAllCouponsAsync(CancellationToken cancellationToken)
     {
-        return await Context.Coupons.ToListAsync();
+        return await Context.Coupons.ToListAsync(cancellationToken);
     }
 
     public Task CreateCouponAsync(Coupon coupon)

@@ -1,3 +1,4 @@
+using System.Data.Common;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.WebAPI.Logging;
 using Microsoft.AspNetCore.Diagnostics;
@@ -30,7 +31,7 @@ public sealed class ApplicationExceptionHandler : IExceptionHandler
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
         CancellationToken cancellationToken)
     {
-        if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
+        if (httpContext.RequestAborted.IsCancellationRequested && IsCancellation(exception))
         {
             httpContext.Response.StatusCode = ClientClosedRequest;
             return true;
@@ -52,6 +53,11 @@ public sealed class ApplicationExceptionHandler : IExceptionHandler
             ProblemDetails = problem
         });
     }
+
+    // SqlClient reports a command stopped by its token as a SqlException. Real database errors stay visible:
+    // EF Core logs a failed command as an error itself, and a cancelled one only at Debug.
+    private static bool IsCancellation(Exception exception) =>
+        exception is OperationCanceledException || exception.GetBaseException() is DbException;
 
     private ProblemDetails CreateProblem(Exception exception)
     {

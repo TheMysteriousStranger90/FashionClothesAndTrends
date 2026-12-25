@@ -35,9 +35,9 @@ public class BasketServiceTests
     [Fact]
     public async Task GetBasketAsync_WhenAnotherUserUsesTheSameBasketId_ReturnsNull()
     {
-        await _sut.UpdateBasketAsync("alice", new CustomerBasket("basket-1"));
+        await _sut.UpdateBasketAsync("alice", new CustomerBasket("basket-1"), CancellationToken.None);
 
-        var forBob = await _sut.GetBasketAsync("bob", "basket-1");
+        var forBob = await _sut.GetBasketAsync("bob", "basket-1", CancellationToken.None);
 
         forBob.Should().BeNull();
     }
@@ -45,10 +45,21 @@ public class BasketServiceTests
     [Fact]
     public async Task UpdateBasketAsync_StoresTheBasketUnderTheOwnersKey()
     {
-        var result = await _sut.UpdateBasketAsync("alice", new CustomerBasket("basket-1"));
+        var result = await _sut.UpdateBasketAsync("alice", new CustomerBasket("basket-1"), CancellationToken.None);
 
         result.Should().NotBeNull();
         _redis.Should().ContainKey("basket:alice:basket-1");
         JsonSerializer.Deserialize<CustomerBasket>(_redis["basket:alice:basket-1"])!.Id.Should().Be("basket-1");
+    }
+
+    [Fact]
+    public async Task UpdateBasketAsync_WithCancelledToken_DoesNotWrite()
+    {
+        var cancelled = new CancellationToken(canceled: true);
+
+        var act = () => _sut.UpdateBasketAsync("user-1", new CustomerBasket("b1"), cancelled);
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        (await _sut.GetBasketAsync("user-1", "b1", CancellationToken.None)).Should().BeNull();
     }
 }

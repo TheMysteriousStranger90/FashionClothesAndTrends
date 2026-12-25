@@ -21,7 +21,7 @@ public class AdminService : IAdminService
         _mapper = mapper;
     }
 
-    public async Task<IEnumerable<object>> GetUsersWithRoles()
+    public async Task<IEnumerable<object>> GetUsersWithRoles(CancellationToken cancellationToken)
     {
         var users = await _unitOfWork.UserManager.Users
             .OrderBy(u => u.UserName)
@@ -32,7 +32,7 @@ public class AdminService : IAdminService
                 Email = u.Email,
                 Roles = u.UserRoles.Select(r => r.Role.Name).ToList()
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return users;
     }
@@ -62,7 +62,7 @@ public class AdminService : IAdminService
         return tmp;
     }
 
-    public async Task<IEnumerable<object>> GetRoles()
+    public async Task<IEnumerable<object>> GetRoles(CancellationToken cancellationToken)
     {
         var roles = await _unitOfWork.RoleManager.Roles
             .Select(r => new
@@ -70,7 +70,7 @@ public class AdminService : IAdminService
                 r.Id,
                 Name = r.Name
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return roles;
     }

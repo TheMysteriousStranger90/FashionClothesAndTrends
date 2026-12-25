@@ -25,7 +25,7 @@ public class RatingControllerTests
         { ClothingItemId = Guid.NewGuid(), Score = 5, UserId = "test_user", Username = "test_user123" };
 
         // Act
-        var result = await _controller.AddRating(ratingDto);
+        var result = await _controller.AddRating(ratingDto, CancellationToken.None);
 
         // Assert
         Assert.IsType<OkResult>(result);
@@ -37,11 +37,12 @@ public class RatingControllerTests
         // Arrange
         var clothingItemId = Guid.NewGuid();
         var averageRating = 4.5;
-        _ratingServiceMock.Setup(service => service.GetAverageRatingAsync(clothingItemId))
+        _ratingServiceMock.Setup(service => service.GetAverageRatingAsync(clothingItemId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(averageRating);
 
         // Act
-        var result = await _controller.GetAverageRating(clothingItemId);
+        var result = await _controller.GetAverageRating(clothingItemId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -54,8 +55,8 @@ public class RatingControllerTests
     {
         var dto = new RatingDto { UserId = "someone-else", ClothingItemId = Guid.NewGuid(), Score = 5 };
 
-        await _controller.AddRating(dto);
+        await _controller.AddRating(dto, CancellationToken.None);
 
-        _ratingServiceMock.Verify(s => s.AddRatingAsync(dto, "user-1"), Times.Once);
+        _ratingServiceMock.Verify(s => s.AddRatingAsync(dto, "user-1", It.IsAny<CancellationToken>()), Times.Once);
     }
 }

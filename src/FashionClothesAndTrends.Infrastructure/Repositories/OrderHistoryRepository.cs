@@ -11,33 +11,35 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
     {
     }
 
-    public async Task<IEnumerable<OrderHistory>> GetOrderHistoryByUserIdAsync(string userId)
+    public async Task<IEnumerable<OrderHistory>> GetOrderHistoryByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
             .Include(f => f.User)
             .Where(f => f.UserId == userId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<OrderHistory?> GetOrderHistoryForUserAsync(Guid id, string userId)
+    public async Task<OrderHistory?> GetOrderHistoryForUserAsync(Guid id, string userId,
+        CancellationToken cancellationToken)
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
-            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId);
+            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId, cancellationToken);
     }
 
-    public override async Task<OrderHistory?> GetByIdAsync(Guid id)
+    public override async Task<OrderHistory?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
-            .FirstOrDefaultAsync(f => f.Id == id);
+            .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
     }
 
-    public override async Task<IReadOnlyList<OrderHistory>> ListAllAsync()
+    public override async Task<IReadOnlyList<OrderHistory>> ListAllAsync(CancellationToken cancellationToken)
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

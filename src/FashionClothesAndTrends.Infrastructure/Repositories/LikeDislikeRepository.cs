@@ -18,30 +18,32 @@ public class LikeDislikeRepository : GenericRepository<LikeDislike>, ILikeDislik
         return Task.CompletedTask;
     }
 
-    public async Task<IEnumerable<LikeDislike>> GetLikesDislikesByUserIdAsync(string userId)
+    public async Task<IEnumerable<LikeDislike>> GetLikesDislikesByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
         return await Context.LikesDislikes
             .Include(ld => ld.Comment)
             .Where(ld => ld.UserId == userId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<LikeDislike>> GetLikesDislikesByCommentIdAsync(Guid commentId)
+    public async Task<IEnumerable<LikeDislike>> GetLikesDislikesByCommentIdAsync(Guid commentId,
+        CancellationToken cancellationToken)
     {
         return await Context.LikesDislikes
             .Where(ld => ld.CommentId == commentId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<int> CountLikesAsync(Guid commentId)
+    public async Task<int> CountLikesAsync(Guid commentId, CancellationToken cancellationToken)
     {
         return await Context.LikesDislikes
-            .CountAsync(ld => ld.CommentId == commentId && ld.IsLike);
+            .CountAsync(ld => ld.CommentId == commentId && ld.IsLike, cancellationToken);
     }
 
-    public async Task<int> CountDislikesAsync(Guid commentId)
+    public async Task<int> CountDislikesAsync(Guid commentId, CancellationToken cancellationToken)
     {
         return await Context.LikesDislikes
-            .CountAsync(ld => ld.CommentId == commentId && !ld.IsLike);
+            .CountAsync(ld => ld.CommentId == commentId && !ld.IsLike, cancellationToken);
     }
 }

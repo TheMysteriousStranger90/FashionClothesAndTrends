@@ -16,23 +16,24 @@ public class CouponController : BaseApiController
     }
 
     [HttpPost]
-    public async Task<ActionResult> CreateCoupon(CreateCouponDto couponDto)
+    public async Task<ActionResult> CreateCoupon(CreateCouponDto couponDto, CancellationToken cancellationToken)
     {
-        await _couponService.CreateCouponAsync(couponDto);
+        await _couponService.CreateCouponAsync(couponDto, cancellationToken);
         return Ok();
     }
 
     [HttpPost("apply")]
-    public async Task<ActionResult> ApplyCouponToClothingItem(ApplyCouponDto applyCouponDto)
+    public async Task<ActionResult> ApplyCouponToClothingItem(ApplyCouponDto applyCouponDto,
+        CancellationToken cancellationToken)
     {
         await _couponService.ApplyCouponToClothingItemAsync(applyCouponDto.ClothingItemId,
-            applyCouponDto.CouponCodeId);
+            applyCouponDto.CouponCodeId, cancellationToken);
         return Ok();
     }
 
     [HttpGet("all")]
-    public async Task<ActionResult<IReadOnlyList<CouponDto>>> GetAllCoupons()
+    public async Task<ActionResult<IReadOnlyList<CouponDto>>> GetAllCoupons(CancellationToken cancellationToken)
     {
-        return Ok(await _couponService.GetAllCouponsAsync());
+        return Ok(await _couponService.GetAllCouponsAsync(cancellationToken));
     }
 }

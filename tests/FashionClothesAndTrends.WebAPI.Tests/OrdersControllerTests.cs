@@ -42,13 +42,13 @@ public class OrdersControllerTests
         // Arrange
         var email = "test@example.com";
         var orders = new List<Order> { new Order() };
-        _orderServiceMock.Setup(service => service.GetOrdersForUserAsync(email))
+        _orderServiceMock.Setup(service => service.GetOrdersForUserAsync(email, It.IsAny<CancellationToken>()))
             .ReturnsAsync(orders);
         _mapperMock.Setup(mapper => mapper.Map<IReadOnlyList<OrderToReturnDto>>(orders))
             .Returns(new List<OrderToReturnDto>());
 
         // Act
-        var result = await _controller.GetOrdersForUser();
+        var result = await _controller.GetOrdersForUser(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
