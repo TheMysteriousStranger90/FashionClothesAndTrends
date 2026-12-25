@@ -155,6 +155,28 @@ This will start all the services, including SQL Server and Redis, in Docker cont
 ![Image 32](Screenshots/ScreenExampleDocker2.png)
 ![Image 33](Screenshots/ScreenExampleDocker3.png)
 
+### Production with TLS
+
+`docker-compose.prod.yml` publishes nginx only, on ports 80 and 443 (plus Prometheus and Grafana on their own ports). nginx redirects HTTP to HTTPS, ends TLS, serves the client and proxies `/api`, `/notify` and `/jobs` to the API, which listens on plain HTTP inside the private Docker network.
+
+1. Put `fullchain.pem` and `privkey.pem` from your certificate authority into `certs/prod` (ignored by git), or point `TLS_CERT_DIR` in `.env` at another folder.
+2. In `.env`, set `Cors__AllowedOrigins__0` to the public address of the shop, for example `https://shop.example.com`.
+3. Start the stack:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+After renewing the certificate, reload nginx without downtime:
+
+```bash
+docker compose -f docker-compose.prod.yml exec client nginx -s reload
+```
+
+The API takes the visitor's address and scheme from the `X-Forwarded-*` headers only when they come from `APP_NETWORK_SUBNET` (`172.30.0.0/24` by default). Change that variable if the range is already in use. If another proxy or CDN stands in front of nginx, nginx sees that proxy's address, so configure nginx's `real_ip` module for it; otherwise all visitors share one rate limit.
+
+nginx sends HSTS for one year, including subdomains. Make sure every subdomain works over HTTPS before you go live.
+
 ## Seeded accounts (local development only)
 
 The seed data creates an administrator, `admin@example.com` with the password `Pa$$w0rd`, and two buyers (`buyer1@example.com`, `buyer2@example.com`) with the same password. Change or remove them before deploying anywhere public.

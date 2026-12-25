@@ -7,8 +7,7 @@ public static class ApiPipelineExtensions
 {
     public static WebApplication UseConfiguredSecurityHeaders(
         this WebApplication app,
-        IConfiguration configuration,
-        IHostEnvironment environment)
+        IConfiguration configuration)
     {
         var csp = configuration["SecurityHeaders:ContentSecurityPolicy"]
                   ??
@@ -34,16 +33,22 @@ public static class ApiPipelineExtensions
             context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
             context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
 
-            if (!environment.IsDevelopment())
-            {
-                context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
-            }
-
             await next();
         });
 
         return app;
     }
+
+    public static WebApplication UseConfiguredHttpsRedirection(this WebApplication app)
+    {
+        // Health probes and Prometheus reach the container directly over HTTP inside the private network.
+        app.UseWhen(context => !IsInternalProbe(context.Request.Path), branch => branch.UseHttpsRedirection());
+
+        return app;
+    }
+
+    private static bool IsInternalProbe(PathString path) =>
+        path.StartsWithSegments("/health") || path.StartsWithSegments("/metrics");
 
     public static WebApplication MapConfiguredHangfireDashboard(this WebApplication app)
     {
@@ -71,13 +76,12 @@ public static class ApiPipelineExtensions
 
     public static WebApplication UseConfiguredRequestPipeline(
         this WebApplication app,
-        IConfiguration configuration,
-        IHostEnvironment environment)
+        IConfiguration configuration)
     {
         app.UseRouting();
         app.UseCors(ApiInfrastructureExtensions.FrontendCorsPolicy);
         app.UseResponseCaching();
-        app.UseConfiguredSecurityHeaders(configuration, environment);
+        app.UseConfiguredSecurityHeaders(configuration);
         // Authentication runs before the rate limiter so limits can be partitioned per user.
         app.UseAuthentication();
         app.UseRateLimiter();

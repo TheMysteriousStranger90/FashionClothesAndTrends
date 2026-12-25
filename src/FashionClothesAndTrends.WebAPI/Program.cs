@@ -68,6 +68,9 @@ try
         }
     }
 
+    // First: HSTS, logging, redirects and rate limits below all depend on the real scheme and client address.
+    app.UseForwardedHeaders();
+
     if (app.Environment.IsDevelopment())
     {
         app.UseSwaggerDocumentation();
@@ -110,9 +113,9 @@ try
     app.UseExceptionHandler();
     app.UseStatusCodePages();
     app.UseResponseCompression();
-    app.UseHttpsRedirection();
+    app.UseConfiguredHttpsRedirection();
 
-    app.UseConfiguredRequestPipeline(builder.Configuration, app.Environment);
+    app.UseConfiguredRequestPipeline(builder.Configuration);
 
     app.MapObservabilityEndpoints();
     app.MapControllers();

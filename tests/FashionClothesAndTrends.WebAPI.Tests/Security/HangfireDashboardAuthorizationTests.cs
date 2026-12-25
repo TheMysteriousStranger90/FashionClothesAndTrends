@@ -63,7 +63,7 @@ public sealed class HangfireDashboardAuthorizationTests : IAsyncLifetime
         builder.Services.AddHangfire(config => config.UseStorage(Mock.Of<JobStorage>()));
 
         _app = builder.Build();
-        _app.UseConfiguredRequestPipeline(_app.Configuration, _app.Environment);
+        _app.UseConfiguredRequestPipeline(_app.Configuration);
         _app.MapConfiguredHangfireDashboard();
         _app.MapControllers();
         await _app.StartAsync();
