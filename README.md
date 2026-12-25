@@ -199,7 +199,7 @@ Contributions are welcome. Please fork the repository and create a pull request 
 
 ## Author
 
-Bohdan Harabadzhyu
+Bohdan Harabadzhyu (Bogdan Garabagiu)
 
 ## License
 
@@ -207,7 +207,7 @@ Bohdan Harabadzhyu
 
 ## YouTube Review
 <details>
-<summary>📺 Watch Video Review</summary>
+<summary>Watch Video Review</summary>
 
 [![YouTube](http://i.ytimg.com/vi/uSBj_Nvddto/hqdefault.jpg)](https://www.youtube.com/watch?v=uSBj_Nvddto)
 </details>
