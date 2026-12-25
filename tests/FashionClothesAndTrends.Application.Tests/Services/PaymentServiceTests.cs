@@ -85,6 +85,21 @@ public class PaymentServiceTests
     }
 
     [Fact]
+    public async Task CreateOrUpdatePaymentIntent_OffersCardsOnly()
+    {
+        var shirt = Product(19.99m, null);
+        GivenCatalogue(shirt);
+        GivenBasket(new CustomerBasket("b1") { Items = [new BasketItem { Id = shirt.Id, Quantity = 1 }] });
+
+        await _sut.CreateOrUpdatePaymentIntent("b1", UserId, CancellationToken.None);
+
+        // The checkout page has card fields only, so no other method could be completed.
+        _sentToStripe.Should().ContainSingle()
+            .Which.Should().BeOfType<PaymentIntentCreateOptions>()
+            .Which.AllowedPaymentMethodTypes.Should().Equal("card");
+    }
+
+    [Fact]
     public async Task CreateOrUpdatePaymentIntent_WithExistingIntent_UpdatesTheAmount()
     {
         var shirt = Product(19.99m, null);

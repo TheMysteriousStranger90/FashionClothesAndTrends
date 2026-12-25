@@ -61,7 +61,7 @@ public class PaymentService : IPaymentService
             {
                 Amount = amount,
                 Currency = Currency,
-                PaymentMethodTypes = ["card"]
+                AllowedPaymentMethodTypes = ["card"]
             }, cancellationToken: cancellationToken);
             basket.PaymentIntentId = intent.Id;
             basket.ClientSecret = intent.ClientSecret;

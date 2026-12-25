@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
@@ -42,9 +43,12 @@ public class PaymentsController : BaseApiController
         Event stripeEvent;
         try
         {
-            stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], _whSecret);
+            // ToString() turns a missing header into an empty signature, which Stripe.net rejects like a wrong one.
+            var signature = Request.Headers["Stripe-Signature"].ToString();
+            stripeEvent = EventUtility.ConstructEvent(json, signature, _whSecret);
         }
-        catch (StripeException ex)
+        // Besides a bad signature: an endpoint on another API version, one set to "thin" events, or a broken body.
+        catch (Exception ex) when (ex is StripeException or ArgumentException or JsonException)
         {
             _logger.StripeWebhookRejected(ex);
             throw new BadRequestException("The Stripe webhook payload or signature is invalid.",

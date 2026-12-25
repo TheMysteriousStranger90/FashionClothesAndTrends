@@ -3,6 +3,7 @@ using System.Text;
 using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.Domain.Entities.Enums;
 using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using FashionClothesAndTrends.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
@@ -65,19 +66,121 @@ public class PaymentsControllerTests
     }
 
     [Fact]
-    public async Task StripeWebhook_WithInvalidSignature_ThrowsBadRequestWithWebhookCode()
+    public async Task StripeWebhook_PaymentSucceeded_MarksTheOrderPaid()
     {
-        // Arrange
-        _controller.ControllerContext.HttpContext.Request.Body =
-            new MemoryStream(Encoding.UTF8.GetBytes("{\"id\":\"evt_test\"}"));
-        _controller.ControllerContext.HttpContext.Request.Headers["Stripe-Signature"] = "t=1,v1=invalid";
+        _paymentServiceMock.Setup(s => s.UpdateOrderPaymentSucceeded("pi_1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Order { Status = OrderStatus.PaymentReceived });
+        GivenSignedEvent(PaymentEvent("payment_intent.succeeded"));
 
-        // Act
-        var act = () => _controller.StripeWebhook(CancellationToken.None);
+        var result = await _controller.StripeWebhook(CancellationToken.None);
 
-        // Assert
-        var exception = await Assert.ThrowsAsync<BadRequestException>(act);
+        Assert.IsType<EmptyResult>(result);
+        _paymentServiceMock.Verify(s => s.UpdateOrderPaymentSucceeded("pi_1", It.IsAny<CancellationToken>()),
+            Times.Once);
+        _paymentServiceMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task StripeWebhook_PaymentFailed_MarksTheOrderFailed()
+    {
+        _paymentServiceMock.Setup(s => s.UpdateOrderPaymentFailed("pi_1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Order { Status = OrderStatus.PaymentFailed });
+        GivenSignedEvent(PaymentEvent("payment_intent.payment_failed"));
+
+        await _controller.StripeWebhook(CancellationToken.None);
+
+        _paymentServiceMock.Verify(s => s.UpdateOrderPaymentFailed("pi_1", It.IsAny<CancellationToken>()), Times.Once);
+        _paymentServiceMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task StripeWebhook_WithAnEventTheShopDoesNotUse_IsAcknowledged()
+    {
+        GivenSignedEvent(PaymentEvent("payment_intent.created"));
+
+        var result = await _controller.StripeWebhook(CancellationToken.None);
+
+        Assert.IsType<EmptyResult>(result);
+        _paymentServiceMock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("nonsense")]
+    [InlineData("v1=abc")]
+    [InlineData("t=1,v1=invalid")]
+    public async Task StripeWebhook_WithoutAValidSignature_IsRejected(string? signature)
+    {
+        GivenRequest(PaymentEvent("payment_intent.succeeded"), signature);
+
+        await AssertRejectedAsync();
+    }
+
+    [Fact]
+    public async Task StripeWebhook_WithABodyChangedAfterSigning_IsRejected()
+    {
+        var signature = EventUtility.GenerateSignatureHeader(PaymentEvent("payment_intent.succeeded"), _whSecret);
+        GivenRequest(PaymentEvent("payment_intent.succeeded").Replace("pi_1", "pi_2"), signature);
+
+        await AssertRejectedAsync();
+    }
+
+    [Fact]
+    public async Task StripeWebhook_ReplayedAfterTheToleranceWindow_IsRejected()
+    {
+        var json = PaymentEvent("payment_intent.succeeded");
+        var tenMinutesAgo = DateTimeOffset.UtcNow.AddMinutes(-10).ToUnixTimeSeconds();
+        GivenRequest(json, EventUtility.GenerateSignatureHeader(json, _whSecret, tenMinutesAgo));
+
+        await AssertRejectedAsync();
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("")]
+    [InlineData("{\"object\":\"v2.core.event\",\"id\":\"evt_1\",\"type\":\"v1.billing.meter.no_meter_found\"}")]
+    public async Task StripeWebhook_SignedButNotASnapshotEvent_IsRejected(string body)
+    {
+        GivenSignedEvent(body);
+
+        await AssertRejectedAsync();
+    }
+
+    // An endpoint left on an older API version sends objects this SDK may misread.
+    [Fact]
+    public async Task StripeWebhook_FromAnotherApiReleaseTrain_IsRejected()
+    {
+        GivenSignedEvent(PaymentEvent("payment_intent.succeeded", apiVersion: "2025-02-24.acacia"));
+
+        await AssertRejectedAsync();
+    }
+
+    private async Task AssertRejectedAsync()
+    {
+        var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
+            _controller.StripeWebhook(CancellationToken.None));
+
         Assert.Equal("payments.invalid-webhook", exception.ErrorCode);
         _paymentServiceMock.VerifyNoOtherCalls();
     }
+
+    private void GivenSignedEvent(string json) =>
+        GivenRequest(json, EventUtility.GenerateSignatureHeader(json, _whSecret));
+
+    private void GivenRequest(string json, string? signature)
+    {
+        var request = _controller.ControllerContext.HttpContext.Request;
+        request.Body = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        if (signature is not null) request.Headers["Stripe-Signature"] = signature;
+    }
+
+    private static string PaymentEvent(string type, string? apiVersion = null) =>
+        $$"""
+          {
+            "id": "evt_1", "object": "event", "type": "{{type}}",
+            "api_version": "{{apiVersion ?? StripeConfiguration.ApiVersion}}",
+            "data": { "object": { "id": "pi_1", "object": "payment_intent", "amount": 15599, "currency": "usd" } }
+          }
+          """;
 }

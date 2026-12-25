@@ -83,6 +83,16 @@ The full list of settings is in `.env.example`. AutoMapper runs without a key bu
 
 The Stripe **publishable** key used by the browser is in `src/ClientApp/src/environments/*.ts`. It is safe to ship; the secret key stays on the server.
 
+#### Stripe webhook
+
+Orders become "Paid" only when Stripe calls `POST /api/payments/webhook`. In the Stripe Dashboard create an endpoint for `https://<your host>/api/payments/webhook` with:
+
+- API version `2026-12-16.endive`, or a later one ending in `.endive`: Stripe.net 53 rejects events from other release trains;
+- snapshot payloads (not thin events);
+- the events `payment_intent.succeeded` and `payment_intent.payment_failed`.
+
+Then put the endpoint's signing secret into `StripeSettings:WhSecret`. A rejected event is answered with 400 `payments.invalid-webhook`, and the log says why.
+
 ### Backend
 
 ```bash
