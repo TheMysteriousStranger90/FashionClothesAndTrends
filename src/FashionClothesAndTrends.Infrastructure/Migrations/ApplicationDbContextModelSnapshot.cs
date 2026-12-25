@@ -17,7 +17,7 @@ namespace FashionClothesAndTrends.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -638,6 +638,9 @@ namespace FashionClothesAndTrends.Infrastructure.Migrations
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ShippingAddress")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -654,6 +657,8 @@ namespace FashionClothesAndTrends.Infrastructure.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
 
                     b.HasIndex("UserId");
 
@@ -1199,11 +1204,17 @@ namespace FashionClothesAndTrends.Infrastructure.Migrations
 
             modelBuilder.Entity("FashionClothesAndTrends.Domain.Entities.OrderAggregate.OrderHistory", b =>
                 {
+                    b.HasOne("FashionClothesAndTrends.Domain.Entities.OrderAggregate.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId");
+
                     b.HasOne("FashionClothesAndTrends.Domain.Entities.User", "User")
                         .WithMany("OrderHistories")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Order");
 
                     b.Navigation("User");
                 });
@@ -1225,6 +1236,9 @@ namespace FashionClothesAndTrends.Infrastructure.Migrations
 
                             b1.Property<string>("ClothingItemName")
                                 .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("MainPictureUrl")
                                 .HasColumnType("nvarchar(max)");
 
                             b1.HasKey("OrderItemId");

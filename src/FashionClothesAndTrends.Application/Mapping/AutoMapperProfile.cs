@@ -113,9 +113,11 @@ public class AutoMapperProfile : Profile
         CreateMap<AddressDto, AddressAggregate>().ReverseMap();
 
         CreateMap<OrderHistory, OrderHistoryDto>().ReverseMap();
-        CreateMap<OrderHistory, OrderHistoryToReturnDto>().ReverseMap();
+        // Payment changes the order, not its history entry, so the current status is read from the order.
+        CreateMap<OrderHistory, OrderHistoryToReturnDto>()
+            .ForMember(dest => dest.Status,
+                opt => opt.MapFrom(src => (src.Order != null ? src.Order.Status : src.Status).ToString()));
         CreateMap<OrderItemHistory, OrderItemHistoryDto>().ReverseMap();
-        CreateMap<OrderHistoryToReturnDto, OrderHistory>().ReverseMap();
 
         CreateMap<CreateCouponDto, Coupon>();
         CreateMap<Coupon, CouponDto>().ReverseMap();

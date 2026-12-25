@@ -2,6 +2,8 @@ using AutoMapper;
 using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Mapping;
 using FashionClothesAndTrends.Domain.Entities;
+using FashionClothesAndTrends.Domain.Entities.Enums;
+using FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -42,6 +44,28 @@ public class AutoMapperProfileTests
         var address = CreateMapper().Map<ShippingAddress>(new AddressDto { FirstName = "Gift", LastName = "Recipient" });
 
         address.User.Should().BeNull();
+    }
+
+    [Fact]
+    public void OrderHistory_ToReturnDto_ShowsTheCurrentStatusOfTheOrder()
+    {
+        var entry = new OrderHistory
+        {
+            UserId = "user-1",
+            ShippingAddress = "1 Main St",
+            Status = OrderStatus.Pending,
+            Order = new Order { Status = OrderStatus.PaymentReceived }
+        };
+
+        CreateMapper().Map<OrderHistoryToReturnDto>(entry).Status.Should().Be("PaymentReceived");
+    }
+
+    [Fact]
+    public void OrderHistory_ToReturnDto_WithoutTheOrder_FallsBackToTheRecordedStatus()
+    {
+        var entry = new OrderHistory { UserId = "user-1", ShippingAddress = "1 Main St", Status = OrderStatus.PaymentFailed };
+
+        CreateMapper().Map<OrderHistoryToReturnDto>(entry).Status.Should().Be("PaymentFailed");
     }
 
     private static IMapper CreateMapper() => new MapperConfiguration(

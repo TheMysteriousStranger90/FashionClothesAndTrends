@@ -26,6 +26,7 @@ public class OrderHistoryService : IOrderHistoryService
 
         var orderHistory = new OrderHistory
         {
+            OrderId = orderHistoryDto.OrderId,
             OrderDate = orderHistoryDto.OrderDate,
             TotalAmount = orderHistoryDto.TotalAmount,
             Status = Enum.Parse<OrderStatus>(orderHistoryDto.Status),

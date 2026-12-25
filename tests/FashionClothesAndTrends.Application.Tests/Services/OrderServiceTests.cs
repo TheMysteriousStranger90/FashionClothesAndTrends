@@ -91,8 +91,9 @@ public class OrderServiceTests
         order.Subtotal.Should().Be(150m);
         order.GetTotal().Should().Be(155.99m); // the same total PaymentService charges for this basket
         order.OrderItems[0].ItemOrdered.MainPictureUrl.Should().Be("https://img/coat.jpg");
-        _orderHistory.Verify(h => h.CreateOrderHistoryAsync(It.IsAny<OrderHistoryDto>(), "user-1",
-            It.IsAny<CancellationToken>()), Times.Once);
+        _orderHistory.Verify(h => h.CreateOrderHistoryAsync(
+            It.Is<OrderHistoryDto>(entry => entry.OrderId == order.Id), "user-1", It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

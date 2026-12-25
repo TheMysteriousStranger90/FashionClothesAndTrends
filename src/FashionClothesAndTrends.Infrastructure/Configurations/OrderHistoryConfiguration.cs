@@ -23,6 +23,12 @@ public class OrderHistoryConfiguration : IEntityTypeConfiguration<OrderHistory>
             .HasForeignKey(oi => oi.OrderHistoryId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // ClientSetNull is NO ACTION in the database: SQL Server refuses SET NULL here (multiple cascade paths).
+        builder.HasOne(o => o.Order)
+            .WithMany()
+            .HasForeignKey(o => o.OrderId)
+            .OnDelete(DeleteBehavior.ClientSetNull);
+
         builder.HasOne(o => o.User)
             .WithMany(u => u.OrderHistories)
             .HasForeignKey(o => o.UserId)

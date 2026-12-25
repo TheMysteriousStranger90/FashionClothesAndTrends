@@ -117,6 +117,7 @@ public class OrderService : IOrderService
 
         var orderHistoryDto = new OrderHistoryDto
         {
+            OrderId = order.Id,
             OrderDate = order.OrderDate.DateTime,
             TotalAmount = order.GetTotal(),
             Status = order.Status.ToString(),

@@ -16,6 +16,7 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
+            .Include(f => f.Order)
             .Include(f => f.User)
             .Where(f => f.UserId == userId)
             .ToListAsync(cancellationToken);
@@ -26,6 +27,7 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
+            .Include(f => f.Order)
             .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId, cancellationToken);
     }
 
@@ -33,6 +35,7 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
+            .Include(f => f.Order)
             .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
     }
 
@@ -40,6 +43,7 @@ public class OrderHistoryRepository : GenericRepository<OrderHistory>, IOrderHis
     {
         return await Context.OrderHistories
             .Include(f => f.OrderItems)
+            .Include(f => f.Order)
             .ToListAsync(cancellationToken);
     }
 }
