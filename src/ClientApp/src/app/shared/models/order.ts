@@ -30,14 +30,4 @@ export interface Order {
 export interface OrderUpdate {
   deliveryMethodId?: string;
   shipToAddress: Address;
-  orderItems: OrderItemUpdate[];
-  status: string;
-  subtotal?: number;
-}
-
-export interface OrderItemUpdate {
-  clothingItemId: string;
-  clothingItemName: string;
-  price: number;
-  quantity: number;
 }

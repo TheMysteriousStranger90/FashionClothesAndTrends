@@ -172,4 +172,69 @@ public class OrderServiceTests
         _orderHistory.Verify(h => h.CreateOrderHistoryAsync(It.IsAny<OrderHistoryDto>(), "user-1",
             It.Is<CancellationToken>(token => !token.IsCancellationRequested)), Times.Once);
     }
+
+    [Fact]
+    public async Task EditUserOrderAsync_ChangingTheDeliveryOfAPaidOrder_ThrowsConflictAndSavesNothing()
+    {
+        var order = GivenOrderToEdit(OrderStatus.PaymentReceived);
+        var other = GivenAnotherDelivery();
+
+        var act = () => _sut.EditUserOrderAsync(Guid.NewGuid(),
+            new OrderUpdateDto { DeliveryMethodId = other.Id }, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<ConflictException>()).Which.ErrorCode.Should().Be("orders.delivery-locked");
+        order.DeliveryMethod.Should().Be(_delivery);
+        _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EditUserOrderAsync_ChangingOnlyTheAddressOfAPaidOrder_Saves(bool sendsTheSameDelivery)
+    {
+        var order = GivenOrderToEdit(OrderStatus.PaymentReceived);
+
+        await _sut.EditUserOrderAsync(Guid.NewGuid(),
+            new OrderUpdateDto { DeliveryMethodId = sendsTheSameDelivery ? _delivery.Id : null },
+            CancellationToken.None);
+
+        order.DeliveryMethod.Should().Be(_delivery);
+        _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Pending)]
+    [InlineData(OrderStatus.PaymentFailed)]
+    public async Task EditUserOrderAsync_BeforePayment_ChangesTheDelivery(OrderStatus status)
+    {
+        var order = GivenOrderToEdit(status);
+        var other = GivenAnotherDelivery();
+
+        await _sut.EditUserOrderAsync(Guid.NewGuid(), new OrderUpdateDto { DeliveryMethodId = other.Id },
+            CancellationToken.None);
+
+        order.DeliveryMethod.Should().Be(other);
+    }
+
+    private Order GivenOrderToEdit(OrderStatus status)
+    {
+        var order = new Order { Status = status, DeliveryMethod = _delivery };
+        GivenExistingOrder(order);
+        return order;
+    }
+
+    private DeliveryMethod GivenAnotherDelivery()
+    {
+        var other = new DeliveryMethod
+        {
+            Id = Guid.NewGuid(),
+            ShortName = "FREE",
+            DeliveryTime = "2w",
+            Description = "Slow",
+            Price = 0m
+        };
+        _unitOfWork.Setup(u => u.GenericRepository<DeliveryMethod>().GetByIdAsync(other.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(other);
+        return other;
+    }
 }

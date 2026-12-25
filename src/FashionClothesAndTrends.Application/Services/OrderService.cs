@@ -165,14 +165,22 @@ public class OrderService : IOrderService
     public async Task EditUserOrderAsync(Guid orderId, OrderUpdateDto orderUpdateDto,
         CancellationToken cancellationToken)
     {
-        var order = await _unitOfWork.GenericRepository<Order>().GetByIdAsync(orderId, cancellationToken);
+        var order = await _unitOfWork.GenericRepository<Order>()
+            .GetEntityWithSpec(new OrderWithDeliveryMethodSpecification(orderId), cancellationToken);
         if (order == null)
         {
             throw new NotFoundException($"Order with ID '{orderId}' not found.");
         }
 
-        if (orderUpdateDto.DeliveryMethodId.HasValue)
+        if (orderUpdateDto.DeliveryMethodId.HasValue && orderUpdateDto.DeliveryMethodId != order.DeliveryMethod.Id)
         {
+            // The buyer was charged for the delivery on the order; another one would change the total afterwards.
+            if (order.Status == OrderStatus.PaymentReceived)
+            {
+                throw new ConflictException("The delivery method of a paid order cannot be changed.",
+                    "orders.delivery-locked");
+            }
+
             var deliveryMethod = await _unitOfWork.GenericRepository<DeliveryMethod>()
                 .GetByIdAsync(orderUpdateDto.DeliveryMethodId.Value, cancellationToken);
             if (deliveryMethod == null)

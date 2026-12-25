@@ -63,6 +63,19 @@ public sealed class OrderRecordTests
         (await repository.ListAllAsync(CancellationToken.None)).Single().Order.Should().NotBeNull();
     }
 
+    [Fact]
+    public async Task OrderWithDeliveryMethodSpecification_LoadsATrackedOrderWithItsDelivery()
+    {
+        var order = await SaveOrderAsync();
+
+        await using var context = new ApplicationDbContext(_options);
+        var loaded = await new GenericRepository<Order>(context).GetEntityWithSpec(
+            new OrderWithDeliveryMethodSpecification(order.Id), CancellationToken.None);
+
+        loaded!.DeliveryMethod.ShortName.Should().Be("UPS");
+        context.Entry(loaded).State.Should().Be(EntityState.Unchanged);
+    }
+
     private async Task<Order> SaveOrderAsync()
     {
         ClothingItemPhoto[] photos =
