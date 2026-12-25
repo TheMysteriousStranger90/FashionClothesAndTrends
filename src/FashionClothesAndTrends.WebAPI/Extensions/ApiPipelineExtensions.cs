@@ -1,4 +1,4 @@
-using FashionClothesAndTrends.WebAPI.Filters;
+using FashionClothesAndTrends.WebAPI.Security;
 using Hangfire;
 
 namespace FashionClothesAndTrends.WebAPI.Extensions;
@@ -19,13 +19,18 @@ public static class ApiPipelineExtensions
                                 ??
                                 "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()";
 
+        // Hangfire's pages set state colours and a blank icon inline. Scripts stay limited to the API's own files.
+        var dashboardCsp = $"{csp}; style-src 'self' 'unsafe-inline'; img-src 'self' data:";
+
         app.Use(async (context, next) =>
         {
+            var isDashboard = context.Request.Path.StartsWithSegments(HangfireDashboardAuth.Path);
+
             context.Response.Headers["X-Frame-Options"] = "DENY";
             context.Response.Headers["X-Content-Type-Options"] = "nosniff";
             context.Response.Headers["Referrer-Policy"] = referrerPolicy;
             context.Response.Headers["Permissions-Policy"] = permissionsPolicy;
-            context.Response.Headers["Content-Security-Policy"] = csp;
+            context.Response.Headers["Content-Security-Policy"] = isDashboard ? dashboardCsp : csp;
             context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
             context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
 
@@ -40,14 +45,28 @@ public static class ApiPipelineExtensions
         return app;
     }
 
-    public static WebApplication UseConfiguredHangfireDashboard(this WebApplication app)
+    public static WebApplication MapConfiguredHangfireDashboard(this WebApplication app)
     {
-        app.UseHangfireDashboard("/jobs", new DashboardOptions
-        {
-            Authorization = [new HangfireAuthorizationFilter(app.Services.GetRequiredService<ILogger<HangfireAuthorizationFilter>>())]
-        });
+        app.MapHangfireDashboardWithAuthorizationPolicy(HangfireDashboardAuth.Policy, HangfireDashboardAuth.Path,
+                new DashboardOptions
+                {
+                    AppPath = GetAdminPanelUrl(app.Configuration, app.Environment),
+                    DisplayStorageConnectionString = false
+                })
+            // The page polls its statistics every two seconds and would eat the caller's API allowance.
+            .DisableRateLimiting();
 
         return app;
+    }
+
+    // "Back to site": in production the client shares the dashboard's origin, in development it has its own.
+    private static string GetAdminPanelUrl(IConfiguration configuration, IHostEnvironment environment)
+    {
+        var clientOrigin = environment.IsDevelopment()
+            ? configuration["Cors:AllowedOrigins:0"]
+            : null;
+
+        return configuration["Hangfire:BackUrl"] ?? $"{clientOrigin}/admin";
     }
 
     public static WebApplication UseConfiguredRequestPipeline(

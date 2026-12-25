@@ -121,6 +121,13 @@ The Web API now exposes the following production-focused observability endpoints
 - `/metrics`: Prometheus scrape endpoint backed by OpenTelemetry metrics
 
 For distributed tracing and metrics export to an external collector, configure `OpenTelemetry:Otlp:Endpoint`.
+
+## Background Jobs Dashboard
+
+The Hangfire dashboard is at `/jobs` and is open to administrators only. Sign in to the client as an administrator and choose **Admin → Background jobs**: the API exchanges the access token for a one-hour cookie that is valid for `/jobs` only. Opening `/jobs` directly without it returns 401, and signing out ends the session.
+
+The dashboard's "Back to site" link points to `/admin`; set `Hangfire:BackUrl` when the client lives at another address.
+
 ## Configuration
 ### Running the Application Fully in Docker
 

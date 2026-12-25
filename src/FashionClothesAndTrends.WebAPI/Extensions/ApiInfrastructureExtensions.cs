@@ -196,6 +196,8 @@ public static class ApiInfrastructureExtensions
             .UseSqlServerStorage(sqlConnectionString));
 
         services.AddHangfireServer();
+        // The dashboard checks an antiforgery token on its commands only when this service is registered.
+        services.AddAntiforgery();
 
         return services;
     }

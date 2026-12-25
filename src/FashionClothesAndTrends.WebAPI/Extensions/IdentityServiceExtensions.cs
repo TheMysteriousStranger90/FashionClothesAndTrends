@@ -2,6 +2,7 @@ using System.Text;
 using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.Infrastructure.Context;
 using FashionClothesAndTrends.WebAPI.Hubs;
+using FashionClothesAndTrends.WebAPI.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -66,13 +67,36 @@ public static class IdentityServiceExtensions
                     return Task.CompletedTask;
                 }
             };
+        }).AddCookie(HangfireDashboardAuth.Scheme, options =>
+        {
+            options.Cookie.Name = HangfireDashboardAuth.CookieName;
+            options.Cookie.Path = HangfireDashboardAuth.Path;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.ExpireTimeSpan = HangfireDashboardAuth.SessionLifetime;
+            options.SlidingExpiration = false;
+
+            // There is no server-side login page to redirect to: the admin panel starts the session.
+            options.Events.OnRedirectToLogin = context => Refuse(context.Response, StatusCodes.Status401Unauthorized);
+            options.Events.OnRedirectToAccessDenied = context =>
+                Refuse(context.Response, StatusCodes.Status403Forbidden);
         });
 
         services.AddAuthorization(opt =>
         {
             opt.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Administrator"));
+            opt.AddPolicy(HangfireDashboardAuth.Policy, policy => policy
+                .AddAuthenticationSchemes(HangfireDashboardAuth.Scheme)
+                .RequireRole("Administrator"));
         });
 
         return services;
+    }
+
+    private static Task Refuse(HttpResponse response, int statusCode)
+    {
+        response.StatusCode = statusCode;
+        return Task.CompletedTask;
     }
 }

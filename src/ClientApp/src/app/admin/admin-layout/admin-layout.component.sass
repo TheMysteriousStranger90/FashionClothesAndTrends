@@ -19,7 +19,7 @@
     list-style: none
     border-left: 1px solid var(--fct-seam)
 
-  li a
+  li a, li button
     display: block
     margin-left: -1px
     padding: var(--fct-space-2) var(--fct-space-4)
@@ -35,6 +35,12 @@
       border-left-color: var(--fct-oxblood)
       color: var(--fct-ink)
       font-weight: 600
+
+  li button
+    border-width: 0 0 0 2px
+    background: none
+    font-family: inherit
+    cursor: pointer
 
 .admin__home
   color: var(--fct-ink)
@@ -56,7 +62,7 @@
       border-left: 0
       border-bottom: 1px solid var(--fct-seam)
 
-    li a
+    li a, li button
       margin: 0 0 -1px
       border-left: 0
       border-bottom: 2px solid transparent

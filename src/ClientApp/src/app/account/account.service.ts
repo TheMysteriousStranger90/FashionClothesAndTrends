@@ -59,6 +59,10 @@ export class AccountService {
   }
 
   logout(): void {
+    // Sent while the token is still known: the dashboard cookie must not outlive the administrator's session.
+    if (this.isAdmin()) {
+      this.http.delete(this.baseUrl + 'admin/jobs-session', {withCredentials: true}).subscribe({error: () => undefined});
+    }
     localStorage.removeItem(USER_STORAGE_KEY);
     this.currentUserState.set(null);
     this.basketService.deleteLocalBasket();

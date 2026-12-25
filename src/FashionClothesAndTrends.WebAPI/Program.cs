@@ -113,10 +113,10 @@ try
     app.UseHttpsRedirection();
 
     app.UseConfiguredRequestPipeline(builder.Configuration, app.Environment);
-    app.UseConfiguredHangfireDashboard();
 
     app.MapObservabilityEndpoints();
     app.MapControllers();
+    app.MapConfiguredHangfireDashboard();
     app.MapHub<DiscountNotificationHub>(DiscountNotificationHub.Path);
 
     await app.RunAsync();

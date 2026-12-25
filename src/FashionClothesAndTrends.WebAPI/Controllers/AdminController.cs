@@ -1,4 +1,7 @@
+using System.Security.Claims;
 using FashionClothesAndTrends.Application.Services.Interfaces;
+using FashionClothesAndTrends.WebAPI.Security;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +15,32 @@ public class AdminController : BaseApiController
     public AdminController(IAdminService adminService)
     {
         _adminService = adminService;
+    }
+
+    /// <summary>
+    /// Exchanges the administrator's access token for a short-lived cookie that opens the Hangfire dashboard
+    /// </summary>
+    [HttpPost("jobs-session")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult> OpenJobsSession()
+    {
+        var claims = User.Claims.Where(claim =>
+            claim.Type is ClaimTypes.NameIdentifier or ClaimTypes.Name or ClaimTypes.Role);
+        var identity = new ClaimsIdentity(claims, HangfireDashboardAuth.Scheme);
+
+        await HttpContext.SignInAsync(HangfireDashboardAuth.Scheme, new ClaimsPrincipal(identity));
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Ends the dashboard session, for example when the administrator signs out
+    /// </summary>
+    [HttpDelete("jobs-session")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult> CloseJobsSession()
+    {
+        await HttpContext.SignOutAsync(HangfireDashboardAuth.Scheme);
+        return NoContent();
     }
 
     [HttpGet("users-with-roles")]

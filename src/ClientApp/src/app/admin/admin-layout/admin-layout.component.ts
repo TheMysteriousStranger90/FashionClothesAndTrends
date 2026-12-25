@@ -1,6 +1,7 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
 import {ADMIN_SECTIONS} from './admin-sections';
+import {AdminService} from '../admin.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -10,5 +11,12 @@ import {ADMIN_SECTIONS} from './admin-sections';
   imports: [RouterOutlet, RouterLink, RouterLinkActive]
 })
 export class AdminLayoutComponent {
+  private readonly adminService = inject(AdminService);
+
   protected readonly sections = ADMIN_SECTIONS;
+
+  protected openJobsDashboard(): void {
+    // A failure is already shown as a toast by the error interceptor.
+    this.adminService.openJobsDashboard().subscribe({error: () => undefined});
+  }
 }
