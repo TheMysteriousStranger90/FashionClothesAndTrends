@@ -11,19 +11,19 @@
 
   <div class="payment__card">
     <label class="payment__label">Card number</label>
-    <div class="payment__field" [class.is-complete]="cardNumberComplete" #cardNumber></div>
+    <div class="payment__field" [class.is-complete]="cardNumberComplete()" #cardNumber></div>
     <div class="payment__row">
       <div>
         <label class="payment__label">Expiry</label>
-        <div class="payment__field" [class.is-complete]="cardExpiryComplete" #cardExpiry></div>
+        <div class="payment__field" [class.is-complete]="cardExpiryComplete()" #cardExpiry></div>
       </div>
       <div>
         <label class="payment__label">CVC</label>
-        <div class="payment__field" [class.is-complete]="cardCvcComplete" #cardCvc></div>
+        <div class="payment__field" [class.is-complete]="cardCvcComplete()" #cardCvc></div>
       </div>
     </div>
-    @if (cardErrors) {
-      <p class="payment__error" role="alert">{{ cardErrors }}</p>
+    @if (cardErrors(); as message) {
+      <p class="payment__error" role="alert">{{ message }}</p>
     }
   </div>
 
@@ -34,8 +34,8 @@
 </div>
 
 <div class="step__nav">
-  <button mat-button type="button" matStepperPrevious [disabled]="loading"><mat-icon>arrow_back</mat-icon>Review</button>
-  <button mat-flat-button type="button" class="payment__submit" [disabled]="loading || !paymentFormComplete" (click)="submitOrder()">
-    {{ loading ? 'Placing your order…' : 'Pay and place order' }}
+  <button mat-button type="button" matStepperPrevious [disabled]="loading()"><mat-icon>arrow_back</mat-icon>Review</button>
+  <button mat-flat-button type="button" class="payment__submit" [disabled]="loading() || !paymentFormComplete" (click)="submitOrder()">
+    {{ loading() ? 'Placing your order…' : 'Pay and place order' }}
   </button>
 </div>

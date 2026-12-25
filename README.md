@@ -35,7 +35,7 @@ FashionClothesAndTrends is a comprehensive web application designed to help user
 - Tests: xUnit, Moq, FluentAssertions 6
 
 **Frontend** (`src/ClientApp`)
-- Angular 22: standalone components, signals, built-in control flow, OnPush everywhere, lazy-loaded routes
+- Angular 22: standalone components, signals, zoneless change detection (no zone.js), built-in control flow, OnPush everywhere, lazy-loaded routes
 - Angular Material 3 theme built on design tokens, with light and dark colour schemes
 - Self-hosted Bodoni Moda and Hanken Grotesk fonts; Material Symbols icons loaded as a subset
 - Stripe.js card elements; Vitest for unit tests; esbuild application builder
