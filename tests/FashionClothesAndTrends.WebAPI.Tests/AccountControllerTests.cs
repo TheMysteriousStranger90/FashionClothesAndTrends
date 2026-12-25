@@ -68,9 +68,9 @@ public class AccountControllerTests
     {
         var loginDto = new LoginDto { Email = "user93@example.com", Password = "Pa$$w0rd" };
         var userDto = CreateUserDto();
-        _authServiceMock.Setup(s => s.LoginAsync(loginDto)).ReturnsAsync(userDto);
+        _authServiceMock.Setup(s => s.LoginAsync(loginDto, It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
-        var result = await _accountController.Login(loginDto);
+        var result = await _accountController.Login(loginDto, CancellationToken.None);
 
         result.Result.Should().BeOfType<OkObjectResult>()
             .Which.Value.Should().BeEquivalentTo(userDto);
@@ -80,10 +80,10 @@ public class AccountControllerTests
     public async Task Login_WhenCredentialsAreInvalid_PropagatesUnauthorized()
     {
         var loginDto = new LoginDto { Email = "user93@example.com", Password = "wrong" };
-        _authServiceMock.Setup(s => s.LoginAsync(loginDto))
+        _authServiceMock.Setup(s => s.LoginAsync(loginDto, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new UnauthorizedException("Invalid email or password."));
 
-        var act = () => _accountController.Login(loginDto);
+        var act = () => _accountController.Login(loginDto, CancellationToken.None);
 
         await act.Should().ThrowAsync<UnauthorizedException>();
     }
@@ -168,9 +168,10 @@ public class AccountControllerTests
     public async Task GetCurrentUser_WhenUserIsFound_ReturnsOkWithUser()
     {
         var userDto = CreateUserDto();
-        _authServiceMock.Setup(s => s.FindByEmailFromClaims(It.IsAny<ClaimsPrincipal>())).ReturnsAsync(userDto);
+        _authServiceMock.Setup(s => s.FindByEmailFromClaims(It.IsAny<ClaimsPrincipal>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(userDto);
 
-        var result = await _accountController.GetCurrentUser();
+        var result = await _accountController.GetCurrentUser(CancellationToken.None);
 
         result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeEquivalentTo(userDto);
     }
@@ -178,10 +179,10 @@ public class AccountControllerTests
     [Fact]
     public async Task GetCurrentUser_WhenUserIsMissing_PropagatesNotFound()
     {
-        _authServiceMock.Setup(s => s.FindByEmailFromClaims(It.IsAny<ClaimsPrincipal>()))
+        _authServiceMock.Setup(s => s.FindByEmailFromClaims(It.IsAny<ClaimsPrincipal>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new NotFoundException("User not found"));
 
-        var act = () => _accountController.GetCurrentUser();
+        var act = () => _accountController.GetCurrentUser(CancellationToken.None);
 
         await act.Should().ThrowAsync<NotFoundException>();
     }

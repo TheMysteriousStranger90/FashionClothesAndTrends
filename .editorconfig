@@ -11,6 +11,10 @@ indent_size = 2
 [*.{cs,csx}]
 indent_size = 4
 
+[*.cs]
+# A dropped token keeps cancelled requests running; TreatWarningsAsErrors turns this into an error in src
+dotnet_diagnostic.CA2016.severity = warning
+
 [*.{json,yml,yaml,md,sln,props,targets,xml,config}]
 indent_size = 2
 

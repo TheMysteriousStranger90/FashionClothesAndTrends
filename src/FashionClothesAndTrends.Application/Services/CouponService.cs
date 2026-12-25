@@ -25,13 +25,13 @@ public class CouponService : ICouponService
         _discountNotificationSender = discountNotificationSender;
     }
 
-    public async Task<IEnumerable<CouponDto>> GetAllCouponsAsync()
+    public async Task<IEnumerable<CouponDto>> GetAllCouponsAsync(CancellationToken cancellationToken)
     {
-        var coupons = await _unitOfWork.CouponRepository.GetAllCouponsAsync();
+        var coupons = await _unitOfWork.CouponRepository.GetAllCouponsAsync(cancellationToken);
         return _mapper.Map<IEnumerable<CouponDto>>(coupons);
     }
 
-    public async Task CreateCouponAsync(CreateCouponDto couponDto)
+    public async Task CreateCouponAsync(CreateCouponDto couponDto, CancellationToken cancellationToken)
     {
         var coupon = _mapper.Map<Coupon>(couponDto);
         // Coupon codes are bearer secrets, so they come from a cryptographic RNG, not System.Random.
@@ -39,15 +39,17 @@ public class CouponService : ICouponService
         coupon.IsActive = true;
 
         await _unitOfWork.CouponRepository.CreateCouponAsync(coupon);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task ApplyCouponToClothingItemAsync(Guid clothingItemId, Guid couponCodeId)
+    public async Task ApplyCouponToClothingItemAsync(Guid clothingItemId, Guid couponCodeId,
+        CancellationToken cancellationToken)
     {
-        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId)
+        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId,
+            cancellationToken)
                            ?? throw new NotFoundException("Clothing item not found");
 
-        var coupon = await _unitOfWork.CouponRepository.GetByIdAsync(couponCodeId);
+        var coupon = await _unitOfWork.CouponRepository.GetByIdAsync(couponCodeId, cancellationToken);
         if (coupon == null || !coupon.IsActive || coupon.ExpiryDate <= DateTime.UtcNow)
         {
             throw new NotFoundException("Coupon not found or expired");
@@ -56,7 +58,8 @@ public class CouponService : ICouponService
         clothingItem.Discount = coupon.DiscountPercentage;
 
         // Tell everyone who wishlisted the item, once, at the moment the discount appears.
-        var wishlists = await _unitOfWork.WishlistRepository.GetWishlistsByClothingItemIdAsync(clothingItemId);
+        var wishlists = await _unitOfWork.WishlistRepository.GetWishlistsByClothingItemIdAsync(clothingItemId,
+            cancellationToken);
         var notifications = wishlists
             .Select(wishlist => wishlist.UserId)
             .Distinct()
@@ -74,12 +77,13 @@ public class CouponService : ICouponService
             await _unitOfWork.NotificationRepository.AddNotificationAsync(notification);
         }
 
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
 
         // Push only after the discount and the notifications are committed.
         foreach (var notification in notifications)
         {
-            await _discountNotificationSender.SendDiscountNotificationAsync(notification.UserId, notification);
+            await _discountNotificationSender.SendDiscountNotificationAsync(notification.UserId,
+                _mapper.Map<NotificationDto>(notification));
         }
     }
 }

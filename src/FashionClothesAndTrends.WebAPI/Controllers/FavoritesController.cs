@@ -17,28 +17,29 @@ public class FavoritesController : BaseApiController
     }
 
     [HttpPost("{clothingItemId}")]
-    public async Task<ActionResult> AddFavorite(Guid clothingItemId)
+    public async Task<ActionResult> AddFavorite(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        await _favoriteItemService.AddFavoriteAsync(clothingItemId, User.GetUserId());
+        await _favoriteItemService.AddFavoriteAsync(clothingItemId, User.GetUserId(), cancellationToken);
         return Ok();
     }
 
     [HttpDelete("{clothingItemId}")]
-    public async Task<ActionResult> RemoveFavorite(Guid clothingItemId)
+    public async Task<ActionResult> RemoveFavorite(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        await _favoriteItemService.RemoveFavoriteAsync(clothingItemId, User.GetUserId());
+        await _favoriteItemService.RemoveFavoriteAsync(clothingItemId, User.GetUserId(), cancellationToken);
         return NoContent();
     }
 
     [HttpGet("user")]
-    public async Task<ActionResult<IEnumerable<FavoriteItemDto>>> GetFavoritesByUserId()
+    public async Task<ActionResult<IEnumerable<FavoriteItemDto>>> GetFavoritesByUserId(
+        CancellationToken cancellationToken)
     {
-        return Ok(await _favoriteItemService.GetFavoritesByUserIdAsync(User.GetUserId()));
+        return Ok(await _favoriteItemService.GetFavoritesByUserIdAsync(User.GetUserId(), cancellationToken));
     }
 
     [HttpGet("{clothingItemId}/isFavorite")]
-    public async Task<ActionResult<bool>> IsFavorite(Guid clothingItemId)
+    public async Task<ActionResult<bool>> IsFavorite(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        return Ok(await _favoriteItemService.IsFavoriteAsync(clothingItemId, User.GetUserId()));
+        return Ok(await _favoriteItemService.IsFavoriteAsync(clothingItemId, User.GetUserId(), cancellationToken));
     }
 }

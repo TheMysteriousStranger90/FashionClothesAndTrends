@@ -23,11 +23,11 @@ public class UsersControllerTests
         // Arrange
         var username = "testuser";
         var userDto = new UserDto { Username = username, Email = "test@example.com" };
-        _userServiceMock.Setup(service => service.GetUserByUsernameAsync(username))
+        _userServiceMock.Setup(service => service.GetUserByUsernameAsync(username, It.IsAny<CancellationToken>()))
             .ReturnsAsync(userDto);
 
         // Act
-        var result = await _controller.GetUserByUsername(username);
+        var result = await _controller.GetUserByUsername(username, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -41,11 +41,11 @@ public class UsersControllerTests
         // Arrange
         var email = "test@example.com";
         var userDto = new UserDto { Username = "testuser", Email = email };
-        _userServiceMock.Setup(service => service.GetUserByEmailAsync(email))
+        _userServiceMock.Setup(service => service.GetUserByEmailAsync(email, It.IsAny<CancellationToken>()))
             .ReturnsAsync(userDto);
 
         // Act
-        var result = await _controller.GetUserByEmail(email);
+        var result = await _controller.GetUserByEmail(email, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -62,11 +62,11 @@ public class UsersControllerTests
             new UserDto { Username = "testuser1", Email = "test1@example.com" },
             new UserDto { Username = "testuser2", Email = "test2@example.com" }
         };
-        _userServiceMock.Setup(service => service.GetAllUsersAsync())
+        _userServiceMock.Setup(service => service.GetAllUsersAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(usersDto);
 
         // Act
-        var result = await _controller.GetAllUsers();
+        var result = await _controller.GetAllUsers(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -84,11 +84,11 @@ public class UsersControllerTests
             new UserDto { Username = "testuser1", Email = "test1@example.com" },
             new UserDto { Username = "testuser2", Email = "test2@example.com" }
         };
-        _userServiceMock.Setup(service => service.SearchUsersByNameAsync(name))
+        _userServiceMock.Setup(service => service.SearchUsersByNameAsync(name, It.IsAny<CancellationToken>()))
             .ReturnsAsync(usersDto);
 
         // Act
-        var result = await _controller.SearchUsersByName(name);
+        var result = await _controller.SearchUsersByName(name, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);

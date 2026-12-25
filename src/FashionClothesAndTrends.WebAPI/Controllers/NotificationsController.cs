@@ -17,21 +17,24 @@ public class NotificationsController : BaseApiController
     }
 
     [HttpGet("user/notifications")]
-    public async Task<ActionResult<IEnumerable<NotificationDto>>> GetNotificationsByUserId()
+    public async Task<ActionResult<IEnumerable<NotificationDto>>> GetNotificationsByUserId(
+        CancellationToken cancellationToken)
     {
-        return Ok(await _notificationService.GetNotificationsByUserIdAsync(User.GetUserId()));
+        return Ok(await _notificationService.GetNotificationsByUserIdAsync(User.GetUserId(), cancellationToken));
     }
 
     [HttpGet("user/notifications/unread")]
-    public async Task<ActionResult<IEnumerable<NotificationDto>>> GetUnreadNotificationsByUserId()
+    public async Task<ActionResult<IEnumerable<NotificationDto>>> GetUnreadNotificationsByUserId(
+        CancellationToken cancellationToken)
     {
-        return Ok(await _notificationService.GetUnreadNotificationsByUserIdAsync(User.GetUserId()));
+        return Ok(await _notificationService.GetUnreadNotificationsByUserIdAsync(User.GetUserId(), cancellationToken));
     }
 
     [HttpPost("mark-as-read")]
-    public async Task<ActionResult> MarkNotificationAsRead([FromBody] Guid notificationId)
+    public async Task<ActionResult> MarkNotificationAsRead([FromBody] Guid notificationId,
+        CancellationToken cancellationToken)
     {
-        await _notificationService.MarkNotificationAsReadAsync(User.GetUserId(), notificationId);
+        await _notificationService.MarkNotificationAsReadAsync(User.GetUserId(), notificationId, cancellationToken);
         return Ok();
     }
 }

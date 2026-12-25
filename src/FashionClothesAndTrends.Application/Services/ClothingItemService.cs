@@ -22,26 +22,28 @@ public class ClothingItemService : IClothingItemService
         _photoService = photoService;
     }
 
-    public async Task<ClothingItemDto> GetClothingItemById(Guid clothingItemId)
+    public async Task<ClothingItemDto> GetClothingItemById(Guid clothingItemId, CancellationToken cancellationToken)
     {
         var spec = new ClothingItemsWithTypesAndBrandsSpecification(clothingItemId);
 
-        var clothingItem = await _unitOfWork.GenericRepository<ClothingItem>().GetEntityWithSpec(spec);
+        var clothingItem = await _unitOfWork.GenericRepository<ClothingItem>().GetEntityWithSpec(spec,
+            cancellationToken);
 
         if (clothingItem == null) throw new NotFoundException("ClothingItem not found.");
 
         return _mapper.Map<ClothingItem, ClothingItemDto>(clothingItem);
     }
 
-    public async Task<Pagination<ClothingItemDto>> GetClothingItems(ClothingSpecParams clothingSpecParams)
+    public async Task<Pagination<ClothingItemDto>> GetClothingItems(ClothingSpecParams clothingSpecParams,
+        CancellationToken cancellationToken)
     {
         var spec = new ClothingItemsWithTypesAndBrandsSpecification(clothingSpecParams);
 
         var countSpec = new ClothingItemWithFiltersForCountSpecificication(clothingSpecParams);
 
-        var totalItems = await _unitOfWork.GenericRepository<ClothingItem>().CountAsync(countSpec);
+        var totalItems = await _unitOfWork.GenericRepository<ClothingItem>().CountAsync(countSpec, cancellationToken);
 
-        var clothingItems = await _unitOfWork.GenericRepository<ClothingItem>().ListAsync(spec);
+        var clothingItems = await _unitOfWork.GenericRepository<ClothingItem>().ListAsync(spec, cancellationToken);
 
         var data = _mapper
             .Map<IReadOnlyList<ClothingItem>, IReadOnlyList<ClothingItemDto>>(clothingItems);
@@ -50,15 +52,17 @@ public class ClothingItemService : IClothingItemService
             data);
     }
 
-    public async Task<IReadOnlyList<ClothingBrandDto>> GetClothingBrands()
+    public async Task<IReadOnlyList<ClothingBrandDto>> GetClothingBrands(CancellationToken cancellationToken)
     {
-        var brands = await _unitOfWork.GenericRepository<ClothingBrand>().ListAllAsync();
+        var brands = await _unitOfWork.GenericRepository<ClothingBrand>().ListAllAsync(cancellationToken);
         return _mapper.Map<IReadOnlyList<ClothingBrandDto>>(brands);
     }
 
-    public async Task<ClothingItemPhotoDto> AddPhotoByClothingItem(PhotoUploadResultDto result, Guid clothingItemId)
+    public async Task<ClothingItemPhotoDto> AddPhotoByClothingItem(PhotoUploadResultDto result, Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
-        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId);
+        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId,
+            cancellationToken);
         if (clothingItem == null) throw new NotFoundException("Clothing item not found!");
 
         if (string.IsNullOrWhiteSpace(result.SecureUrl) || string.IsNullOrWhiteSpace(result.PublicId))
@@ -73,14 +77,16 @@ public class ClothingItemService : IClothingItemService
         };
 
         clothingItem.ClothingItemPhotos.Add(photo);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
 
         return _mapper.Map<ClothingItemPhotoDto>(photo);
     }
 
-    public async Task SetMainClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId)
+    public async Task SetMainClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
-        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId);
+        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId,
+            cancellationToken);
         if (clothingItem == null) throw new NotFoundException("Clothing item not found!");
 
         var photo = clothingItem.ClothingItemPhotos.FirstOrDefault(p => p?.Id == clothingItemPhotoId);
@@ -90,15 +96,18 @@ public class ClothingItemService : IClothingItemService
         if (currentMain != null) currentMain.IsMain = false;
 
         photo.IsMain = true;
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task DeleteClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId)
+    public async Task DeleteClothingItemPhotoByClothingItem(Guid clothingItemPhotoId, Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
-        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId);
+        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId,
+            cancellationToken);
         if (clothingItem == null) throw new NotFoundException("Clothing item not found!");
 
-        var photo = await _unitOfWork.PhotoRepository.GetClothingItemPhotoByIdAsync(clothingItemPhotoId);
+        var photo = await _unitOfWork.PhotoRepository.GetClothingItemPhotoByIdAsync(clothingItemPhotoId,
+            cancellationToken);
 
         if (photo == null) throw new NotFoundException("Not Found!");
 
@@ -110,19 +119,22 @@ public class ClothingItemService : IClothingItemService
             if (!result.Succeeded) throw new ConflictException(result.ErrorMessage ?? "Error!");
         }
 
+        // The image is gone from Cloudinary, so its record must go too, even for a cancelled request.
         clothingItem.ClothingItemPhotos.Remove(photo);
 
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(CancellationToken.None);
     }
 
-    public async Task AddClothingBrandAsync(CreateClothingBrandDto createClothingBrandDto)
+    public async Task AddClothingBrandAsync(CreateClothingBrandDto createClothingBrandDto,
+        CancellationToken cancellationToken)
     {
         var clothingBrand = _mapper.Map<ClothingBrand>(createClothingBrandDto);
         _unitOfWork.GenericRepository<ClothingBrand>().Add(clothingBrand);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task AddClothingItemAsync(CreateClothingItemDto createClothingItemDto)
+    public async Task AddClothingItemAsync(CreateClothingItemDto createClothingItemDto,
+        CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(createClothingItemDto.Brand, out var clothingBrandId))
         {
@@ -130,7 +142,7 @@ public class ClothingItemService : IClothingItemService
         }
 
         var clothingBrandForItem = await _unitOfWork.GenericRepository<ClothingBrand>()
-            .GetByIdAsync(clothingBrandId);
+            .GetByIdAsync(clothingBrandId, cancellationToken);
 
         if (clothingBrandForItem == null)
         {
@@ -144,24 +156,25 @@ public class ClothingItemService : IClothingItemService
         clothingItem.CreatedAt = DateTime.UtcNow;
 
         _unitOfWork.ClothingItemRepository.Add(clothingItem);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task RemoveClothingItemAsync(Guid clothingItemId)
+    public async Task RemoveClothingItemAsync(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId);
+        var clothingItem = await _unitOfWork.ClothingItemRepository.GetClothingByIdAsync(clothingItemId,
+            cancellationToken);
         if (clothingItem == null)
         {
             throw new NotFoundException("Clothing item not found.");
         }
 
         _unitOfWork.ClothingItemRepository.Delete(clothingItem);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItemDto>> GetAllClothingItemsAsync()
+    public async Task<IReadOnlyList<ClothingItemDto>> GetAllClothingItemsAsync(CancellationToken cancellationToken)
     {
-        var clothingItems = await _unitOfWork.ClothingItemRepository.GetAllClothingItemsAsync();
+        var clothingItems = await _unitOfWork.ClothingItemRepository.GetAllClothingItemsAsync(cancellationToken);
         return _mapper.Map<IReadOnlyList<ClothingItemDto>>(clothingItems);
     }
 }

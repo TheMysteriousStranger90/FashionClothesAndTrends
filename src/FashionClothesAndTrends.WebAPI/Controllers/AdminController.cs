@@ -1,4 +1,7 @@
+using System.Security.Claims;
 using FashionClothesAndTrends.Application.Services.Interfaces;
+using FashionClothesAndTrends.WebAPI.Security;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,16 +17,42 @@ public class AdminController : BaseApiController
         _adminService = adminService;
     }
 
-    [HttpGet("users-with-roles")]
-    public async Task<ActionResult> GetUsersWithRoles()
+    /// <summary>
+    /// Exchanges the administrator's access token for a short-lived cookie that opens the Hangfire dashboard
+    /// </summary>
+    [HttpPost("jobs-session")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult> OpenJobsSession()
     {
-        return Ok(await _adminService.GetUsersWithRoles());
+        var claims = User.Claims.Where(claim =>
+            claim.Type is ClaimTypes.NameIdentifier or ClaimTypes.Name or ClaimTypes.Role);
+        var identity = new ClaimsIdentity(claims, HangfireDashboardAuth.Scheme);
+
+        await HttpContext.SignInAsync(HangfireDashboardAuth.Scheme, new ClaimsPrincipal(identity));
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Ends the dashboard session, for example when the administrator signs out
+    /// </summary>
+    [HttpDelete("jobs-session")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult> CloseJobsSession()
+    {
+        await HttpContext.SignOutAsync(HangfireDashboardAuth.Scheme);
+        return NoContent();
+    }
+
+    [HttpGet("users-with-roles")]
+    public async Task<ActionResult> GetUsersWithRoles(CancellationToken cancellationToken)
+    {
+        return Ok(await _adminService.GetUsersWithRoles(cancellationToken));
     }
 
     [HttpGet("roles")]
-    public async Task<ActionResult> GetRoles()
+    public async Task<ActionResult> GetRoles(CancellationToken cancellationToken)
     {
-        return Ok(await _adminService.GetRoles());
+        return Ok(await _adminService.GetRoles(cancellationToken));
     }
 
     [HttpPost("add-role")]

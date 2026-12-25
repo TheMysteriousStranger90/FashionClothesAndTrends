@@ -19,12 +19,14 @@ public class OrderHistoryService : IOrderHistoryService
         _mapper = mapper;
     }
 
-    public async Task CreateOrderHistoryAsync(OrderHistoryDto orderHistoryDto, string userId)
+    public async Task CreateOrderHistoryAsync(OrderHistoryDto orderHistoryDto, string userId,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(orderHistoryDto);
 
         var orderHistory = new OrderHistory
         {
+            OrderId = orderHistoryDto.OrderId,
             OrderDate = orderHistoryDto.OrderDate,
             TotalAmount = orderHistoryDto.TotalAmount,
             Status = Enum.Parse<OrderStatus>(orderHistoryDto.Status),
@@ -40,21 +42,25 @@ public class OrderHistoryService : IOrderHistoryService
         };
 
         _unitOfWork.OrderHistoryRepository.Add(orderHistory);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<OrderHistoryToReturnDto>> GetOrderHistoriesByUserIdAsync(string userId)
+    public async Task<IReadOnlyList<OrderHistoryToReturnDto>> GetOrderHistoriesByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
-        var orderHistories = await _unitOfWork.OrderHistoryRepository.GetOrderHistoryByUserIdAsync(userId);
+        var orderHistories = await _unitOfWork.OrderHistoryRepository.GetOrderHistoryByUserIdAsync(userId,
+            cancellationToken);
         if (orderHistories == null)
             return new List<OrderHistoryToReturnDto>();
 
         return _mapper.Map<IReadOnlyList<OrderHistoryToReturnDto>>(orderHistories);
     }
 
-    public async Task<OrderHistoryToReturnDto> GetOrderHistoryByIdAsync(Guid id, string userId)
+    public async Task<OrderHistoryToReturnDto> GetOrderHistoryByIdAsync(Guid id, string userId,
+        CancellationToken cancellationToken)
     {
-        var orderHistory = await _unitOfWork.OrderHistoryRepository.GetOrderHistoryForUserAsync(id, userId);
+        var orderHistory = await _unitOfWork.OrderHistoryRepository.GetOrderHistoryForUserAsync(id, userId,
+            cancellationToken);
         if (orderHistory == null)
         {
             throw new NotFoundException($"Order history with ID '{id}' not found.");
@@ -63,9 +69,10 @@ public class OrderHistoryService : IOrderHistoryService
         return _mapper.Map<OrderHistoryToReturnDto>(orderHistory);
     }
 
-    public async Task<IReadOnlyList<OrderHistoryToReturnDto>> GatAllOrderHistoriesAsync()
+    public async Task<IReadOnlyList<OrderHistoryToReturnDto>> GatAllOrderHistoriesAsync(
+        CancellationToken cancellationToken)
     {
-        var orderHistories = await _unitOfWork.OrderHistoryRepository.ListAllAsync();
+        var orderHistories = await _unitOfWork.OrderHistoryRepository.ListAllAsync(cancellationToken);
         return _mapper.Map<IReadOnlyList<OrderHistoryToReturnDto>>(orderHistories);
     }
 }

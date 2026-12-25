@@ -27,11 +27,12 @@ public class ClothingControllerTests
         // Arrange
         var clothingItemId = Guid.NewGuid();
         var clothingItemDto = new ClothingItemDto { Id = clothingItemId, Name = "Test Item" };
-        _mockClothingItemService.Setup(service => service.GetClothingItemById(clothingItemId))
+        _mockClothingItemService.Setup(service => service.GetClothingItemById(clothingItemId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(clothingItemDto);
 
         // Act
-        var result = await _controller.GetClothingItem(clothingItemId);
+        var result = await _controller.GetClothingItem(clothingItemId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -46,11 +47,12 @@ public class ClothingControllerTests
         var clothingSpecParams = new ClothingSpecParams();
         var clothingItems = new Pagination<ClothingItemDto>(1, 10, 1,
             new List<ClothingItemDto> { new ClothingItemDto { Id = Guid.NewGuid(), Name = "Test Item" } });
-        _mockClothingItemService.Setup(service => service.GetClothingItems(clothingSpecParams))
+        _mockClothingItemService.Setup(service => service.GetClothingItems(clothingSpecParams,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(clothingItems);
 
         // Act
-        var result = await _controller.GetClothingItems(clothingSpecParams);
+        var result = await _controller.GetClothingItems(clothingSpecParams, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -67,11 +69,11 @@ public class ClothingControllerTests
             new() { Id = Guid.NewGuid(), Name = "Test Brand" }
         };
 
-        _mockClothingItemService.Setup(service => service.GetClothingBrands())
+        _mockClothingItemService.Setup(service => service.GetClothingBrands(It.IsAny<CancellationToken>()))
             .ReturnsAsync(clothingBrandDtos);
 
         // Act
-        var result = await _controller.GetClothingBrandS();
+        var result = await _controller.GetClothingBrandS(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -80,4 +82,15 @@ public class ClothingControllerTests
         Assert.Equal(clothingBrandDtos[0].Name, returnValue[0].Name);
     }
 
+    [Fact]
+    public async Task GetClothingItems_PassesTheRequestTokenToTheService()
+    {
+        using var request = new CancellationTokenSource();
+        var clothingSpecParams = new ClothingSpecParams();
+
+        await _controller.GetClothingItems(clothingSpecParams, request.Token);
+
+        _mockClothingItemService.Verify(service => service.GetClothingItems(clothingSpecParams, request.Token),
+            Times.Once);
+    }
 }

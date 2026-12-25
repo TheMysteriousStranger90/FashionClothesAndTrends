@@ -12,6 +12,8 @@ import { DecimalPipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import {ToastService} from '../../core/services/toast.service';
+import {showUploadErrors} from '../../shared/upload-errors';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,7 @@ export class AddPhotoToClothingItemComponent implements OnInit {
   private shopService = inject(ShopService);
   private photosService = inject(PhotosService);
   private accountService = inject(AccountService);
+  private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
 
   clothingItems: ClothingItem[] = [];
@@ -46,6 +49,8 @@ export class AddPhotoToClothingItemComponent implements OnInit {
       autoUpload: false,
       maxFileSize: 10 * 1024 * 1024
     });
+
+    showUploadErrors(this.uploader, this.toast);
 
     this.uploader.onAfterAddingFile = (file) => {
       file.withCredentials = false;

@@ -35,7 +35,7 @@ FashionClothesAndTrends is a comprehensive web application designed to help user
 - Tests: xUnit, Moq, FluentAssertions 6
 
 **Frontend** (`src/ClientApp`)
-- Angular 22: standalone components, signals, built-in control flow, OnPush everywhere, lazy-loaded routes
+- Angular 22: standalone components, signals, zoneless change detection (no zone.js), built-in control flow, OnPush everywhere, lazy-loaded routes
 - Angular Material 3 theme built on design tokens, with light and dark colour schemes
 - Self-hosted Bodoni Moda and Hanken Grotesk fonts; Material Symbols icons loaded as a subset
 - Stripe.js card elements; Vitest for unit tests; esbuild application builder
@@ -83,6 +83,16 @@ The full list of settings is in `.env.example`. AutoMapper runs without a key bu
 
 The Stripe **publishable** key used by the browser is in `src/ClientApp/src/environments/*.ts`. It is safe to ship; the secret key stays on the server.
 
+#### Stripe webhook
+
+Orders become "Paid" only when Stripe calls `POST /api/payments/webhook`. In the Stripe Dashboard create an endpoint for `https://<your host>/api/payments/webhook` with:
+
+- API version `2026-12-16.endive`, or a later one ending in `.endive`: Stripe.net 53 rejects events from other release trains;
+- snapshot payloads (not thin events);
+- the events `payment_intent.succeeded` and `payment_intent.payment_failed`.
+
+Then put the endpoint's signing secret into `StripeSettings:WhSecret`. A rejected event is answered with 400 `payments.invalid-webhook`, and the log says why.
+
 ### Backend
 
 ```bash
@@ -121,6 +131,13 @@ The Web API now exposes the following production-focused observability endpoints
 - `/metrics`: Prometheus scrape endpoint backed by OpenTelemetry metrics
 
 For distributed tracing and metrics export to an external collector, configure `OpenTelemetry:Otlp:Endpoint`.
+
+## Background Jobs Dashboard
+
+The Hangfire dashboard is at `/jobs` and is open to administrators only. Sign in to the client as an administrator and choose **Admin → Background jobs**: the API exchanges the access token for a one-hour cookie that is valid for `/jobs` only. Opening `/jobs` directly without it returns 401, and signing out ends the session.
+
+The dashboard's "Back to site" link points to `/admin`; set `Hangfire:BackUrl` when the client lives at another address.
+
 ## Configuration
 ### Running the Application Fully in Docker
 
@@ -147,6 +164,28 @@ This will start all the services, including SQL Server and Redis, in Docker cont
 ![Image 31](Screenshots/ScreenExampleDocker1.png)
 ![Image 32](Screenshots/ScreenExampleDocker2.png)
 ![Image 33](Screenshots/ScreenExampleDocker3.png)
+
+### Production with TLS
+
+`docker-compose.prod.yml` publishes nginx only, on ports 80 and 443 (plus Prometheus and Grafana on their own ports). nginx redirects HTTP to HTTPS, ends TLS, serves the client and proxies `/api`, `/notify` and `/jobs` to the API, which listens on plain HTTP inside the private Docker network.
+
+1. Put `fullchain.pem` and `privkey.pem` from your certificate authority into `certs/prod` (ignored by git), or point `TLS_CERT_DIR` in `.env` at another folder.
+2. In `.env`, set `Cors__AllowedOrigins__0` to the public address of the shop, for example `https://shop.example.com`.
+3. Start the stack:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+After renewing the certificate, reload nginx without downtime:
+
+```bash
+docker compose -f docker-compose.prod.yml exec client nginx -s reload
+```
+
+The API takes the visitor's address and scheme from the `X-Forwarded-*` headers only when they come from `APP_NETWORK_SUBNET` (`172.30.0.0/24` by default). Change that variable if the range is already in use. If another proxy or CDN stands in front of nginx, nginx sees that proxy's address, so configure nginx's `real_ip` module for it; otherwise all visitors share one rate limit.
+
+nginx sends HSTS for one year, including subdomains. Make sure every subdomain works over HTTPS before you go live.
 
 ## Seeded accounts (local development only)
 
@@ -192,7 +231,7 @@ Contributions are welcome. Please fork the repository and create a pull request 
 
 ## Author
 
-Bohdan Harabadzhyu
+Bohdan Harabadzhyu (Bogdan Garabagiu)
 
 ## License
 
@@ -200,7 +239,7 @@ Bohdan Harabadzhyu
 
 ## YouTube Review
 <details>
-<summary>📺 Watch Video Review</summary>
+<summary>Watch Video Review</summary>
 
 [![YouTube](http://i.ytimg.com/vi/uSBj_Nvddto/hqdefault.jpg)](https://www.youtube.com/watch?v=uSBj_Nvddto)
 </details>

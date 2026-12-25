@@ -11,7 +11,7 @@ namespace FashionClothesAndTrends.Application.Services;
 internal static class BasketProducts
 {
     public static async Task<IReadOnlyDictionary<Guid, ClothingItem>> LoadAsync(IUnitOfWork unitOfWork,
-        IReadOnlyCollection<BasketItem> basketItems)
+        IReadOnlyCollection<BasketItem> basketItems, CancellationToken cancellationToken)
     {
         if (basketItems.Count == 0)
         {
@@ -25,7 +25,7 @@ internal static class BasketProducts
         }
 
         var ids = basketItems.Select(item => item.Id).Distinct().ToList();
-        var products = await unitOfWork.ClothingItemRepository.GetClothingItemsByIdsAsync(ids);
+        var products = await unitOfWork.ClothingItemRepository.GetClothingItemsByIdsAsync(ids, cancellationToken);
         var byId = products.ToDictionary(product => product.Id);
 
         var missing = ids.FirstOrDefault(id => !byId.ContainsKey(id));

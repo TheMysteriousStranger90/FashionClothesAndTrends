@@ -12,7 +12,7 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
     {
     }
 
-    public async Task<ClothingItem?> GetClothingByIdAsync(Guid id)
+    public async Task<ClothingItem?> GetClothingByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .Include(c => c.ClothingItemPhotos)
@@ -20,51 +20,54 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
             .Include(c => c.Ratings)
             .Include(c => c.Comments)
             .Include(c => c.FavoriteItems)
-            .FirstOrDefaultAsync(c => c.Id == id);
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetClothingAsync()
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingAsync(CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingBrand>> GetClothingBrandsAsync()
+    public async Task<IReadOnlyList<ClothingBrand>> GetClothingBrandsAsync(CancellationToken cancellationToken)
     {
-        return await Context.ClothingBrands.ToListAsync();
+        return await Context.ClothingBrands.ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetClothingByGenderAsync(Gender gender)
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingByGenderAsync(Gender gender,
+        CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .Where(c => c.Gender == gender)
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetClothingBySizeAsync(Size size)
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingBySizeAsync(Size size,
+        CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .Where(c => c.Size == size)
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetClothingByCategoryAsync(Category category)
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingByCategoryAsync(Category category,
+        CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .Where(c => c.Category == category)
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetClothingByFiltersAsync(Gender? gender = null, Size? size = null,
-        Category? category = null)
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingByFiltersAsync(Gender? gender, Size? size,
+        Category? category, CancellationToken cancellationToken)
     {
         var query = Context.ClothingItems.AsQueryable();
 
@@ -86,23 +89,24 @@ public class ClothingItemRepository : GenericRepository<ClothingItem>, IClothing
         return await query
             .Include(c => c.ClothingItemPhotos)
             .Include(c => c.ClothingBrand)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetAllClothingItemsAsync()
+    public async Task<IReadOnlyList<ClothingItem>> GetAllClothingItemsAsync(CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .Include(ci => ci.ClothingBrand)
             .Include(ci => ci.ClothingItemPhotos)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ClothingItem>> GetClothingItemsByIdsAsync(IReadOnlyCollection<Guid> ids)
+    public async Task<IReadOnlyList<ClothingItem>> GetClothingItemsByIdsAsync(IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken)
     {
         return await Context.ClothingItems
             .AsNoTracking()
             .Include(ci => ci.ClothingItemPhotos)
             .Where(ci => ids.Contains(ci.Id))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

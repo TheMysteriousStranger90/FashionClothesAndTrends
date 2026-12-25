@@ -53,9 +53,9 @@ public class AccountController : BaseApiController
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public async Task<ActionResult<UserDto>> Login(LoginDto loginDto)
+    public async Task<ActionResult<UserDto>> Login(LoginDto loginDto, CancellationToken cancellationToken)
     {
-        var user = await _authService.LoginAsync(loginDto);
+        var user = await _authService.LoginAsync(loginDto, cancellationToken);
         _logger.UserLoggedIn(user.Id);
 
         return Ok(user);
@@ -119,9 +119,9 @@ public class AccountController : BaseApiController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     // The response carries a fresh access token, so nothing may cache it.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public async Task<ActionResult<UserDto>> GetCurrentUser()
+    public async Task<ActionResult<UserDto>> GetCurrentUser(CancellationToken cancellationToken)
     {
-        return Ok(await _authService.FindByEmailFromClaims(User));
+        return Ok(await _authService.FindByEmailFromClaims(User, cancellationToken));
     }
 
     private static BadRequestException InvalidToken() =>

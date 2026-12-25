@@ -42,7 +42,12 @@ public class AutoMapperProfile : Profile
         CreateMap<ClothingItemPhoto, ClothingItemPhotoDto>();
         CreateMap<ClothingItemPhotoDto, ClothingItemPhoto>();
 
-        CreateMap<ShippingAddress, AddressDto>().ReverseMap();
+        // A saved address has no recipient of its own: it belongs to the account, so the owner's name fills it in.
+        CreateMap<ShippingAddress, AddressDto>()
+            .ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.User.FirstName))
+            .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.User.LastName));
+        // Not ReverseMap(): it would write the typed name back into the user's profile.
+        CreateMap<AddressDto, ShippingAddress>();
         CreateMap<AddressDto, AddressAggregate>();
         CreateMap<CustomerBasketDto, CustomerBasket>();
 
@@ -108,9 +113,11 @@ public class AutoMapperProfile : Profile
         CreateMap<AddressDto, AddressAggregate>().ReverseMap();
 
         CreateMap<OrderHistory, OrderHistoryDto>().ReverseMap();
-        CreateMap<OrderHistory, OrderHistoryToReturnDto>().ReverseMap();
+        // Payment changes the order, not its history entry, so the current status is read from the order.
+        CreateMap<OrderHistory, OrderHistoryToReturnDto>()
+            .ForMember(dest => dest.Status,
+                opt => opt.MapFrom(src => (src.Order != null ? src.Order.Status : src.Status).ToString()));
         CreateMap<OrderItemHistory, OrderItemHistoryDto>().ReverseMap();
-        CreateMap<OrderHistoryToReturnDto, OrderHistory>().ReverseMap();
 
         CreateMap<CreateCouponDto, Coupon>();
         CreateMap<Coupon, CouponDto>().ReverseMap();

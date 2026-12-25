@@ -47,7 +47,7 @@ public class CommentServiceTests
     public async Task AddCommentAsync_WhenCommentDtoIsNull_ShouldThrowArgumentNullException()
     {
         // Act
-        Func<Task> act = async () => await _sut.AddCommentAsync(null!, "user-1");
+        Func<Task> act = async () => await _sut.AddCommentAsync(null!, "user-1", CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<ArgumentNullException>();
@@ -61,7 +61,7 @@ public class CommentServiceTests
         _userManagerMock.Setup(m => m.FindByIdAsync("missing-user")).ReturnsAsync((User?)null);
 
         // Act
-        Func<Task> act = async () => await _sut.AddCommentAsync(dto, "missing-user");
+        Func<Task> act = async () => await _sut.AddCommentAsync(dto, "missing-user", CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>().WithMessage("*User not found*");
@@ -81,18 +81,20 @@ public class CommentServiceTests
             ClothingItemId = Guid.NewGuid()
         };
 
-        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(comment.Id)).ReturnsAsync(comment);
-        _unitOfWorkMock.Setup(u => u.UserRepository.GetUserByIdAsync(userId)).ReturnsAsync(user);
+        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(comment.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(comment);
+        _unitOfWorkMock.Setup(u => u.UserRepository.GetUserByIdAsync(userId,
+            It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _userManagerMock.Setup(m => m.IsInRoleAsync(user, "Administrator")).ReturnsAsync(false);
         _unitOfWorkMock.Setup(u => u.CommentRepository.RemoveCommentAsync(comment)).Returns(Task.CompletedTask);
-        _unitOfWorkMock.Setup(u => u.SaveAsync()).ReturnsAsync(1);
+        _unitOfWorkMock.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         // Act
-        await _sut.RemoveCommentAsync(comment.Id, userId);
+        await _sut.RemoveCommentAsync(comment.Id, userId, CancellationToken.None);
 
         // Assert
         _unitOfWorkMock.Verify(u => u.CommentRepository.RemoveCommentAsync(comment), Times.Once);
-        _unitOfWorkMock.Verify(u => u.SaveAsync(), Times.Once);
+        _unitOfWorkMock.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -108,14 +110,16 @@ public class CommentServiceTests
         };
         var admin = CreateUser("admin-user");
 
-        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(comment.Id)).ReturnsAsync(comment);
-        _unitOfWorkMock.Setup(u => u.UserRepository.GetUserByIdAsync("admin-user")).ReturnsAsync(admin);
+        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(comment.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(comment);
+        _unitOfWorkMock.Setup(u => u.UserRepository.GetUserByIdAsync("admin-user",
+            It.IsAny<CancellationToken>())).ReturnsAsync(admin);
         _userManagerMock.Setup(m => m.IsInRoleAsync(admin, "Administrator")).ReturnsAsync(true);
         _unitOfWorkMock.Setup(u => u.CommentRepository.RemoveCommentAsync(comment)).Returns(Task.CompletedTask);
-        _unitOfWorkMock.Setup(u => u.SaveAsync()).ReturnsAsync(1);
+        _unitOfWorkMock.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         // Act
-        await _sut.RemoveCommentAsync(comment.Id, "admin-user");
+        await _sut.RemoveCommentAsync(comment.Id, "admin-user", CancellationToken.None);
 
         // Assert
         _unitOfWorkMock.Verify(u => u.CommentRepository.RemoveCommentAsync(comment), Times.Once);
@@ -125,11 +129,11 @@ public class CommentServiceTests
     public async Task RemoveCommentAsync_WhenCommentNotFound_ShouldThrowNotFoundException()
     {
         // Arrange
-        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(It.IsAny<Guid>()))
+        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Comment?)null);
 
         // Act
-        Func<Task> act = async () => await _sut.RemoveCommentAsync(Guid.NewGuid(), "user-1");
+        Func<Task> act = async () => await _sut.RemoveCommentAsync(Guid.NewGuid(), "user-1", CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<NotFoundException>().WithMessage("*Comment not found*");
@@ -148,12 +152,15 @@ public class CommentServiceTests
         };
         var requester = CreateUser("requester-user");
 
-        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(comment.Id)).ReturnsAsync(comment);
-        _unitOfWorkMock.Setup(u => u.UserRepository.GetUserByIdAsync("requester-user")).ReturnsAsync(requester);
+        _unitOfWorkMock.Setup(u => u.CommentRepository.GetByIdAsync(comment.Id,
+            It.IsAny<CancellationToken>())).ReturnsAsync(comment);
+        _unitOfWorkMock.Setup(u => u.UserRepository.GetUserByIdAsync("requester-user",
+            It.IsAny<CancellationToken>())).ReturnsAsync(requester);
         _userManagerMock.Setup(m => m.IsInRoleAsync(requester, "Administrator")).ReturnsAsync(false);
 
         // Act
-        Func<Task> act = async () => await _sut.RemoveCommentAsync(comment.Id, "requester-user");
+        Func<Task> act = async () => await _sut.RemoveCommentAsync(comment.Id, "requester-user",
+            CancellationToken.None);
 
         // Assert
         await act.Should().ThrowAsync<ForbiddenException>();
@@ -171,12 +178,13 @@ public class CommentServiceTests
         };
         var dtos = comments.Select(c => new CommentDto { Text = c.Text, UserId = c.UserId }).ToList();
 
-        _unitOfWorkMock.Setup(u => u.CommentRepository.GetCommentsForClothingItemIdAsync(clothingItemId))
+        _unitOfWorkMock.Setup(u => u.CommentRepository.GetCommentsForClothingItemIdAsync(clothingItemId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(comments);
         _mapperMock.Setup(m => m.Map<IEnumerable<CommentDto>>(comments)).Returns(dtos);
 
         // Act
-        var result = await _sut.GetCommentsForClothingItemAsync(clothingItemId);
+        var result = await _sut.GetCommentsForClothingItemAsync(clothingItemId, CancellationToken.None);
 
         // Assert
         result.Should().HaveCount(2);
@@ -195,7 +203,7 @@ public class CommentServiceTests
         _mapperMock.Setup(m => m.Map<CommentDto>(It.IsAny<Comment>())).Returns(new CommentDto());
 
         // Act
-        await _sut.AddCommentAsync(dto, "caller");
+        await _sut.AddCommentAsync(dto, "caller", CancellationToken.None);
 
         // Assert
         saved.Should().NotBeNull();

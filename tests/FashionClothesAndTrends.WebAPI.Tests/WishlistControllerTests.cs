@@ -41,11 +41,11 @@ public class WishlistControllerTests
             new WishlistDto { Id = Guid.NewGuid(), Name = "Wishlist 1" },
             new WishlistDto { Id = Guid.NewGuid(), Name = "Wishlist 2" }
         };
-        _wishlistServiceMock.Setup(service => service.GetWishlistsByUserIdAsync(userId))
+        _wishlistServiceMock.Setup(service => service.GetWishlistsByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(wishlists);
 
         // Act
-        var result = await _controller.GetWishlistsByUserId();
+        var result = await _controller.GetWishlistsByUserId(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -59,11 +59,12 @@ public class WishlistControllerTests
         // Arrange
         var userId = "test_user_id";
         var wishlist = new WishlistDto { Id = Guid.NewGuid(), Name = "Wishlist 1" };
-        _wishlistServiceMock.Setup(service => service.GetWishlistByNameAsync(userId, "Wishlist 1"))
+        _wishlistServiceMock.Setup(service => service.GetWishlistByNameAsync(userId, "Wishlist 1",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(wishlist);
 
         // Act
-        var result = await _controller.GetWishlistByName("Wishlist 1");
+        var result = await _controller.GetWishlistByName("Wishlist 1", CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -77,11 +78,12 @@ public class WishlistControllerTests
         // Arrange
         var userId = "test_user_id";
         var wishlistName = "Wishlist 1";
-        _wishlistServiceMock.Setup(service => service.CreateWishlistAsync(userId, wishlistName))
+        _wishlistServiceMock.Setup(service => service.CreateWishlistAsync(userId, wishlistName,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(new WishlistDto { Id = Guid.NewGuid(), Name = wishlistName });
 
         // Act
-        var result = await _controller.CreateWishlist(wishlistName);
+        var result = await _controller.CreateWishlist(wishlistName, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkResult>(result);
@@ -93,11 +95,12 @@ public class WishlistControllerTests
     {
         // Arrange
         var wishlistId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId, "test_user_id"))
+        _wishlistServiceMock.Setup(service => service.DeleteWishlistAsync(wishlistId, "test_user_id",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
-        var result = await _controller.DeleteWishlist(wishlistId);
+        var result = await _controller.DeleteWishlist(wishlistId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
@@ -116,11 +119,12 @@ public class WishlistControllerTests
             ClothingItemId = clothingItemId,
             ClothingItemName = "Item 1"
         };
-        _wishlistServiceMock.Setup(service => service.AddItemToWishlistAsync(userId, clothingItemId, wishlistId))
+        _wishlistServiceMock.Setup(service => service.AddItemToWishlistAsync(userId, clothingItemId, wishlistId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(wishlistItem);
 
         // Act
-        var result = await _controller.AddItemToWishlist(wishlistId, clothingItemId);
+        var result = await _controller.AddItemToWishlist(wishlistId, clothingItemId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -134,11 +138,12 @@ public class WishlistControllerTests
         // Arrange
         var wishlistId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
-        _wishlistServiceMock.Setup(service => service.RemoveItemFromWishlistAsync(wishlistId, itemId, "test_user_id"))
+        _wishlistServiceMock.Setup(service => service.RemoveItemFromWishlistAsync(wishlistId, itemId, "test_user_id",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
-        var result = await _controller.RemoveItemFromWishlist(wishlistId, itemId);
+        var result = await _controller.RemoveItemFromWishlist(wishlistId, itemId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);

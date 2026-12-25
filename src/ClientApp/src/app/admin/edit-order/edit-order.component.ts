@@ -1,15 +1,16 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import {ToastService} from '../../core/services/toast.service';
 import {CheckoutService} from '../../checkout/checkout.service';
 import {OrdersService} from '../../orders/orders.service';
 import {DeliveryMethod} from '../../shared/models/delivery-method';
-import {Order, OrderItem, OrderUpdate} from '../../shared/models/order';
+import {Order, OrderUpdate} from '../../shared/models/order';
 import { MatSelect, MatOption } from '@angular/material/select';
 import { OrderStatusComponent } from '../../orders/order-status.component';
 import { MatButton } from '@angular/material/button';
 import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
-import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatFormField, MatHint, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
 @Component({
@@ -17,24 +18,38 @@ import { MatInput } from '@angular/material/input';
     selector: 'app-edit-order',
     templateUrl: './edit-order.component.html',
     styleUrls: ['./edit-order.component.sass'],
-    imports: [ReactiveFormsModule, MatButton, MatFormField, MatLabel, MatError, MatInput, MatSelect, MatOption, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
+    imports: [ReactiveFormsModule, MatButton, MatFormField, MatHint, MatLabel, MatError, MatInput, MatSelect, MatOption, OrderStatusComponent, CurrencyPipe, DatePipe, SlicePipe]
 })
 export class EditOrderComponent implements OnInit {
   private ordersService = inject(OrdersService);
   private fb = inject(FormBuilder);
   private checkoutService = inject(CheckoutService);
   private toast = inject(ToastService);
-  // Rewritten with signals in the admin redesign; until then async results must mark the view dirty.
-  private cdr = inject(ChangeDetectorRef);
 
-  orders: Order[] = [];
-  selectedOrder: Order | null = null;
-  editOrderForm: FormGroup;
-  protected readonly statuses = [
-    {value: 'Pending', label: 'Awaiting payment'},
-    {value: 'PaymentReceived', label: 'Paid'},
-    {value: 'PaymentFailed', label: 'Payment failed'}
-  ];
+  readonly orders = signal<Order[]>([]);
+  readonly selectedOrder = signal<Order | null>(null);
+  readonly deliveryMethods = signal<DeliveryMethod[]>([]);
+
+  /** Only what an administrator may change. The status comes from Stripe, the amounts from what was bought. */
+  readonly editOrderForm: FormGroup = this.fb.group({
+    deliveryMethodId: ['', Validators.required],
+    shipToAddress: this.fb.group({
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
+      country: ['', Validators.required],
+      city: ['', Validators.required],
+      state: ['', Validators.required],
+      addressLine: ['', Validators.required],
+      postalCode: ['', Validators.required]
+    })
+  });
+
+  private readonly deliveryMethodId = toSignal<string>(this.editOrderForm.get('deliveryMethodId')!.valueChanges);
+  /** The price of the delivery chosen in the form, so the total shows the effect before saving. */
+  protected readonly deliveryPrice = computed(() =>
+    this.deliveryMethods().find(method => method.id === this.deliveryMethodId())?.price
+    ?? this.selectedOrder()?.shippingPrice ?? 0);
+
   protected readonly addressFields = [
     {name: 'firstName', label: 'First name', wide: false},
     {name: 'lastName', label: 'Last name', wide: false},
@@ -44,135 +59,46 @@ export class EditOrderComponent implements OnInit {
     {name: 'postalCode', label: 'Postal code', wide: false},
     {name: 'country', label: 'Country', wide: false}
   ];
-  deliveryMethods: DeliveryMethod[] = [];
-  initialSubtotal: number = 0
-
-  constructor() {
-    this.editOrderForm = this.fb.group({
-      deliveryMethodId: ['', Validators.required],
-      shipToAddress: this.fb.group({
-        firstName: ['', Validators.required],
-        lastName: ['', Validators.required],
-        country: ['', Validators.required],
-        city: ['', Validators.required],
-        state: ['', Validators.required],
-        addressLine: ['', Validators.required],
-        postalCode: ['', Validators.required]
-      }),
-      orderItems: this.fb.array([]),
-      status: ['', Validators.required],
-      subtotal: [0, Validators.required]
-    });
-  }
 
   ngOnInit(): void {
     this.loadAllOrders();
-    this.loadDeliveryMethods();
+    this.checkoutService.getDeliveryMethods().subscribe(methods => this.deliveryMethods.set(methods));
   }
 
   loadAllOrders(): void {
-    this.ordersService.getAllOrders().subscribe({
-      next: (orders) => {
-        this.orders = orders;
-        this.cdr.markForCheck();
-      }
-    });
-
-    this.editOrderForm.get('deliveryMethodId')!.valueChanges.subscribe(() => {
-      this.updateSubtotal();
-    });
-  }
-
-  updateSubtotal(): void {
-    const orderItems = this.orderItems.controls;
-    let subtotal = 0;
-
-    orderItems.forEach((item) => {
-      const price = item.get('price')!.value;
-      const quantity = item.get('quantity')!.value;
-      if (price && quantity) {
-        subtotal += price * quantity;
-      }
-    });
-
-    const selectedDeliveryMethodId = this.editOrderForm.get('deliveryMethodId')!.value;
-    const selectedDeliveryMethod = this.deliveryMethods.find(
-      (method) => method.id === selectedDeliveryMethodId
-    );
-
-    if (selectedDeliveryMethod) {
-      subtotal += selectedDeliveryMethod.price;
-    }
-
-    this.editOrderForm.get('subtotal')!.setValue(subtotal, { emitEvent: false });
-  }
-
-  get orderItems(): FormArray {
-    return this.editOrderForm.get('orderItems') as FormArray;
-  }
-
-  loadDeliveryMethods(): void {
-    this.checkoutService.getDeliveryMethods().subscribe({
-      next: (methods) => {
-        this.deliveryMethods = methods;
-        this.cdr.markForCheck();
-      }
-    });
+    this.ordersService.getAllOrders().subscribe(orders => this.orders.set(orders));
   }
 
   selectOrder(order: Order): void {
-    this.selectedOrder = order;
-    const deliveryMethod = this.deliveryMethods.find(dm => dm.shortName === order.deliveryMethod);
-    const deliveryMethodId = deliveryMethod ? deliveryMethod.id : '';
-
-    this.initialSubtotal = order.subtotal;
-
-    this.editOrderForm.patchValue({
-      ...order,
-      deliveryMethodId
+    this.selectedOrder.set(order);
+    this.editOrderForm.reset({
+      shipToAddress: order.shipToAddress,
+      deliveryMethodId: this.deliveryMethods().find(method => method.shortName === order.deliveryMethod)?.id ?? ''
     });
 
-    this.setOrderItems(order.orderItems);
+    // A disabled control is left out of the form's value, so the API gets the address alone.
+    const delivery = this.editOrderForm.get('deliveryMethodId')!;
+    if (this.isPaid(order)) delivery.disable({emitEvent: false});
+    else delivery.enable({emitEvent: false});
   }
 
-  setOrderItems(orderItems: OrderItem[]): void {
-    const orderItemsFormArray = this.editOrderForm.get('orderItems') as FormArray;
-
-    while (orderItemsFormArray.length) {
-      orderItemsFormArray.removeAt(0);
-    }
-
-    orderItems.forEach((item) => {
-      orderItemsFormArray.push(
-        this.fb.group({
-          clothingItemId: [item.clothingItemId, Validators.required],
-          clothingItemName: [item.clothingItemName, Validators.required],
-          price: [item.price, Validators.required],
-          quantity: [item.quantity, Validators.required],
-        })
-      );
-    });
-
-    this.updateSubtotal();
+  /** The buyer has paid for this delivery; the API refuses to change it. */
+  protected isPaid(order: Order): boolean {
+    return order.status === 'PaymentReceived';
   }
 
   updateOrder(): void {
-    if (this.selectedOrder && this.editOrderForm.valid) {
-      const updatedOrder: OrderUpdate = this.editOrderForm.value;
+    const order = this.selectedOrder();
+    if (!order || this.editOrderForm.invalid) return;
 
-      this.ordersService.updateUserOrder(this.selectedOrder.id, updatedOrder).subscribe({
-        next: (order) => {
-          this.toast.success('Order updated successfully');
-          this.loadAllOrders();
-          this.selectedOrder = null;
-          this.cdr.markForCheck();
-        }
-      });
-    }
+    this.ordersService.updateUserOrder(order.id, this.editOrderForm.value as OrderUpdate).subscribe(() => {
+      this.toast.success('Order updated successfully');
+      this.loadAllOrders();
+      this.selectedOrder.set(null);
+    });
   }
 
   cancelEdit(): void {
-    this.selectedOrder = null;
-    this.editOrderForm.reset();
+    this.selectedOrder.set(null);
   }
 }

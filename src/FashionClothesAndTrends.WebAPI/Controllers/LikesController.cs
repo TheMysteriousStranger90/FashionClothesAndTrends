@@ -17,40 +17,42 @@ public class LikesController : BaseApiController
     }
 
     [HttpPost]
-    public async Task<ActionResult> AddLikeDislike(LikeDislikeDto likeDislikeDto)
+    public async Task<ActionResult> AddLikeDislike(LikeDislikeDto likeDislikeDto, CancellationToken cancellationToken)
     {
-        await _likeDislikeService.AddLikeDislikeAsync(likeDislikeDto, User.GetUserId());
+        await _likeDislikeService.AddLikeDislikeAsync(likeDislikeDto, User.GetUserId(), cancellationToken);
         return Ok();
     }
 
     [HttpDelete("{likeDislikeId}")]
-    public async Task<ActionResult> RemoveLikeDislike(Guid likeDislikeId)
+    public async Task<ActionResult> RemoveLikeDislike(Guid likeDislikeId, CancellationToken cancellationToken)
     {
-        await _likeDislikeService.RemoveLikeDislikeAsync(likeDislikeId, User.GetUserId());
+        await _likeDislikeService.RemoveLikeDislikeAsync(likeDislikeId, User.GetUserId(), cancellationToken);
         return NoContent();
     }
 
     [HttpGet("users/{userId}")]
-    public async Task<ActionResult<IEnumerable<LikeDislikeDto>>> GetLikesDislikesByUserId(string userId)
+    public async Task<ActionResult<IEnumerable<LikeDislikeDto>>> GetLikesDislikesByUserId(string userId,
+        CancellationToken cancellationToken)
     {
-        return Ok(await _likeDislikeService.GetLikesDislikesByUserIdAsync(userId));
+        return Ok(await _likeDislikeService.GetLikesDislikesByUserIdAsync(userId, cancellationToken));
     }
 
     [HttpGet("comments/{commentId}")]
-    public async Task<ActionResult<IEnumerable<LikeDislikeDto>>> GetLikesDislikesByCommentId(Guid commentId)
+    public async Task<ActionResult<IEnumerable<LikeDislikeDto>>> GetLikesDislikesByCommentId(Guid commentId,
+        CancellationToken cancellationToken)
     {
-        return Ok(await _likeDislikeService.GetLikesDislikesByCommentIdAsync(commentId));
+        return Ok(await _likeDislikeService.GetLikesDislikesByCommentIdAsync(commentId, cancellationToken));
     }
 
     [HttpGet("comments/{commentId}/likes")]
-    public async Task<ActionResult<int>> GetLikesCount(Guid commentId)
+    public async Task<ActionResult<int>> GetLikesCount(Guid commentId, CancellationToken cancellationToken)
     {
-        return Ok(await _likeDislikeService.CountLikesAsync(commentId));
+        return Ok(await _likeDislikeService.CountLikesAsync(commentId, cancellationToken));
     }
 
     [HttpGet("comments/{commentId}/dislikes")]
-    public async Task<ActionResult<int>> GetDislikesCount(Guid commentId)
+    public async Task<ActionResult<int>> GetDislikesCount(Guid commentId, CancellationToken cancellationToken)
     {
-        return Ok(await _likeDislikeService.CountDislikesAsync(commentId));
+        return Ok(await _likeDislikeService.CountDislikesAsync(commentId, cancellationToken));
     }
 }

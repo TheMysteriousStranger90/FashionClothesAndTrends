@@ -18,15 +18,17 @@ public class NotificationService : INotificationService
         _mapper = mapper;
     }
 
-    public async Task AddNotificationAsync(Notification notification)
+    public async Task AddNotificationAsync(Notification notification, CancellationToken cancellationToken)
     {
         await _unitOfWork.NotificationRepository.AddNotificationAsync(notification);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<NotificationDto>> GetNotificationsByUserIdAsync(string userId)
+    public async Task<IEnumerable<NotificationDto>> GetNotificationsByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
-        var notifications = await _unitOfWork.NotificationRepository.GetNotificationsByUserIdAsync(userId);
+        var notifications = await _unitOfWork.NotificationRepository.GetNotificationsByUserIdAsync(userId,
+            cancellationToken);
 
         if (notifications == null || !notifications.Any())
             return Enumerable.Empty<NotificationDto>();
@@ -34,9 +36,11 @@ public class NotificationService : INotificationService
         return _mapper.Map<IEnumerable<NotificationDto>>(notifications);
     }
 
-    public async Task<IEnumerable<NotificationDto>> GetUnreadNotificationsByUserIdAsync(string userId)
+    public async Task<IEnumerable<NotificationDto>> GetUnreadNotificationsByUserIdAsync(string userId,
+        CancellationToken cancellationToken)
     {
-        var notifications = await _unitOfWork.NotificationRepository.GetUnreadNotificationsByUserIdAsync(userId);
+        var notifications = await _unitOfWork.NotificationRepository.GetUnreadNotificationsByUserIdAsync(userId,
+            cancellationToken);
 
         if (notifications == null || !notifications.Any())
             return Enumerable.Empty<NotificationDto>();
@@ -44,9 +48,10 @@ public class NotificationService : INotificationService
         return _mapper.Map<IEnumerable<NotificationDto>>(notifications);
     }
 
-    public async Task MarkNotificationAsReadAsync(string userId, Guid notificationId)
+    public async Task MarkNotificationAsReadAsync(string userId, Guid notificationId,
+        CancellationToken cancellationToken)
     {
-        var notification = await _unitOfWork.NotificationRepository.GetByIdAsync(notificationId);
+        var notification = await _unitOfWork.NotificationRepository.GetByIdAsync(notificationId, cancellationToken);
 
         if (notification == null || notification.UserId != userId)
         {
@@ -54,6 +59,6 @@ public class NotificationService : INotificationService
         }
 
         notification.IsRead = true;
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 }

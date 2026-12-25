@@ -27,7 +27,7 @@ public class CommentsControllerTests
         var commentDto = new CommentDto { Id = Guid.NewGuid(), Text = "Test comment", UserId = "test_user" };
 
         // Act
-        var result = await _controller.AddComment(commentDto);
+        var result = await _controller.AddComment(commentDto, CancellationToken.None);
 
         // Assert
         Assert.IsType<OkResult>(result);
@@ -43,11 +43,12 @@ public class CommentsControllerTests
             new CommentDto { Id = Guid.NewGuid(), Text = "Test comment 1", UserId = "test_user" },
             new CommentDto { Id = Guid.NewGuid(), Text = "Test comment 2", UserId = "test_user" }
         };
-        _commentServiceMock.Setup(service => service.GetCommentsForClothingItemAsync(clothingItemId))
+        _commentServiceMock.Setup(service => service.GetCommentsForClothingItemAsync(clothingItemId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(comments);
 
         // Act
-        var result = await _controller.GetCommentsForClothingItem(clothingItemId);
+        var result = await _controller.GetCommentsForClothingItem(clothingItemId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -65,11 +66,11 @@ public class CommentsControllerTests
             new CommentDto { Id = Guid.NewGuid(), Text = "Test comment 1", UserId = userId },
             new CommentDto { Id = Guid.NewGuid(), Text = "Test comment 2", UserId = userId }
         };
-        _commentServiceMock.Setup(service => service.GetCommentsByUserIdAsync(userId))
+        _commentServiceMock.Setup(service => service.GetCommentsByUserIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(comments);
 
         // Act
-        var result = await _controller.GetCommentsByUserId(userId);
+        var result = await _controller.GetCommentsByUserId(userId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -82,8 +83,8 @@ public class CommentsControllerTests
     {
         var dto = new CommentDto { Text = "Nice", UserId = "someone-else" };
 
-        await _controller.AddComment(dto);
+        await _controller.AddComment(dto, CancellationToken.None);
 
-        _commentServiceMock.Verify(s => s.AddCommentAsync(dto, "user-1"), Times.Once);
+        _commentServiceMock.Verify(s => s.AddCommentAsync(dto, "user-1", It.IsAny<CancellationToken>()), Times.Once);
     }
 }

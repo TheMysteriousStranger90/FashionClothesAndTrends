@@ -17,25 +17,27 @@ public class RatingService : IRatingService
         _mapper = mapper;
     }
 
-    public async Task AddRatingAsync(RatingDto ratingDto, string userId)
+    public async Task AddRatingAsync(RatingDto ratingDto, string userId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ratingDto);
 
         var rating = _mapper.Map<Rating>(ratingDto);
         // The rater comes from the access token, never from the request body.
         rating.UserId = userId;
-        await _unitOfWork.RatingRepository.AddRatingToClothingItemAsync(rating);
-        await _unitOfWork.SaveAsync();
+        await _unitOfWork.RatingRepository.AddRatingToClothingItemAsync(rating, cancellationToken);
+        await _unitOfWork.SaveAsync(cancellationToken);
     }
 
-    public async Task<double?> GetAverageRatingAsync(Guid clothingItemId)
+    public async Task<double?> GetAverageRatingAsync(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        return await _unitOfWork.RatingRepository.GetAverageRatingByClothingItemIdAsync(clothingItemId);
+        return await _unitOfWork.RatingRepository.GetAverageRatingByClothingItemIdAsync(clothingItemId,
+            cancellationToken);
     }
 
-    public async Task<RatingDto?> GetUserRatingAsync(string userId, Guid clothingItemId)
+    public async Task<RatingDto?> GetUserRatingAsync(string userId, Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
-        var rating = await _unitOfWork.RatingRepository.GetUserRatingAsync(userId, clothingItemId);
+        var rating = await _unitOfWork.RatingRepository.GetUserRatingAsync(userId, clothingItemId, cancellationToken);
         return rating != null ? _mapper.Map<RatingDto>(rating) : null;
     }
 }

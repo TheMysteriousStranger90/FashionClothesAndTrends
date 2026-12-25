@@ -1,5 +1,5 @@
 <h1 class="admin-title">Orders</h1>
-<p class="admin-lede">Pick an order to change its delivery address, delivery method or status.</p>
+<p class="admin-lede">Pick an order to change its delivery address or, until it is paid, its delivery method. The payment status comes from Stripe.</p>
 
 <div class="data-table-wrap admin-section">
   <table class="data-table">
@@ -10,8 +10,8 @@
       </tr>
     </thead>
     <tbody>
-      @for (order of orders; track order.id) {
-        <tr [class.is-selected]="order === selectedOrder">
+      @for (order of orders(); track order.id) {
+        <tr [class.is-selected]="order === selectedOrder()">
           <td><code>{{ order.id | slice: 0 : 8 }}</code></td>
           <td>{{ order.buyerEmail }}</td>
           <td class="nowrap">{{ order.orderDate | date: 'd MMM y, HH:mm' }}</td>
@@ -26,9 +26,10 @@
   </table>
 </div>
 
-@if (selectedOrder; as order) {
+@if (selectedOrder(); as order) {
   <section class="admin-section" aria-labelledby="edit-title">
     <h2 id="edit-title" class="admin-section__title">Order {{ order.id | slice: 0 : 8 }} for {{ order.buyerEmail }}</h2>
+    <p class="edit__status">Payment: <app-order-status [status]="order.status"/></p>
 
     <form [formGroup]="editOrderForm" (ngSubmit)="updateOrder()">
       <div class="admin-form" formGroupName="shipToAddress">
@@ -45,22 +46,13 @@
         <mat-form-field appearance="outline">
           <mat-label>Delivery</mat-label>
           <mat-select formControlName="deliveryMethodId">
-            @for (method of deliveryMethods; track method.id) {
+            @for (method of deliveryMethods(); track method.id) {
               <mat-option [value]="method.id">{{ method.shortName }}, {{ method.price | currency }}</mat-option>
             }
           </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status">
-            @for (status of statuses; track status.value) {
-              <mat-option [value]="status.value">{{ status.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Subtotal, $</mat-label>
-          <input matInput formControlName="subtotal" type="number" min="0" step="0.01">
+          @if (isPaid(order)) {
+            <mat-hint>Fixed once the order is paid</mat-hint>
+          }
         </mat-form-field>
       </div>
 
@@ -68,15 +60,20 @@
         <table class="data-table">
           <thead><tr><th scope="col">Product</th><th scope="col" class="num">Price</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Total</th></tr></thead>
           <tbody>
-            @for (item of orderItems.controls; track $index) {
+            @for (item of order.orderItems; track $index) {
               <tr>
-                <td>{{ item.get('clothingItemName')?.value }}</td>
-                <td class="num">{{ item.get('price')?.value | currency }}</td>
-                <td class="num">{{ item.get('quantity')?.value }}</td>
-                <td class="num">{{ item.get('price')?.value * item.get('quantity')?.value | currency }}</td>
+                <td>{{ item.clothingItemName }}</td>
+                <td class="num">{{ item.price | currency }}</td>
+                <td class="num">{{ item.quantity }}</td>
+                <td class="num">{{ item.price * item.quantity | currency }}</td>
               </tr>
             }
           </tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="3">Subtotal</th><td class="num">{{ order.subtotal | currency }}</td></tr>
+            <tr><th scope="row" colspan="3">Delivery</th><td class="num">{{ deliveryPrice() | currency }}</td></tr>
+            <tr><th scope="row" colspan="3">Total</th><td class="num">{{ order.subtotal + deliveryPrice() | currency }}</td></tr>
+          </tfoot>
         </table>
       </div>
 

@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
-
 namespace FashionClothesAndTrends.Domain.Entities.OrderAggregate;
 
 public class ClothingItemOrdered
@@ -13,15 +11,13 @@ public class ClothingItemOrdered
     {
         ClothingItemId = clothingItemId;
         ClothingItemName = clothingItemName;
-        ClothingItemPhotos = clothingItemPhotos;
+        MainPictureUrl = clothingItemPhotos.FirstOrDefault(p => p.IsMain)?.Url
+                         ?? clothingItemPhotos.FirstOrDefault()?.Url;
     }
 
     public Guid ClothingItemId { get; set; }
     public string ClothingItemName { get; set; } = null!;
 
-    [NotMapped] public ICollection<ClothingItemPhoto> ClothingItemPhotos { get; set; } = [];
-
-    [NotMapped]
-    public string? MainPictureUrl => ClothingItemPhotos.FirstOrDefault(p => p.IsMain)?.Url
-                                     ?? ClothingItemPhotos.FirstOrDefault()?.Url;
+    /// <summary>The picture at the time of purchase; it stays with the order when the product changes.</summary>
+    public string? MainPictureUrl { get; set; }
 }

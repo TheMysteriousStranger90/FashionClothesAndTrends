@@ -1,6 +1,6 @@
 import {MatStepperPrevious} from '@angular/material/stepper';
 import {environment} from '../../../environments/environment';
-import { Component, ElementRef, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject, input, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ChangeDetectionStrategy, WritableSignal, inject, input, signal, viewChild } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {NavigationExtras, Router} from '@angular/router';
 import {Address} from '../../shared/models/address';
@@ -35,7 +35,6 @@ export class CheckoutPaymentComponent implements OnInit {
   private checkoutService = inject(CheckoutService);
   private toast = inject(ToastService);
   private router = inject(Router);
-  private cdr = inject(ChangeDetectorRef);
 
   readonly checkoutForm = input<FormGroup>(new FormGroup({}));
   readonly cardNumberElement = viewChild<ElementRef>('cardNumber');
@@ -45,11 +44,11 @@ export class CheckoutPaymentComponent implements OnInit {
   cardNumber?: StripeCardNumberElement;
   cardExpiry?: StripeCardExpiryElement;
   cardCvc?: StripeCardCvcElement;
-  cardNumberComplete = false;
-  cardExpiryComplete = false;
-  cardCvcComplete = false;
-  cardErrors: any;
-  loading = false;
+  readonly cardNumberComplete = signal(false);
+  readonly cardExpiryComplete = signal(false);
+  readonly cardCvcComplete = signal(false);
+  readonly cardErrors = signal<string | null>(null);
+  readonly loading = signal(false);
 
   ngOnInit(): void {
     loadStripe(environment.stripePublishableKey).then(stripe => {
@@ -58,29 +57,22 @@ export class CheckoutPaymentComponent implements OnInit {
       if (elements) {
         this.cardNumber = elements.create('cardNumber', {style: this.cardStyle()});
         this.cardNumber.mount(this.cardNumberElement()?.nativeElement);
-        this.cardNumber.on('change', event => {
-          this.cardNumberComplete = event.complete;
-          this.cardErrors = event.error ? event.error.message : null;
-          this.cdr.markForCheck();
-        });
+        this.cardNumber.on('change', event => this.onCardChange(event, this.cardNumberComplete));
 
         this.cardExpiry = elements.create('cardExpiry', {style: this.cardStyle()});
         this.cardExpiry.mount(this.cardExpiryElement()?.nativeElement);
-        this.cardExpiry.on('change', event => {
-          this.cardExpiryComplete = event.complete;
-          this.cardErrors = event.error ? event.error.message : null;
-          this.cdr.markForCheck();
-        });
+        this.cardExpiry.on('change', event => this.onCardChange(event, this.cardExpiryComplete));
 
         this.cardCvc = elements.create('cardCvc', {style: this.cardStyle()});
         this.cardCvc.mount(this.cardCvcElement()?.nativeElement);
-        this.cardCvc.on('change', event => {
-          this.cardCvcComplete = event.complete;
-          this.cardErrors = event.error ? event.error.message : null;
-          this.cdr.markForCheck();
-        });
+        this.cardCvc.on('change', event => this.onCardChange(event, this.cardCvcComplete));
       }
     });
+  }
+
+  private onCardChange(event: {complete: boolean; error?: {message: string}}, complete: WritableSignal<boolean>): void {
+    complete.set(event.complete);
+    this.cardErrors.set(event.error?.message ?? null);
   }
 
   /** Stripe renders the card fields in its own iframes, so they get the theme's colours and font explicitly. */
@@ -107,17 +99,17 @@ export class CheckoutPaymentComponent implements OnInit {
   }
 
   get paymentFormComplete() {
-    return  this.cardNumberComplete
-      && this.cardExpiryComplete
-      && this.cardCvcComplete
+    return this.cardNumberComplete()
+      && this.cardExpiryComplete()
+      && this.cardCvcComplete()
       && !!this.checkoutForm().get('paymentForm')?.valid;
   }
 
   async submitOrder() {
-    this.loading = true;
-    const basket = this.basketService.getCurrentBasketValue();
-    if (!basket) throw new Error('cannot get basket');
+    this.loading.set(true);
     try {
+      const basket = this.basketService.getCurrentBasketValue();
+      if (!basket) throw new Error('Your basket is empty.');
       const createdOrder = await this.createOrder(basket);
       const paymentResult = await this.confirmPaymentWithStripe(basket);
       if (paymentResult.paymentIntent) {
@@ -130,7 +122,7 @@ export class CheckoutPaymentComponent implements OnInit {
     } catch (error: any) {
       this.toast.error(error.message);
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 

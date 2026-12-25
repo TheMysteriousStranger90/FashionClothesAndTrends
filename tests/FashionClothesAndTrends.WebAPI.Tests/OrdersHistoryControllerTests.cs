@@ -26,11 +26,12 @@ public class OrdersHistoryControllerTests
         var orderId = Guid.NewGuid();
         var orderHistory = new OrderHistoryToReturnDto
         { Id = orderId, TotalAmount = 100, Status = OrderStatus.Pending.ToString() };
-        _orderHistoryServiceMock.Setup(service => service.GetOrderHistoryByIdAsync(orderId, "user-1"))
+        _orderHistoryServiceMock.Setup(service => service.GetOrderHistoryByIdAsync(orderId, "user-1",
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(orderHistory);
 
         // Act
-        var result = await _controller.GetOrderHistoryById(orderId);
+        var result = await _controller.GetOrderHistoryById(orderId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -49,11 +50,11 @@ public class OrdersHistoryControllerTests
             new OrderHistoryToReturnDto
                 { Id = Guid.NewGuid(), TotalAmount = 200, Status = OrderStatus.PaymentReceived.ToString() }
         };
-        _orderHistoryServiceMock.Setup(service => service.GatAllOrderHistoriesAsync())
+        _orderHistoryServiceMock.Setup(service => service.GatAllOrderHistoriesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(orderHistories);
 
         // Act
-        var result = await _controller.GetAllOrderHistories();
+        var result = await _controller.GetAllOrderHistories(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);

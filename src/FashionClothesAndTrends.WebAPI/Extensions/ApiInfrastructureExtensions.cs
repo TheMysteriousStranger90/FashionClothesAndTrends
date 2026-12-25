@@ -6,6 +6,7 @@ using FashionClothesAndTrends.Application.Exceptions;
 using FashionClothesAndTrends.WebAPI.Errors;
 using Hangfire;
 using Hangfire.SqlServer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.ResponseCompression;
 
@@ -20,6 +21,8 @@ public static class ApiInfrastructureExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
+        services.AddConfiguredForwardedHeaders(configuration);
+        services.AddConfiguredHsts();
         services.AddConfiguredProblemDetails();
         services.AddHttpContextAccessor();
 
@@ -29,6 +32,50 @@ public static class ApiInfrastructureExtensions
         services.AddConfiguredApiVersioning();
         services.AddConfiguredHangfire(configuration);
         services.AddResponseCaching();
+
+        return services;
+    }
+
+    public static IServiceCollection AddConfiguredForwardedHeaders(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var knownNetworks = (configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+            .Where(network => !string.IsNullOrWhiteSpace(network))
+            .Select(System.Net.IPNetwork.Parse)
+            .ToArray();
+
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            // One hop: nginx. Entries a client adds to the chain itself are never read.
+            options.ForwardLimit = 1;
+
+            // Nothing configured keeps the default, which trusts loopback only.
+            if (knownNetworks.Length == 0)
+            {
+                return;
+            }
+
+            options.KnownProxies.Clear();
+            options.KnownIPNetworks.Clear();
+            foreach (var network in knownNetworks)
+            {
+                options.KnownIPNetworks.Add(network);
+            }
+        });
+
+        return services;
+    }
+
+    public static IServiceCollection AddConfiguredHsts(this IServiceCollection services)
+    {
+        // No "preload": joining the browsers' built-in list is hard to undo and is the domain owner's call.
+        services.AddHsts(options =>
+        {
+            options.MaxAge = TimeSpan.FromDays(365);
+            options.IncludeSubDomains = true;
+        });
 
         return services;
     }
@@ -196,6 +243,8 @@ public static class ApiInfrastructureExtensions
             .UseSqlServerStorage(sqlConnectionString));
 
         services.AddHangfireServer();
+        // The dashboard checks an antiforgery token on its commands only when this service is registered.
+        services.AddAntiforgery();
 
         return services;
     }

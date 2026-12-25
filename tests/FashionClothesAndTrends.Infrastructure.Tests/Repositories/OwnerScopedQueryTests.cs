@@ -29,7 +29,8 @@ public class OwnerScopedQueryTests : IDisposable
     {
         var wishlist = await SeedWishlistAsync(Alice);
 
-        var result = await new WishlistRepository(_context).GetWishlistForUserAsync(wishlist.Id, Alice);
+        var result = await new WishlistRepository(_context).GetWishlistForUserAsync(wishlist.Id, Alice,
+            CancellationToken.None);
 
         result.Should().NotBeNull();
         result!.Id.Should().Be(wishlist.Id);
@@ -40,7 +41,8 @@ public class OwnerScopedQueryTests : IDisposable
     {
         var wishlist = await SeedWishlistAsync(Alice);
 
-        var result = await new WishlistRepository(_context).GetWishlistForUserAsync(wishlist.Id, Bob);
+        var result = await new WishlistRepository(_context).GetWishlistForUserAsync(wishlist.Id, Bob,
+            CancellationToken.None);
 
         result.Should().BeNull();
     }
@@ -60,8 +62,8 @@ public class OwnerScopedQueryTests : IDisposable
         await _context.SaveChangesAsync();
         var repository = new OrderHistoryRepository(_context);
 
-        var forOwner = await repository.GetOrderHistoryForUserAsync(history.Id, Alice);
-        var forOther = await repository.GetOrderHistoryForUserAsync(history.Id, Bob);
+        var forOwner = await repository.GetOrderHistoryForUserAsync(history.Id, Alice, CancellationToken.None);
+        var forOther = await repository.GetOrderHistoryForUserAsync(history.Id, Bob, CancellationToken.None);
 
         forOwner.Should().NotBeNull();
         forOther.Should().BeNull();

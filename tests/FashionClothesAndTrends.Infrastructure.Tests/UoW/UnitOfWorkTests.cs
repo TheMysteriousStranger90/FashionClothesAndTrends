@@ -161,7 +161,7 @@ public class UnitOfWorkTests : IDisposable
         _context.ClothingBrands.Add(brand);
 
         // Act
-        var result = await _sut.SaveAsync();
+        var result = await _sut.SaveAsync(CancellationToken.None);
 
         // Assert
         result.Should().Be(1);
@@ -178,7 +178,7 @@ public class UnitOfWorkTests : IDisposable
         );
 
         // Act
-        var result = await _sut.SaveAsync();
+        var result = await _sut.SaveAsync(CancellationToken.None);
 
         // Assert
         result.Should().Be(2);

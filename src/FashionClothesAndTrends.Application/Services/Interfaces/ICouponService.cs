@@ -4,7 +4,7 @@ namespace FashionClothesAndTrends.Application.Services.Interfaces;
 
 public interface ICouponService
 {
-    Task CreateCouponAsync(CreateCouponDto couponDto);
-    Task ApplyCouponToClothingItemAsync(Guid clothingItemId, Guid couponCodeId);
-    Task<IEnumerable<CouponDto>> GetAllCouponsAsync();
+    Task CreateCouponAsync(CreateCouponDto couponDto, CancellationToken cancellationToken);
+    Task ApplyCouponToClothingItemAsync(Guid clothingItemId, Guid couponCodeId, CancellationToken cancellationToken);
+    Task<IEnumerable<CouponDto>> GetAllCouponsAsync(CancellationToken cancellationToken);
 }

@@ -23,5 +23,5 @@ public interface IUnitOfWork
     SignInManager<User> SignInManager { get; }
     RoleManager<AppRole> RoleManager { get; }
 
-    Task<int> SaveAsync();
+    Task<int> SaveAsync(CancellationToken cancellationToken);
 }

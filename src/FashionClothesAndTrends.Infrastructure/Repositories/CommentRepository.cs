@@ -24,19 +24,20 @@ public class CommentRepository : GenericRepository<Comment>, ICommentRepository
         return Task.CompletedTask;
     }
 
-    public async Task<IEnumerable<Comment>> GetCommentsForClothingItemIdAsync(Guid clothingItemId)
+    public async Task<IEnumerable<Comment>> GetCommentsForClothingItemIdAsync(Guid clothingItemId,
+        CancellationToken cancellationToken)
     {
         return await Context.Comments
             .Include(c => c.User)
             .Where(c => c.ClothingItemId == clothingItemId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<Comment>> GetCommentsByUserIdAsync(string userId)
+    public async Task<IEnumerable<Comment>> GetCommentsByUserIdAsync(string userId, CancellationToken cancellationToken)
     {
         return await Context.Comments
             .Include(c => c.User)
             .Where(c => c.UserId == userId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 }

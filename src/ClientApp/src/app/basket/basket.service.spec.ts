@@ -69,6 +69,39 @@ describe('BasketService', () => {
     expect(service.itemCount()).toBe(3);
   });
 
+  it('counts every fast click, sending one save at a time', () => {
+    service.addItemToBasket(coat, 1);
+    service.addItemToBasket(coat, 1);
+    service.addItemToBasket(coat, 1);
+
+    expect(service.itemCount()).toBe(3);
+    expect(flushSave().items[0].quantity).toBe(1);
+    expect(service.itemCount()).toBe(3);
+    expect(flushSave().items[0].quantity).toBe(2);
+    expect(flushSave().items[0].quantity).toBe(3);
+    expect(service.itemCount()).toBe(3);
+  });
+
+  it('goes back to the last saved basket when a save fails', () => {
+    service.addItemToBasket(coat, 1);
+    flushSave();
+
+    service.addItemToBasket(coat, 4);
+    backend.expectOne(r => r.method === 'POST').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(service.itemCount()).toBe(1);
+  });
+
+  it('ignores a save that is answered after signing out', () => {
+    service.addItemToBasket(coat, 1);
+    const pending = backend.expectOne(r => r.method === 'POST');
+
+    service.deleteLocalBasket();
+    pending.flush(pending.request.body);
+
+    expect(service.basket()).toBeNull();
+  });
+
   it('deletes the basket when its last item is removed', () => {
     service.addItemToBasket(coat, 1);
     const saved = flushSave();

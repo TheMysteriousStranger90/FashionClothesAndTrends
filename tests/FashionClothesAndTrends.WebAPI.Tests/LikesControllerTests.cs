@@ -25,7 +25,7 @@ public class LikesControllerTests
         var likeDislikeDto = new LikeDislikeDto { IsLike = true, CommentId = Guid.NewGuid(), UserId = "test_user" };
 
         // Act
-        var result = await _controller.AddLikeDislike(likeDislikeDto);
+        var result = await _controller.AddLikeDislike(likeDislikeDto, CancellationToken.None);
 
         // Assert
         Assert.IsType<OkResult>(result);
@@ -38,7 +38,7 @@ public class LikesControllerTests
         var likeDislikeId = Guid.NewGuid();
 
         // Act
-        var result = await _controller.RemoveLikeDislike(likeDislikeId);
+        var result = await _controller.RemoveLikeDislike(likeDislikeId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
@@ -54,11 +54,12 @@ public class LikesControllerTests
             new LikeDislikeDto { IsLike = true, CommentId = Guid.NewGuid(), UserId = userId },
             new LikeDislikeDto { IsLike = false, CommentId = Guid.NewGuid(), UserId = userId }
         };
-        _likeDislikeServiceMock.Setup(service => service.GetLikesDislikesByUserIdAsync(userId))
+        _likeDislikeServiceMock.Setup(service => service.GetLikesDislikesByUserIdAsync(userId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(likesDislikes);
 
         // Act
-        var result = await _controller.GetLikesDislikesByUserId(userId);
+        var result = await _controller.GetLikesDislikesByUserId(userId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -76,11 +77,12 @@ public class LikesControllerTests
             new LikeDislikeDto { IsLike = true, CommentId = commentId, UserId = "test_user" },
             new LikeDislikeDto { IsLike = false, CommentId = commentId, UserId = "test_user" }
         };
-        _likeDislikeServiceMock.Setup(service => service.GetLikesDislikesByCommentIdAsync(commentId))
+        _likeDislikeServiceMock.Setup(service => service.GetLikesDislikesByCommentIdAsync(commentId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(likesDislikes);
 
         // Act
-        var result = await _controller.GetLikesDislikesByCommentId(commentId);
+        var result = await _controller.GetLikesDislikesByCommentId(commentId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -93,8 +95,9 @@ public class LikesControllerTests
     {
         var likeId = Guid.NewGuid();
 
-        await _controller.RemoveLikeDislike(likeId);
+        await _controller.RemoveLikeDislike(likeId, CancellationToken.None);
 
-        _likeDislikeServiceMock.Verify(s => s.RemoveLikeDislikeAsync(likeId, "user-1"), Times.Once);
+        _likeDislikeServiceMock.Verify(s => s.RemoveLikeDislikeAsync(likeId, "user-1",
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 }

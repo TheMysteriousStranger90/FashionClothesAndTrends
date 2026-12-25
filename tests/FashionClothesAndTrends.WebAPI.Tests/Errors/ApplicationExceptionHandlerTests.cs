@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using System.Text.Json;
 using FashionClothesAndTrends.Application.Exceptions;
@@ -161,6 +162,25 @@ public class ApplicationExceptionHandlerTests
         context.Response.StatusCode.Should().Be(499);
         context.Response.Body.Length.Should().Be(0);
     }
+
+    // SqlClient reports a cancelled command as a DbException rather than an OperationCanceledException.
+    [Theory]
+    [InlineData(true, 499)]
+    [InlineData(false, StatusCodes.Status500InternalServerError)]
+    public async Task TryHandleAsync_WithDatabaseException_Is499OnlyWhenTheClientAborted(bool clientAborted,
+        int expectedStatus)
+    {
+        var (handler, services) = CreateHandler();
+        var context = CreateHttpContext(services);
+        context.RequestAborted = new CancellationToken(canceled: clientAborted);
+        var exception = new DbUpdateException("save failed", new CancelledCommandException());
+
+        await handler.TryHandleAsync(context, exception, default);
+
+        context.Response.StatusCode.Should().Be(expectedStatus);
+    }
+
+    private sealed class CancelledCommandException() : DbException("Operation cancelled by user.");
 
     [Fact]
     public async Task CustomizeProblemDetails_ForValidationProblem_UsesValidationFailedCode()

@@ -24,62 +24,66 @@ public class OrdersController : BaseApiController
     }
 
     [HttpPost]
-    public async Task<ActionResult<OrderToReturnDto>> CreateOrder(OrderDto orderDto)
+    public async Task<ActionResult<OrderToReturnDto>> CreateOrder(OrderDto orderDto,
+        CancellationToken cancellationToken)
     {
         var address = _mapper.Map<AddressDto, AddressAggregate>(orderDto.ShipToAddress);
         var order = await _orderService.CreateOrderAsync(GetRequiredEmail(), orderDto.DeliveryMethodId,
-            orderDto.BasketId, address);
+            orderDto.BasketId, address, cancellationToken);
 
         return Ok(_mapper.Map<OrderToReturnDto>(order));
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<OrderToReturnDto>>> GetOrdersForUser()
+    public async Task<ActionResult<IReadOnlyList<OrderToReturnDto>>> GetOrdersForUser(
+        CancellationToken cancellationToken)
     {
-        var orders = await _orderService.GetOrdersForUserAsync(GetRequiredEmail());
+        var orders = await _orderService.GetOrdersForUserAsync(GetRequiredEmail(), cancellationToken);
         return Ok(_mapper.Map<IReadOnlyList<OrderToReturnDto>>(orders));
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<OrderToReturnDto>> GetOrderByIdForUser(Guid id)
+    public async Task<ActionResult<OrderToReturnDto>> GetOrderByIdForUser(Guid id, CancellationToken cancellationToken)
     {
-        var order = await _orderService.GetOrderByIdAsync(id, GetRequiredEmail());
+        var order = await _orderService.GetOrderByIdAsync(id, GetRequiredEmail(), cancellationToken);
         return Ok(_mapper.Map<OrderToReturnDto>(order));
     }
 
     [HttpGet("delivery-methods")]
-    public async Task<ActionResult<IReadOnlyList<DeliveryMethod>>> GetDeliveryMethods()
+    public async Task<ActionResult<IReadOnlyList<DeliveryMethod>>> GetDeliveryMethods(
+        CancellationToken cancellationToken)
     {
-        return Ok(await _orderService.GetDeliveryMethodsAsync());
+        return Ok(await _orderService.GetDeliveryMethodsAsync(cancellationToken));
     }
 
     [Authorize(Policy = "RequireAdminRole")]
     [HttpGet("user-orders")]
     public async Task<ActionResult<IReadOnlyList<OrderToReturnDto>>> GetOrdersByUserEmailAsync(
-        [FromQuery] string userName)
+        [FromQuery] string userName, CancellationToken cancellationToken)
     {
-        var user = await _userService.GetUserByUsernameAsync(userName);
+        var user = await _userService.GetUserByUsernameAsync(userName, cancellationToken);
         if (string.IsNullOrEmpty(user.Email))
         {
             throw new NotFoundException($"User '{userName}' has no email address.");
         }
 
-        return Ok(await _orderService.GetOrdersByUserEmailAsync(user.Email));
+        return Ok(await _orderService.GetOrdersByUserEmailAsync(user.Email, cancellationToken));
     }
 
     [Authorize(Policy = "RequireAdminRole")]
     [HttpPut("{orderId}")]
-    public async Task<ActionResult> EditUserOrderAsync(Guid orderId, OrderUpdateDto orderUpdateDto)
+    public async Task<ActionResult> EditUserOrderAsync(Guid orderId, OrderUpdateDto orderUpdateDto,
+        CancellationToken cancellationToken)
     {
-        await _orderService.EditUserOrderAsync(orderId, orderUpdateDto);
+        await _orderService.EditUserOrderAsync(orderId, orderUpdateDto, cancellationToken);
         return Ok();
     }
 
     [Authorize(Policy = "RequireAdminRole")]
     [HttpGet("all")]
-    public async Task<ActionResult<IReadOnlyList<OrderToReturnDto>>> GetAllOrders()
+    public async Task<ActionResult<IReadOnlyList<OrderToReturnDto>>> GetAllOrders(CancellationToken cancellationToken)
     {
-        var orders = await _orderService.GetAllOrdersAsync();
+        var orders = await _orderService.GetAllOrdersAsync(cancellationToken);
         return Ok(_mapper.Map<IReadOnlyList<OrderToReturnDto>>(orders));
     }
 

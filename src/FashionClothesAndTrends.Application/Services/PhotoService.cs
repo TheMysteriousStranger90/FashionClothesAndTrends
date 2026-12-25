@@ -30,9 +30,9 @@ public class PhotoService : IPhotoService
         _cloudinary = new Cloudinary(acc);
     }
 
-    public async Task<UserPhotoDto> GetUserPhotoByIdAsync(Guid userPhotoId)
+    public async Task<UserPhotoDto> GetUserPhotoByIdAsync(Guid userPhotoId, CancellationToken cancellationToken)
     {
-        var userPhoto = await _unitOfWork.PhotoRepository.GetUserPhotoByIdAsync(userPhotoId);
+        var userPhoto = await _unitOfWork.PhotoRepository.GetUserPhotoByIdAsync(userPhotoId, cancellationToken);
 
         if (userPhoto == null)
         {
@@ -42,9 +42,11 @@ public class PhotoService : IPhotoService
         return _mapper.Map<UserPhotoDto>(userPhoto);
     }
 
-    public async Task<ClothingItemPhotoDto> GetClothingItemPhotoByIdAsync(Guid clothingItemPhotoId)
+    public async Task<ClothingItemPhotoDto> GetClothingItemPhotoByIdAsync(Guid clothingItemPhotoId,
+        CancellationToken cancellationToken)
     {
-        var clothingItemPhoto = await _unitOfWork.PhotoRepository.GetClothingItemPhotoByIdAsync(clothingItemPhotoId);
+        var clothingItemPhoto = await _unitOfWork.PhotoRepository.GetClothingItemPhotoByIdAsync(clothingItemPhotoId,
+            cancellationToken);
 
         if (clothingItemPhoto == null)
         {
@@ -54,7 +56,7 @@ public class PhotoService : IPhotoService
         return _mapper.Map<ClothingItemPhotoDto>(clothingItemPhoto);
     }
 
-    public async Task<PhotoUploadResultDto> AddPhotoAsync(IFormFile file)
+    public async Task<PhotoUploadResultDto> AddPhotoAsync(IFormFile file, CancellationToken cancellationToken)
     {
         var uploadResult = new ImageUploadResult();
 
@@ -67,7 +69,7 @@ public class PhotoService : IPhotoService
                 Transformation = new Transformation().Height(500).Width(500).Crop("fill").Gravity("face"),
                 Folder = "FashionClothesAndTrends"
             };
-            uploadResult = await _cloudinary.UploadAsync(uploadParams);
+            uploadResult = await _cloudinary.UploadAsync(uploadParams, cancellationToken);
         }
 
         return new PhotoUploadResultDto
@@ -78,9 +80,9 @@ public class PhotoService : IPhotoService
         };
     }
 
-    public async Task DeleteUserPhotoByIdAsync(Guid userPhotoId)
+    public async Task DeleteUserPhotoByIdAsync(Guid userPhotoId, CancellationToken cancellationToken)
     {
-        var userPhoto = await _unitOfWork.PhotoRepository.GetUserPhotoByIdAsync(userPhotoId);
+        var userPhoto = await _unitOfWork.PhotoRepository.GetUserPhotoByIdAsync(userPhotoId, cancellationToken);
         if (userPhoto == null) throw new NotFoundException("User photo does not exist");
 
         if (userPhoto.PublicId != null)
@@ -98,12 +100,14 @@ public class PhotoService : IPhotoService
             _unitOfWork.PhotoRepository.RemoveUserPhoto(userPhoto);
         }
 
-        await _unitOfWork.SaveAsync();
+        // The image is gone from Cloudinary, so its record must go too, even for a cancelled request.
+        await _unitOfWork.SaveAsync(CancellationToken.None);
     }
 
-    public async Task DeleteClothingItemPhotoByIdAsync(Guid clothingItemPhotoId)
+    public async Task DeleteClothingItemPhotoByIdAsync(Guid clothingItemPhotoId, CancellationToken cancellationToken)
     {
-        var clothingItemPhoto = await _unitOfWork.PhotoRepository.GetClothingItemPhotoByIdAsync(clothingItemPhotoId);
+        var clothingItemPhoto = await _unitOfWork.PhotoRepository.GetClothingItemPhotoByIdAsync(clothingItemPhotoId,
+            cancellationToken);
         if (clothingItemPhoto == null) throw new NotFoundException("Clothing item photo photo does not exist");
 
         if (clothingItemPhoto.PublicId != null)
@@ -121,7 +125,8 @@ public class PhotoService : IPhotoService
             _unitOfWork.PhotoRepository.RemoveClothingItemPhoto(clothingItemPhoto);
         }
 
-        await _unitOfWork.SaveAsync();
+        // The image is gone from Cloudinary, so its record must go too, even for a cancelled request.
+        await _unitOfWork.SaveAsync(CancellationToken.None);
     }
 
     public async Task<PhotoDeletionResultDto> DeletePhotoAsync(string publicId)

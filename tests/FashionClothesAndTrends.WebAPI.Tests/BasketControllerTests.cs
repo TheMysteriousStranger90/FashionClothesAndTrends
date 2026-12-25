@@ -27,11 +27,11 @@ public class BasketControllerTests
         // Arrange
         var basketId = "test_basket";
         var basket = new CustomerBasket(basketId);
-        _basketServiceMock.Setup(service => service.GetBasketAsync("user-1", basketId))
+        _basketServiceMock.Setup(service => service.GetBasketAsync("user-1", basketId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(basket);
 
         // Act
-        var result = await _controller.GetBasketById(basketId);
+        var result = await _controller.GetBasketById(basketId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -44,11 +44,11 @@ public class BasketControllerTests
     {
         // Arrange
         var basketId = "test_basket";
-        _basketServiceMock.Setup(service => service.GetBasketAsync("user-1", basketId))
+        _basketServiceMock.Setup(service => service.GetBasketAsync("user-1", basketId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((CustomerBasket)null);
 
         // Act
-        var result = await _controller.GetBasketById(basketId);
+        var result = await _controller.GetBasketById(basketId, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -68,10 +68,11 @@ public class BasketControllerTests
         };
 
         _mapperMock.Setup(mapper => mapper.Map<CustomerBasket>(basketDto)).Returns(basket);
-        _basketServiceMock.Setup(service => service.UpdateBasketAsync("user-1", basket)).ReturnsAsync(updatedBasket);
+        _basketServiceMock.Setup(service => service.UpdateBasketAsync("user-1", basket,
+            It.IsAny<CancellationToken>())).ReturnsAsync(updatedBasket);
 
         // Act
-        var result = await _controller.UpdateBasket(basketDto);
+        var result = await _controller.UpdateBasket(basketDto, CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -85,11 +86,12 @@ public class BasketControllerTests
     {
         // Arrange
         var basketId = "test_basket";
-        _basketServiceMock.Setup(service => service.DeleteBasketAsync("user-1", basketId))
+        _basketServiceMock.Setup(service => service.DeleteBasketAsync("user-1", basketId,
+            It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
-        var result = await _controller.DeleteBasketAsync(basketId);
+        var result = await _controller.DeleteBasketAsync(basketId, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);

@@ -20,23 +20,30 @@ public class BasketService : IBasketService
     // ever reach baskets stored under their own id, whatever id they send.
     private static RedisKey KeyFor(string userId, string basketId) => $"basket:{userId}:{basketId}";
 
-    public async Task<CustomerBasket?> GetBasketAsync(string userId, string basketId)
+    public async Task<CustomerBasket?> GetBasketAsync(string userId, string basketId,
+        CancellationToken cancellationToken)
     {
-        var data = await _database.StringGetAsync(KeyFor(userId, basketId));
+        var data = await _database.StringGetAsync(KeyFor(userId, basketId)).WaitAsync(cancellationToken);
 
         return data.IsNullOrEmpty ? null : JsonSerializer.Deserialize<CustomerBasket>(data.ToString());
     }
 
-    public async Task<CustomerBasket?> UpdateBasketAsync(string userId, CustomerBasket basket)
+    public async Task<CustomerBasket?> UpdateBasketAsync(string userId, CustomerBasket basket,
+        CancellationToken cancellationToken)
     {
+        // Redis commands take no token: stop before a write, never abandon one that is already on the wire.
+        cancellationToken.ThrowIfCancellationRequested();
+
         var created = await _database.StringSetAsync(KeyFor(userId, basket.Id), JsonSerializer.Serialize(basket),
             BasketLifetime);
 
-        return created ? await GetBasketAsync(userId, basket.Id) : null;
+        return created ? await GetBasketAsync(userId, basket.Id, cancellationToken) : null;
     }
 
-    public async Task<bool> DeleteBasketAsync(string userId, string basketId)
+    public async Task<bool> DeleteBasketAsync(string userId, string basketId, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         return await _database.KeyDeleteAsync(KeyFor(userId, basketId));
     }
 }

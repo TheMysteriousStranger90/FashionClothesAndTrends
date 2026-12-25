@@ -21,11 +21,11 @@ public class AdminControllerTests
     {
         // Arrange
         var roles = new List<string> { "Admin", "Buyer" };
-        _adminServiceMock.Setup(service => service.GetRoles())
+        _adminServiceMock.Setup(service => service.GetRoles(It.IsAny<CancellationToken>()))
             .ReturnsAsync(roles);
 
         // Act
-        var result = await _controller.GetRoles();
+        var result = await _controller.GetRoles(CancellationToken.None);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result);

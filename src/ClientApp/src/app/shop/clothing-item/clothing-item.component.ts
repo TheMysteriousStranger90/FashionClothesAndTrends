@@ -46,6 +46,8 @@ export class ClothingItemComponent {
   }
 
   addItemToBasket(): void {
+    if (!this.accountService.ensureSignedIn('Sign in to start your basket.')) return;
+
     this.basketService.addItemToBasket(this.product());
     this.toast.success(`${this.product().name} added to your basket`);
   }

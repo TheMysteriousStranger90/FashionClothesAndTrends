@@ -20,8 +20,9 @@ public sealed class CachedAttribute : Attribute, IAsyncActionFilter
     {
         var cacheService = context.HttpContext.RequestServices.GetRequiredService<IResponseCacheService>();
 
+        var cancellationToken = context.HttpContext.RequestAborted;
         var cacheKey = GenerateCacheKeyFromRequest(context.HttpContext.Request);
-        var cachedResponse = await cacheService.GetCachedResponse(cacheKey);
+        var cachedResponse = await cacheService.GetCachedResponse(cacheKey, cancellationToken);
 
         if (!string.IsNullOrEmpty(cachedResponse))
         {
@@ -41,7 +42,7 @@ public sealed class CachedAttribute : Attribute, IAsyncActionFilter
         if (executedContext.Result is OkObjectResult okObjectResult && okObjectResult.Value is not null)
         {
             await cacheService.CacheResponseAsync(cacheKey, okObjectResult.Value,
-                TimeSpan.FromSeconds(_timeToLiveSeconds));
+                TimeSpan.FromSeconds(_timeToLiveSeconds), cancellationToken);
         }
     }
 

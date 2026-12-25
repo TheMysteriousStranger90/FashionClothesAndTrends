@@ -99,6 +99,8 @@ export class ClothingDetailsComponent implements OnInit {
   }
 
   updateBasket() {
+    if (!this.accountService.ensureSignedIn('Sign in to start your basket.')) return;
+
     if (this.product) {
       if (this.quantity > this.quantityInBasket) {
         const itemsToAdd = this.quantity - this.quantityInBasket;
@@ -289,5 +291,3 @@ export class ClothingDetailsComponent implements OnInit {
     }
   }
 }
-
-

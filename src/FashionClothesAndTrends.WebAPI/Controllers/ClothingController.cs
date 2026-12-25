@@ -21,40 +21,43 @@ public class ClothingController : BaseApiController
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ClothingItemDto>> GetClothingItem(Guid id)
+    public async Task<ActionResult<ClothingItemDto>> GetClothingItem(Guid id, CancellationToken cancellationToken)
     {
-        return Ok(await _clothingItemService.GetClothingItemById(id));
+        return Ok(await _clothingItemService.GetClothingItemById(id, cancellationToken));
     }
 
     [AllowAnonymous]
     [Cached(60)]
     [HttpGet]
     public async Task<ActionResult<Pagination<ClothingItemDto>>> GetClothingItems(
-        [FromQuery] ClothingSpecParams clothingSpecParams)
+        [FromQuery] ClothingSpecParams clothingSpecParams, CancellationToken cancellationToken)
     {
-        return Ok(await _clothingItemService.GetClothingItems(clothingSpecParams));
+        return Ok(await _clothingItemService.GetClothingItems(clothingSpecParams, cancellationToken));
     }
 
     [AllowAnonymous]
     [HttpGet("brands")]
-    public async Task<ActionResult<IReadOnlyList<ClothingBrandDto>>> GetClothingBrandS()
+    public async Task<ActionResult<IReadOnlyList<ClothingBrandDto>>> GetClothingBrandS(
+        CancellationToken cancellationToken)
     {
-        return Ok(await _clothingItemService.GetClothingBrands());
+        return Ok(await _clothingItemService.GetClothingBrands(cancellationToken));
     }
 
     [Authorize(Policy = "RequireAdminRole")]
     [HttpPost("brands")]
-    public async Task<ActionResult> AddClothingBrandAsync([FromBody] CreateClothingBrandDto createClothingBrandDto)
+    public async Task<ActionResult> AddClothingBrandAsync([FromBody] CreateClothingBrandDto createClothingBrandDto,
+        CancellationToken cancellationToken)
     {
-        await _clothingItemService.AddClothingBrandAsync(createClothingBrandDto);
+        await _clothingItemService.AddClothingBrandAsync(createClothingBrandDto, cancellationToken);
         return Ok();
     }
 
     [Authorize(Policy = "RequireAdminRole")]
     [HttpPost("items")]
-    public async Task<ActionResult> AddClothingItemAsync([FromBody] CreateClothingItemDto createClothingItemDto)
+    public async Task<ActionResult> AddClothingItemAsync([FromBody] CreateClothingItemDto createClothingItemDto,
+        CancellationToken cancellationToken)
     {
-        await _clothingItemService.AddClothingItemAsync(createClothingItemDto);
+        await _clothingItemService.AddClothingItemAsync(createClothingItemDto, cancellationToken);
         return Ok();
     }
 
@@ -62,16 +65,17 @@ public class ClothingController : BaseApiController
     [HttpDelete("{clothingItemId}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult> RemoveClothingItem(Guid clothingItemId)
+    public async Task<ActionResult> RemoveClothingItem(Guid clothingItemId, CancellationToken cancellationToken)
     {
-        await _clothingItemService.RemoveClothingItemAsync(clothingItemId);
+        await _clothingItemService.RemoveClothingItemAsync(clothingItemId, cancellationToken);
         return NoContent();
     }
 
     [AllowAnonymous]
     [HttpGet("all")]
-    public async Task<ActionResult<IReadOnlyList<ClothingItemDto>>> GetAllClothingItems()
+    public async Task<ActionResult<IReadOnlyList<ClothingItemDto>>> GetAllClothingItems(
+        CancellationToken cancellationToken)
     {
-        return Ok(await _clothingItemService.GetAllClothingItemsAsync());
+        return Ok(await _clothingItemService.GetAllClothingItemsAsync(cancellationToken));
     }
 }
