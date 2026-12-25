@@ -6,6 +6,7 @@ import {Observable, map, tap} from 'rxjs';
 import {environment} from '../../environments/environment';
 import {User} from '../shared/models/user';
 import {BasketService} from '../basket/basket.service';
+import {ToastService} from '../core/services/toast.service';
 import {NotificationsService} from '../notifications/notifications.service';
 
 export interface LoginRequest {
@@ -35,6 +36,7 @@ export class AccountService {
   private readonly router = inject(Router);
   private readonly basketService = inject(BasketService);
   private readonly notificationsService = inject(NotificationsService);
+  private readonly toast = inject(ToastService);
   private readonly baseUrl = environment.apiUrl;
 
   // Restored synchronously, so route guards already know the user on a page refresh.
@@ -68,6 +70,15 @@ export class AccountService {
     this.basketService.deleteLocalBasket();
     this.notificationsService.stopConnection();
     void this.router.navigateByUrl('/shop');
+  }
+
+  /** For actions that need an account: sends a visitor to the sign-in page and back here afterwards. */
+  ensureSignedIn(reason: string): boolean {
+    if (this.isAuthenticated()) return true;
+
+    this.toast.info(reason);
+    void this.router.navigate(['/account/login'], {queryParams: {returnUrl: this.router.url}});
+    return false;
   }
 
   /** Opens the real-time connection for a user restored from storage. */

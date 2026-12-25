@@ -28,7 +28,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="auth__roomy" subscriptSizing="dynamic">
       <mat-label>Password</mat-label>
       <input matInput formControlName="password" type="password" autocomplete="new-password">
       <mat-hint>6–10 characters with an uppercase letter, a lowercase letter, a number and a symbol</mat-hint>
@@ -50,7 +50,7 @@
     </mat-form-field>
 
     <div class="auth__pair">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" class="auth__roomy" subscriptSizing="dynamic">
         <mat-label>Date of birth</mat-label>
         <input matInput formControlName="dateOfBirth" [matDatepicker]="picker" [max]="maxDate" autocomplete="bday">
         <mat-datepicker-toggle matSuffix [for]="picker"/>

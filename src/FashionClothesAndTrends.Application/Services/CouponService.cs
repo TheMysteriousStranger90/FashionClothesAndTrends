@@ -82,7 +82,8 @@ public class CouponService : ICouponService
         // Push only after the discount and the notifications are committed.
         foreach (var notification in notifications)
         {
-            await _discountNotificationSender.SendDiscountNotificationAsync(notification.UserId, notification);
+            await _discountNotificationSender.SendDiscountNotificationAsync(notification.UserId,
+                _mapper.Map<NotificationDto>(notification));
         }
     }
 }

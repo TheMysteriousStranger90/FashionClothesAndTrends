@@ -76,14 +76,22 @@ public class OrderService : IOrderService
 
         if (order != null)
         {
-            if (order.Status != OrderStatus.Pending)
+            if (order.Status == OrderStatus.PaymentReceived)
             {
                 throw new ConflictException("This order has already been paid.", "orders.already-paid");
             }
 
+            // After a declined card Stripe keeps the same payment intent open for another attempt.
+            order.Status = OrderStatus.Pending;
             order.ShipToAddress = shippingAddress;
             order.DeliveryMethod = deliveryMethod;
             order.Subtotal = subtotal;
+            // The link from a line to its order is optional, so dropping lines from the list would only orphan them.
+            foreach (var line in order.OrderItems.ToList())
+            {
+                _unitOfWork.GenericRepository<OrderItem>().Delete(line);
+            }
+
             order.OrderItems = items;
             _unitOfWork.GenericRepository<Order>().Update(order);
         }

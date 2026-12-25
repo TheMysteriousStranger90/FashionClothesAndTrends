@@ -1,7 +1,7 @@
 import {Injectable, computed, inject, signal} from '@angular/core';
 import {toObservable} from '@angular/core/rxjs-interop';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable, tap} from 'rxjs';
+import {EMPTY, Observable, Subject, catchError, concatMap, tap} from 'rxjs';
 import {Basket, BasketItem, BasketTotals} from '../shared/models/basket';
 import {environment} from '../../environments/environment';
 import {DeliveryMethod} from '../shared/models/delivery-method';
@@ -20,7 +20,12 @@ export class BasketService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
 
+  /** What the page shows: changes appear here at once, before the server has answered. */
   private readonly basketState = signal<Basket | null>(null);
+  /** The last basket the server confirmed; shown again if a save fails. */
+  private savedBasket: Basket | null = null;
+  private readonly requests = new Subject<Observable<unknown>>();
+  private pendingSaves = 0;
 
   readonly basket = this.basketState.asReadonly();
   readonly itemCount = computed(() => this.basket()?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0);
@@ -33,6 +38,11 @@ export class BasketService {
     return {subtotal, shipping, total: subtotal + shipping};
   });
 
+  constructor() {
+    // One request at a time, in click order, so an older basket can never overwrite a newer one.
+    this.requests.pipe(concatMap(request => request)).subscribe();
+  }
+
   /** Observable views for templates that still use the async pipe. */
   readonly basketSource$ = toObservable(this.basket);
   readonly basketTotalSource$ = toObservable(this.totals);
@@ -42,12 +52,12 @@ export class BasketService {
     if (!basketId) return;
 
     this.http.get<Basket>(this.baseUrl + 'basket', {params: new HttpParams().set('id', basketId)})
-      .subscribe(basket => this.basketState.set(basket));
+      .subscribe(basket => this.confirm(basket));
   }
 
   createPaymentIntent(): Observable<Basket> {
     return this.http.post<Basket>(this.baseUrl + 'payments/' + this.basket()?.id, {}).pipe(
-      tap(basket => this.basketState.set(basket))
+      tap(basket => this.confirm(basket))
     );
   }
 
@@ -86,12 +96,15 @@ export class BasketService {
   }
 
   deleteBasket(basket: Basket): void {
-    this.http.delete(this.baseUrl + 'basket', {params: new HttpParams().set('id', basket.id)})
-      .subscribe(() => this.deleteLocalBasket());
+    this.deleteLocalBasket();
+    this.requests.next(this.http.delete(this.baseUrl + 'basket', {params: new HttpParams().set('id', basket.id)}).pipe(
+      // The error interceptor has shown it; an abandoned basket expires on the server by itself.
+      catchError(() => EMPTY)
+    ));
   }
 
   deleteLocalBasket(): void {
-    this.basketState.set(null);
+    this.confirm(null);
     localStorage.removeItem(BASKET_ID_KEY);
   }
 
@@ -100,8 +113,30 @@ export class BasketService {
   }
 
   private save(basket: Basket): void {
-    this.http.post<Basket>(this.baseUrl + 'basket', basket)
-      .subscribe(saved => this.basketState.set(saved));
+    this.basketState.set(basket);
+    this.pendingSaves++;
+    this.requests.next(this.http.post<Basket>(this.baseUrl + 'basket', basket).pipe(
+      tap(saved => this.finishSave(basket, saved)),
+      catchError(() => {
+        this.finishSave(basket, null);
+        return EMPTY;
+      })
+    ));
+  }
+
+  private finishSave(sent: Basket, saved: Basket | null): void {
+    this.pendingSaves--;
+    // The basket was paid for, emptied or signed out of while this save was on its way.
+    if (localStorage.getItem(BASKET_ID_KEY) !== sent.id) return;
+
+    if (saved) this.savedBasket = saved;
+    // Later clicks are still queued: keep showing them.
+    if (this.pendingSaves === 0) this.basketState.set(this.savedBasket);
+  }
+
+  private confirm(basket: Basket | null): void {
+    this.savedBasket = basket;
+    this.basketState.set(basket);
   }
 
   private createBasket(): Basket {

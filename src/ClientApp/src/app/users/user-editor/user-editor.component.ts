@@ -8,6 +8,8 @@ import { DecimalPipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import {ToastService} from '../../core/services/toast.service';
+import {showUploadErrors} from '../../shared/upload-errors';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +21,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 export class UserEditorComponent {
   private readonly photosService = inject(PhotosService);
   private readonly accountService = inject(AccountService);
+  private readonly toast = inject(ToastService);
 
   /** Photos shown on the page; the signed-in user in AccountService is refreshed after each change. */
   readonly photos = signal<UserPhoto[]>(this.accountService.currentUser()?.userPhotos ?? []);
@@ -61,6 +64,8 @@ export class UserEditorComponent {
       autoUpload: false,
       maxFileSize: 10 * 1024 * 1024
     });
+
+    showUploadErrors(uploader, this.toast);
 
     const refresh = () => this.uploadTick.update(n => n + 1);
     uploader.onAfterAddingFile = file => {

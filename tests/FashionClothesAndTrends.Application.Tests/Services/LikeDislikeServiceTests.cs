@@ -59,6 +59,41 @@ public class LikeDislikeServiceTests
         saved!.UserId.Should().Be("caller");
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AddLikeDislikeAsync_WhenTheCallerAlreadyReacted_KeepsOneReactionWithTheLatestChoice(bool isLike)
+    {
+        // Arrange
+        var stored = new LikeDislike { Id = Guid.NewGuid(), IsLike = true, CommentId = Guid.NewGuid(), UserId = "user-1" };
+        SetupStoredReactions(stored);
+
+        // Act
+        await _sut.AddLikeDislikeAsync(new LikeDislikeDto { IsLike = isLike, CommentId = stored.CommentId }, "user-1",
+            CancellationToken.None);
+
+        // Assert
+        stored.IsLike.Should().Be(isLike);
+        _unitOfWorkMock.Verify(u => u.LikeDislikeRepository.AddLikeToCommentAsync(It.IsAny<LikeDislike>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task AddLikeDislikeAsync_WhenSomeoneElseReacted_AddsTheCallersOwn()
+    {
+        // Arrange
+        var stored = new LikeDislike { Id = Guid.NewGuid(), IsLike = true, CommentId = Guid.NewGuid(), UserId = "other" };
+        SetupStoredReactions(stored);
+
+        // Act
+        await _sut.AddLikeDislikeAsync(new LikeDislikeDto { IsLike = true, CommentId = stored.CommentId }, "user-1",
+            CancellationToken.None);
+
+        // Assert
+        _unitOfWorkMock.Verify(u => u.LikeDislikeRepository.AddLikeToCommentAsync(
+            It.Is<LikeDislike>(reaction => reaction.UserId == "user-1")), Times.Once);
+    }
+
     [Fact]
     public async Task RemoveLikeDislikeAsync_WhenCallerOwnsIt_ShouldDeleteAndSave()
     {

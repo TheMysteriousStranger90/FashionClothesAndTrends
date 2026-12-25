@@ -23,6 +23,16 @@ public class LikeDislikeService : ILikeDislikeService
     {
         ArgumentNullException.ThrowIfNull(likeDislikeDto);
 
+        // One reaction per user and comment: a second click changes it instead of counting again.
+        var existing = await _unitOfWork.LikeDislikeRepository.GetByConditionAsync(
+            ld => ld.CommentId == likeDislikeDto.CommentId && ld.UserId == userId, cancellationToken);
+        if (existing != null)
+        {
+            existing.IsLike = likeDislikeDto.IsLike;
+            await _unitOfWork.SaveAsync(cancellationToken);
+            return;
+        }
+
         var likeDislike = new LikeDislike
         {
             IsLike = likeDislikeDto.IsLike,

@@ -15,7 +15,8 @@ public class FavoriteItemRepository : GenericRepository<FavoriteItem>, IFavorite
         CancellationToken cancellationToken)
     {
         return await Context.FavoriteItems
-            .Include(f => f.ClothingItem)
+            .Include(f => f.ClothingItem).ThenInclude(ci => ci.ClothingBrand)
+            .Include(f => f.ClothingItem).ThenInclude(ci => ci.ClothingItemPhotos)
             .Include(f => f.User)
             .Where(f => f.UserId == userId)
             .ToListAsync(cancellationToken);

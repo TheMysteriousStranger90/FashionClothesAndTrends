@@ -42,7 +42,12 @@ public class AutoMapperProfile : Profile
         CreateMap<ClothingItemPhoto, ClothingItemPhotoDto>();
         CreateMap<ClothingItemPhotoDto, ClothingItemPhoto>();
 
-        CreateMap<ShippingAddress, AddressDto>().ReverseMap();
+        // A saved address has no recipient of its own: it belongs to the account, so the owner's name fills it in.
+        CreateMap<ShippingAddress, AddressDto>()
+            .ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.User.FirstName))
+            .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.User.LastName));
+        // Not ReverseMap(): it would write the typed name back into the user's profile.
+        CreateMap<AddressDto, ShippingAddress>();
         CreateMap<AddressDto, AddressAggregate>();
         CreateMap<CustomerBasketDto, CustomerBasket>();
 

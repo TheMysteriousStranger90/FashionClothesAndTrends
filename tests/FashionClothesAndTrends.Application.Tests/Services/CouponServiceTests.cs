@@ -1,9 +1,12 @@
 using AutoMapper;
+using FashionClothesAndTrends.Application.DTOs;
+using FashionClothesAndTrends.Application.Mapping;
 using FashionClothesAndTrends.Application.Services;
 using FashionClothesAndTrends.Application.Services.Interfaces;
 using FashionClothesAndTrends.Application.UoW;
 using FashionClothesAndTrends.Domain.Entities;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace FashionClothesAndTrends.Application.Tests.Services;
@@ -16,7 +19,8 @@ public class CouponServiceTests
 
     public CouponServiceTests()
     {
-        _sut = new CouponService(_unitOfWork.Object, Mock.Of<IMapper>(), _sender.Object);
+        _sut = new CouponService(_unitOfWork.Object, new MapperConfiguration(
+            cfg => cfg.AddProfile<AutoMapperProfile>(), NullLoggerFactory.Instance).CreateMapper(), _sender.Object);
     }
 
     [Fact]
@@ -42,7 +46,7 @@ public class CouponServiceTests
         _unitOfWork.Setup(u => u.NotificationRepository.AddNotificationAsync(It.IsAny<Notification>()))
             .Callback<Notification>(added.Add).Returns(Task.CompletedTask);
         _unitOfWork.Setup(u => u.SaveAsync(It.IsAny<CancellationToken>())).Callback(() => saved = true).ReturnsAsync(1);
-        _sender.Setup(s => s.SendDiscountNotificationAsync(It.IsAny<string>(), It.IsAny<Notification>()))
+        _sender.Setup(s => s.SendDiscountNotificationAsync(It.IsAny<string>(), It.IsAny<NotificationDto>()))
             .Callback(() => saved.Should().BeTrue("pushes go out only after the commit"))
             .Returns(Task.CompletedTask);
 
@@ -52,7 +56,9 @@ public class CouponServiceTests
         // Assert
         item.Discount.Should().Be(20);
         added.Select(n => n.UserId).Should().BeEquivalentTo(["alice", "bob"]);
-        _sender.Verify(s => s.SendDiscountNotificationAsync(It.IsAny<string>(), It.IsAny<Notification>()), Times.Exactly(2));
+        _sender.Verify(s => s.SendDiscountNotificationAsync(It.IsAny<string>(), It.IsAny<NotificationDto>()), Times.Exactly(2));
+        _sender.Verify(s => s.SendDiscountNotificationAsync("alice",
+            It.Is<NotificationDto>(n => n.Text.Contains("20%") && n.Text.Contains("Coat") && !n.IsRead)), Times.Once);
         _unitOfWork.Verify(u => u.SaveAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 }

@@ -1,6 +1,6 @@
+using FashionClothesAndTrends.Application.DTOs;
 using FashionClothesAndTrends.Application.Hubs.Interfaces;
 using FashionClothesAndTrends.Application.Services.Interfaces;
-using FashionClothesAndTrends.Domain.Entities;
 using FashionClothesAndTrends.WebAPI.Hubs;
 using Microsoft.AspNetCore.SignalR;
 
@@ -15,7 +15,7 @@ public class SignalRDiscountNotificationSender : IDiscountNotificationSender
         _hubContext = hubContext;
     }
 
-    public async Task SendDiscountNotificationAsync(string userId, Notification notification)
+    public async Task SendDiscountNotificationAsync(string userId, NotificationDto notification)
     {
         await _hubContext.Clients.User(userId).SendMessage(notification);
     }

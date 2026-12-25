@@ -5,7 +5,7 @@ import { IPagination } from '../shared/models/pagination';
 import { ClothingParams } from '../shared/models/clothing-params';
 import { Brand } from '../shared/models/brand';
 import { environment } from '../../environments/environment';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable, of, tap } from 'rxjs';
 import { CreateBrand } from '../shared/models/create-brand';
 import { CreateClothingItem } from '../shared/models/create-clothing-item';
 
@@ -100,15 +100,21 @@ export class ShopService {
   }
 
   addClothingBrand(createClothingBrand: CreateBrand): Observable<void> {
-    return this.http.post<void>(this.baseUrl + 'clothing/brands', createClothingBrand);
+    return this.http.post<void>(this.baseUrl + 'clothing/brands', createClothingBrand).pipe(
+      tap(() => this.brands = [])
+    );
   }
 
   addClothingItem(createClothingItem: CreateClothingItem): Observable<void> {
-    return this.http.post<void>(this.baseUrl + 'clothing/items', createClothingItem);
+    return this.http.post<void>(this.baseUrl + 'clothing/items', createClothingItem).pipe(
+      tap(() => this.clearCache())
+    );
   }
 
   removeClothingItem(clothingItemId: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}clothing/${clothingItemId}`);
+    return this.http.delete<void>(`${this.baseUrl}clothing/${clothingItemId}`).pipe(
+      tap(() => this.clearCache())
+    );
   }
 
   getAllClothingItems(): Observable<ClothingItem[]> {

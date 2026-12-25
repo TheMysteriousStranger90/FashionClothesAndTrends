@@ -146,6 +146,19 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public async Task CreateOrderAsync_AfterADeclinedCard_LetsTheBuyerTryAgain()
+    {
+        GivenBasket(_delivery.Id);
+        GivenExistingOrder(new Order { Status = OrderStatus.PaymentFailed, PaymentIntentId = "pi_1" });
+
+        var order = await _sut.CreateOrderAsync(Email, _delivery.Id, "b1", new AddressAggregate(),
+            CancellationToken.None);
+
+        order.Status.Should().Be(OrderStatus.Pending);
+        order.Subtotal.Should().Be(150m);
+    }
+
+    [Fact]
     public async Task CreateOrderAsync_WhenCancelledAfterSave_StillWritesHistory()
     {
         using var request = new CancellationTokenSource();
